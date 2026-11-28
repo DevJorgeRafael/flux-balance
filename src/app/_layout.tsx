@@ -28,10 +28,8 @@ import { useLockStore } from '@/store/lockStore';
 import { SPLASH_NATIVE_FADE_MS } from '@/components/splash/splashTiming';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { loadStoredCurrency } from '@/core/currency/useCurrency';
-import { DEFAULT_CURRENCY_CODE } from '@/core/constants/currencies';
 import { runStartup } from '@/core/services/startup';
 import {
-  DEFAULT_PREFERENCES,
   loadStoredPreferences,
   saveHomeCardPreference,
   saveThemePreference,
@@ -68,10 +66,18 @@ LogBox.ignoreLogs([
 
 type StartupPreferences = StoredPreferences & { currency: string };
 
-const DEFAULT_STARTUP_PREFERENCES: StartupPreferences = {
-  ...DEFAULT_PREFERENCES,
-  currency: DEFAULT_CURRENCY_CODE,
-};
+function applyStartupPreferences(preferences: StartupPreferences): void {
+  useThemePreferenceStore.getState().setPreference(preferences.themePreference);
+  useLanguagePreferenceStore.getState().setPreference(preferences.languagePreference);
+  useCurrencyStore.getState().setCode(preferences.currency);
+  useHomeCardsStore.getState().hydrate(preferences.homeCardVisibility);
+  useLockStore
+    .getState()
+    .hydrate(
+      preferences.securityLockEnabled,
+      preferences.screenCaptureProtectionEnabled
+    );
+}
 
 function LocalizedUIProvider({
   children,
@@ -293,6 +299,7 @@ function RootLayoutContent() {
       clearTimeout(timeout);
 
       if (result.ok) {
+        applyStartupPreferences(result.preferences);
         setPreferences(result.preferences);
         setStartupError(null);
       } else {
@@ -328,12 +335,13 @@ function RootLayoutContent() {
     );
   }
 
+  if (preferences === null) {
+    return <SafeAreaProvider />;
+  }
+
   return (
     <SafeAreaProvider>
-      <RootNavigator
-        preferences={preferences ?? DEFAULT_STARTUP_PREFERENCES}
-        startupReady={preferences !== null}
-      />
+      <RootNavigator preferences={preferences} startupReady />
     </SafeAreaProvider>
   );
 }

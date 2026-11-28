@@ -2,6 +2,21 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [2.6.1] - 2026-11-28
+
+### Añadido
+
+- Vista previa del shimmer del inicio desde Modo desarrollador en Ajustes, para poder ajustar su diseño sin depender de la carga de datos.
+
+### Cambiado
+
+- El count-up del saldo del inicio baja de 1750 ms a 900 ms.
+- Versión preparada para Play Store con `versionCode` 12.
+
+### Corregido
+
+- El tema guardado se aplica antes del primer render y ya no destella el tema del sistema al reiniciar.
+
 ## [2.6.0] - 2026-11-28
 
 ### Añadido

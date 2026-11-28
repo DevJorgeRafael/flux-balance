@@ -13,6 +13,9 @@ export const homeTranslations = {
     homeCardRemindersDescription: 'Los dos próximos avisos programados.',
     visibleOnHome: 'Visible en el inicio',
     homeCardsNote: 'Ocultar una tarjeta no desactiva sus notificaciones.',
+    demoShimmer: 'Vista previa del shimmer',
+    demoShimmerOn: 'Fijado',
+    demoShimmerOff: 'Normal',
   },
   en: {
     latestMovementsFallback: 'No movements this month · Latest {{count}}',
@@ -28,5 +31,8 @@ export const homeTranslations = {
     homeCardRemindersDescription: 'The next two scheduled alerts.',
     visibleOnHome: 'Visible on home',
     homeCardsNote: 'Hiding a card does not turn off its notifications.',
+    demoShimmer: 'Shimmer preview',
+    demoShimmerOn: 'Pinned',
+    demoShimmerOff: 'Normal',
   },
 } as const;

@@ -28,6 +28,7 @@ import { BottomFade } from '@/components/ui/BottomFade';
 import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
 import { useDashboard } from '@/context/DashboardContext';
 import { useHomeCards } from '@/store/homeCardsStore';
+import { useUiPreviewStore } from '@/store/uiPreviewStore';
 import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
 
 export default function DashboardScreen() {
@@ -50,6 +51,9 @@ export default function DashboardScreen() {
     openAccountModal,
   } = useDashboard();
   const { visibility } = useHomeCards();
+  const showSkeletonPreview = useUiPreviewStore(
+    (state) => state.showDashboardSkeleton
+  );
   const insightsKey = [
     visibility.upcomingReminders ? 'r' : '',
     visibility.anticipations ? 'a' : '',
@@ -65,7 +69,7 @@ export default function DashboardScreen() {
     opacity: interpolate(scrollY.get(), [0, 100], [1, 0], Extrapolation.CLAMP),
   }));
 
-  if (isLoading) {
+  if (isLoading || showSkeletonPreview) {
     return <DashboardSkeleton />;
   }
 
