@@ -2,7 +2,7 @@
   "expo": {
     "name": "Flux Balance",
     "slug": "flux-balance",
-    "version": "2.5.7",
+    "version": "2.6.0",
     "orientation": "default",
     "icon": "./assets/images/logos-app/icon-1024.png",
     "scheme": "fluxbalance",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.devjorgerafael.flux_balance",
-      "versionCode": 10,
+      "versionCode": 11,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -61,6 +61,12 @@
           "color": "#1642AF",
           "defaultChannel": "reminders",
           "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Permite a $(PRODUCT_NAME) usar Face ID para desbloquear la app."
         }
       ],
       "./plugins/withReleaseSigning"

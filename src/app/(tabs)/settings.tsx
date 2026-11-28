@@ -8,6 +8,7 @@ import Moon from 'lucide-react-native/icons/moon';
 import Plus from 'lucide-react-native/icons/plus';
 import Sun from 'lucide-react-native/icons/sun';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import Target from 'lucide-react-native/icons/target';
 import Brain from 'lucide-react-native/icons/brain';
 import Calculator from 'lucide-react-native/icons/calculator';
@@ -26,6 +27,7 @@ import { useTranslation } from '@/core/i18n/useTranslation';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useDashboard } from '@/context/DashboardContext';
 import { useReminderOverview } from '@/hooks/useReminderOverview';
+import { useLockStore } from '@/store/lockStore';
 import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
 
 export default function SettingsScreen() {
@@ -36,6 +38,7 @@ export default function SettingsScreen() {
   const { currency } = useCurrency();
   const { handleRefresh } = useDashboard();
   const { reminders } = useReminderOverview();
+  const securityLockEnabled = useLockStore((state) => state.enabled);
   const activeReminderCount = reminders.length;
 
   useFocusEffect(
@@ -85,6 +88,18 @@ export default function SettingsScreen() {
             showChevron
             isLast
             onPress={() => router.push('/settings/home')}
+          />
+        </Card>
+
+        <SectionLabel>{t('security')}</SectionLabel>
+        <Card style={styles.card}>
+          <SettingsRow
+            icon={ShieldCheck}
+            label={t('appLock')}
+            value={securityLockEnabled ? t('appLockOn') : t('appLockOff')}
+            showChevron
+            isLast
+            onPress={() => router.push('/settings/security')}
           />
         </Card>
 

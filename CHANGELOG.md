@@ -2,6 +2,22 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [2.6.0] - 2026-11-28
+
+### Añadido
+
+- Bloqueo de app con huella, Face ID o PIN del dispositivo, configurable en Ajustes › Seguridad. Se pide al abrir la app y al volver de segundo plano, sin crear cuentas de usuario ni enviar datos a servidores.
+- Protección anti-capturas independiente del bloqueo, también configurable en Ajustes › Seguridad.
+- Esqueleto animado (shimmer) en el inicio mientras se cargan los datos; el bloqueo se muestra antes que el home para no exponer información.
+
+### Cambiado
+
+- Versión preparada para Play Store con `versionCode` 11.
+
+### Corregido
+
+- El home ya no se ve unos instantes antes de la pantalla de desbloqueo; el bloqueo aparece al terminar el splash.
+
 ## [2.5.7] - 2026-11-26
 
 ### Añadido

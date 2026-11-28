@@ -22,7 +22,9 @@ import { initDatabase } from '@/infrastructure/database/db';
 import { DashboardProvider } from '@/context/DashboardContext';
 import { SplashTransition } from '@/components/splash/SplashTransition';
 import { CategoryCreationNavigator } from '@/components/navigation/CategoryCreationNavigator';
+import { AppLockGate } from '@/components/security/AppLockGate';
 import { useHomeCardsStore } from '@/store/homeCardsStore';
+import { useLockStore } from '@/store/lockStore';
 import { SPLASH_NATIVE_FADE_MS } from '@/components/splash/splashTiming';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { loadStoredCurrency } from '@/core/currency/useCurrency';
@@ -154,6 +156,15 @@ function RootNavigator({
   }, [preferences.homeCardVisibility]);
 
   useEffect(() => {
+    useLockStore
+      .getState()
+      .hydrate(
+        preferences.securityLockEnabled,
+        preferences.screenCaptureProtectionEnabled
+      );
+  }, [preferences.securityLockEnabled, preferences.screenCaptureProtectionEnabled]);
+
+  useEffect(() => {
     let previous = useHomeCardsStore.getState().visibility;
     return useHomeCardsStore.subscribe((state) => {
       const next = state.visibility;
@@ -218,26 +229,28 @@ function RootWithTheme({ startupReady }: { startupReady: boolean }) {
       <ThemeProvider value={navigationTheme}>
         <DashboardProvider>
           <SplashTransition startupReady={startupReady}>
-            <Suspense fallback={null}>
-              <ReminderNotificationsProvider>
-                <SafeAreaView
-                  edges={['left', 'right']}
-                  style={{ flex: 1, backgroundColor: colors.background }}
-                >
-                  <CategoryCreationNavigator />
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      animation: 'slide_from_right',
-                      gestureEnabled: true,
-                      contentStyle: { backgroundColor: colors.background },
-                    }}
+            <AppLockGate startupReady={startupReady}>
+              <Suspense fallback={null}>
+                <ReminderNotificationsProvider>
+                  <SafeAreaView
+                    edges={['left', 'right']}
+                    style={{ flex: 1, backgroundColor: colors.background }}
                   >
-                    <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                  </Stack>
-                </SafeAreaView>
-              </ReminderNotificationsProvider>
-            </Suspense>
+                    <CategoryCreationNavigator />
+                    <Stack
+                      screenOptions={{
+                        headerShown: false,
+                        animation: 'slide_from_right',
+                        gestureEnabled: true,
+                        contentStyle: { backgroundColor: colors.background },
+                      }}
+                    >
+                      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                    </Stack>
+                  </SafeAreaView>
+                </ReminderNotificationsProvider>
+              </Suspense>
+            </AppLockGate>
           </SplashTransition>
         </DashboardProvider>
       </ThemeProvider>
