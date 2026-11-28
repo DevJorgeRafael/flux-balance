@@ -7,7 +7,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { radius, useColors, useReduceMotion, useThemeMode } from './theme';
+import { useColors, useReduceMotion } from './theme';
 
 interface SkeletonProps {
   width?: number | string;
@@ -15,37 +15,40 @@ interface SkeletonProps {
   cornerRadius?: number;
   color?: string;
   minOpacity?: number;
+  maxOpacity?: number;
   style?: StyleProp<ViewStyle>;
 }
 
 export function Skeleton({
   width = '100%',
   height = 16,
-  cornerRadius = radius.sm,
+  cornerRadius,
   color,
-  minOpacity = 0.65,
+  minOpacity = 0.18,
+  maxOpacity = 0.32,
   style,
 }: SkeletonProps) {
   const colors = useColors();
-  const { isDark } = useThemeMode();
   const reduceMotion = useReduceMotion();
-  const opacity = useSharedValue(1);
-  const barColor = color ?? (isDark ? colors.border : colors.skeleton);
+  const opacity = useSharedValue(minOpacity);
+  const barColor = color ?? colors.textLight;
+  const resolvedRadius = cornerRadius ?? height / 2;
 
   useEffect(() => {
     if (reduceMotion) {
-      opacity.set(1);
+      opacity.set((minOpacity + maxOpacity) / 2);
       return;
     }
 
+    opacity.set(minOpacity);
     opacity.set(
       withRepeat(
-        withTiming(minOpacity, { duration: 900, easing: Easing.inOut(Easing.ease) }),
+        withTiming(maxOpacity, { duration: 900, easing: Easing.inOut(Easing.ease) }),
         -1,
         true
       )
     );
-  }, [minOpacity, opacity, reduceMotion]);
+  }, [maxOpacity, minOpacity, opacity, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.get() }));
 
@@ -57,7 +60,7 @@ export function Skeleton({
           backgroundColor: barColor,
           width,
           height,
-          borderRadius: cornerRadius,
+          borderRadius: resolvedRadius,
         },
         animatedStyle,
         style,

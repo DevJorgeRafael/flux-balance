@@ -21,7 +21,11 @@ export function DashboardSkeleton() {
   const insets = useInsets();
   const { isDark } = useThemeMode();
   const heroGradient = isDark ? heroGradientDark : heroGradientLight;
-  const heroBar = { color: colors.onHero, minOpacity: 0.35 };
+  const heroBar = {
+    color: colors.onHero,
+    minOpacity: 0.35,
+    maxOpacity: 0.55,
+  };
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -45,7 +49,7 @@ export function DashboardSkeleton() {
             <Skeleton width={158} height={12} {...heroBar} />
             <Skeleton width={20} height={20} cornerRadius={radius.full} {...heroBar} />
           </View>
-          <Skeleton width={252} height={46} style={styles.heroAmount} {...heroBar} />
+          <Skeleton width={252} height={54} style={styles.heroAmount} {...heroBar} />
         </ResponsiveContent>
       </LinearGradient>
 
@@ -117,16 +121,16 @@ export function DashboardSkeleton() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   statusBar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 },
-  hero: { paddingHorizontal: 24, paddingBottom: 80 },
+  hero: { paddingHorizontal: 24, paddingBottom: 100 },
   heroContent: { alignItems: 'center' },
   heroLabelRow: { height: 40, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  heroAmount: { marginTop: 10 },
+  heroAmount: { marginTop: 12 },
   sheet: {
     marginTop: -72,
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
   },
-  summaryWrap: { position: 'relative', zIndex: 2, marginTop: -40 },
+  summaryWrap: { position: 'relative', zIndex: 2, marginTop: -16 },
   summary: {
     minHeight: 80,
     paddingHorizontal: 16,
