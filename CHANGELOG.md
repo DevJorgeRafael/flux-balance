@@ -7,15 +7,19 @@ Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 ### Añadido
 
 - Vista previa del shimmer del inicio desde Modo desarrollador en Ajustes, para poder ajustar su diseño sin depender de la carga de datos.
+- Transición del splash al home con un círculo revelador: la moneda cae en el cerdito, vuelve a salir y abre la app desde arriba.
 
 ### Cambiado
 
 - El count-up del saldo del inicio baja de 1750 ms a 900 ms.
 - El skeleton del inicio replica la distribución real del home y usa colores con contraste en claro y oscuro.
+- La animación del splash dura 1000 ms y usa `@expo/ui` 58.0.30 para recortar el reveal.
 
 ### Corregido
 
 - El tema guardado se aplica antes del primer render y ya no destella el tema del sistema al reiniciar.
+- El home ya no se monta dos veces al terminar el splash, evitando la recarga de datos y el count-up duplicado.
+- El círculo blanco ya no tapa el home durante la apertura: la máscara empieza a mostrar la app desde el primer instante.
 
 ## [2.6.0] - 2026-11-28
 

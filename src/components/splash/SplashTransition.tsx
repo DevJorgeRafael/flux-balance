@@ -1,18 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import * as SplashScreen from 'expo-splash-screen';
 import { useReduceMotion } from '@/components/ui/theme';
 import { useDashboard } from '@/context/DashboardContext';
 import { useSplashTransitionStore } from '@/store/splashTransitionStore';
-import { SplashPig, type SplashPigMode } from './SplashPig';
+import { SplashReveal } from './SplashReveal';
+import type { SplashPigMode } from './SplashPig';
 import {
   HOME_REVEAL_DELAY_MS,
   NATIVE_HANDOFF_MS,
@@ -20,34 +15,16 @@ import {
   SPLASH_INTRO_MS,
   SPLASH_REDUCED_EXIT_MS,
   SPLASH_STORY_DURATION_MS,
-  SPLASH_TIMELINE,
 } from './splashTiming';
 
 const LOGO_READY_TIMEOUT_MS = 75;
 const MAX_HOLD_MS = 2500;
-
-const SPLASH_GRADIENT = ['#1e5ae6', '#1642af', '#0e2a78'] as const;
 
 type Phase = 'hold' | 'exit' | 'done';
 
 interface SplashTransitionProps {
   children: React.ReactNode;
   startupReady: boolean;
-}
-
-function clamp01(value: number): number {
-  'worklet';
-  return Math.min(1, Math.max(0, value));
-}
-
-function segment(value: number, start: number, end: number): number {
-  'worklet';
-  return clamp01((value - start) / (end - start));
-}
-
-function easeInOutCubic(value: number): number {
-  'worklet';
-  return value < 0.5 ? 4 * value ** 3 : 1 - (-2 * value + 2) ** 3 / 2;
 }
 
 export function SplashTransition({ children, startupReady }: SplashTransitionProps) {
@@ -172,72 +149,28 @@ export function SplashTransition({ children, startupReady }: SplashTransitionPro
     startupReady,
   ]);
 
-  const backgroundStyle = useAnimatedStyle(() => {
-    const p = progress.get();
-
-    if (exitMode !== 'story') {
-      return { opacity: 1 - p };
-    }
-
-    return {
-      opacity:
-        1 -
-        easeInOutCubic(
-          segment(p, SPLASH_TIMELINE.backgroundFadeStart, SPLASH_TIMELINE.backgroundFadeEnd)
-        ),
-    };
-  });
-
-  const flashStyle = useAnimatedStyle(() => {
-    if (exitMode !== 'story') {
-      return { opacity: 0 };
-    }
-
-    const flash = Math.sin(
-      Math.PI * segment(progress.get(), SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.impactEnd)
-    );
-    return { opacity: 0.1 * flash };
-  });
-
   return (
-    <>
-      {children}
-      {phase !== 'done' && (
-        <View
-          onLayout={() => setLaidOut(true)}
-          style={styles.overlay}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Animated.View pointerEvents="none" style={[styles.background, backgroundStyle]}>
-            <LinearGradient colors={[...SPLASH_GRADIENT]} style={StyleSheet.absoluteFill} />
-          </Animated.View>
-          <Animated.View pointerEvents="none" style={[styles.flash, flashStyle]} />
-          <SplashPig
-            progress={progress}
-            mode={pigMode}
-            idle={intro}
-            onReady={handlePigReady}
-          />
-        </View>
-      )}
-    </>
+    <View
+      style={styles.reveal}
+      pointerEvents={phase === 'done' ? 'none' : 'auto'}
+      onLayout={() => setLaidOut(true)}
+    >
+      <SplashReveal
+        progress={progress}
+        mode={pigMode}
+        intro={intro}
+        onPigReady={handlePigReady}
+      >
+        {children}
+      </SplashReveal>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
+  reveal: {
+    flex: 1,
     zIndex: 999,
     elevation: 999,
-  },
-  background: {
-    ...StyleSheet.absoluteFill,
-  },
-  flash: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: '#FFFFFF',
   },
 });

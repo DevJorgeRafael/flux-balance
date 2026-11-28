@@ -47,6 +47,15 @@ const SLOT = {
 
 const DROP_X = SLOT.x - COIN_CENTER.x;
 const DROP_Y = SLOT.y - COIN_CENTER.y;
+
+export function coinFlightOffset(width: number, height: number, topInset: number) {
+  const containerLeft = (width - LOGO_WIDTH) / 2;
+  const containerTop = (height - LOGO_HEIGHT) / 2;
+  return {
+    x: width / 2 - containerLeft - SLOT.x,
+    y: topInset + 24 - containerTop - SLOT.y,
+  };
+}
 const RING_SIZE = 40;
 const RING_LEFT = SLOT.x - BODY.left - RING_SIZE / 2;
 const RING_TOP = SLOT.y - BODY.top - RING_SIZE / 2;
@@ -73,26 +82,20 @@ function easeOutCubic(value: number): number {
   return 1 - (1 - value) ** 3;
 }
 
-function easeInOutCubic(value: number): number {
+function easeInOutSine(value: number): number {
   'worklet';
-  return value < 0.5 ? 4 * value ** 3 : 1 - (-2 * value + 2) ** 3 / 2;
-}
-
-function easeOutBack(value: number): number {
-  'worklet';
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * (value - 1) ** 3 + c1 * (value - 1) ** 2;
+  return -(Math.cos(Math.PI * value) - 1) / 2;
 }
 
 interface SplashPigProps {
   progress: SharedValue<number>;
   mode: SplashPigMode;
   idle: boolean;
+  flightOffset: { x: number; y: number };
   onReady: () => void;
 }
 
-export function SplashPig({ progress, mode, idle, onReady }: SplashPigProps) {
+export function SplashPig({ progress, mode, idle, flightOffset, onReady }: SplashPigProps) {
   const [bodyLoaded, setBodyLoaded] = useState(false);
   const [coinLoaded, setCoinLoaded] = useState(false);
   const readyCalled = useRef(false);
@@ -145,30 +148,20 @@ export function SplashPig({ progress, mode, idle, onReady }: SplashPigProps) {
     const squash = Math.sin(
       Math.PI * segment(p, SPLASH_TIMELINE.squashStart, SPLASH_TIMELINE.squashEnd)
     );
-    const inflate = easeOutBack(
-      segment(p, SPLASH_TIMELINE.inflateStart, SPLASH_TIMELINE.inflateEnd)
+    const fade = easeInOutSine(
+      segment(p, SPLASH_TIMELINE.pigFadeStart, SPLASH_TIMELINE.pigFadeEnd)
     );
-    const exit = easeInOutCubic(
-      segment(p, SPLASH_TIMELINE.exitStart, SPLASH_TIMELINE.exitEnd)
+    const launch = Math.sin(
+      Math.PI * segment(p, SPLASH_TIMELINE.flightStart, SPLASH_TIMELINE.flightEnd)
     );
-    const wobble =
-      2 * Math.sin(
-        2 * Math.PI * segment(p, SPLASH_TIMELINE.squashStart, SPLASH_TIMELINE.inflateEnd)
-      ) +
-      4 * exit;
-    const exitScale = 1 + 0.08 * exit;
 
     return {
-      opacity: 1 - segment(p, SPLASH_TIMELINE.bodyFadeStart, SPLASH_TIMELINE.bodyFadeEnd),
+      opacity: 1 - fade,
       transform: [
-        { translateY: introBob - 6 * hop + 2 * squash - 28 * exit },
-        { rotate: `${introTilt + wobble}deg` },
-        {
-          scaleX: (1 + 0.035 * squash + 0.16 * inflate) * breathe * exitScale,
-        },
-        {
-          scaleY: (1 - 0.025 * squash + 0.16 * inflate) * breathe * exitScale,
-        },
+        { translateY: introBob - 6 * hop + 2 * squash - 10 * fade - 3 * launch },
+        { rotate: `${introTilt + 2 * fade - 1.5 * launch}deg` },
+        { scaleX: (1 + 0.035 * squash - 0.08 * fade - 0.04 * launch) * breathe },
+        { scaleY: (1 - 0.025 * squash - 0.08 * fade - 0.07 * launch) * breathe },
       ],
     };
   });
@@ -197,14 +190,22 @@ export function SplashPig({ progress, mode, idle, onReady }: SplashPigProps) {
       segment(p, SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.absorbEnd)
     );
     const dropPop = 1 + 0.06 * Math.sin(Math.PI * drop);
+    const flight = easeInOutSine(
+      segment(p, SPLASH_TIMELINE.flightStart, SPLASH_TIMELINE.flightEnd)
+    );
+    const handoff = easeInOutSine(
+      segment(p, SPLASH_TIMELINE.flightEnd, SPLASH_TIMELINE.coinHandoffEnd)
+    );
 
     return {
-      opacity: 1 - absorb,
+      opacity: (1 - 0.2 * absorb) * (1 - handoff),
       transform: [
-        { translateX: DROP_X * dropEase },
-        { translateY: DROP_Y * dropEase + introBob },
-        { rotate: `${367 * dropEase + introWobble}deg` },
-        { scale: dropPop * (1 - 0.08 * absorb) * introScale },
+        { translateX: DROP_X * dropEase + flightOffset.x * flight },
+        { translateY: DROP_Y * dropEase + introBob + flightOffset.y * flight },
+        { rotate: `${367 * dropEase + 220 * flight + introWobble}deg` },
+        {
+          scale: dropPop * (1 - 0.08 * absorb) * (1 + 0.12 * flight) * introScale,
+        },
       ],
     };
   });
