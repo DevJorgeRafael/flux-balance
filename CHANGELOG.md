@@ -11,7 +11,7 @@ Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 ### Cambiado
 
 - El count-up del saldo del inicio baja de 1750 ms a 900 ms.
-- Versión preparada para Play Store con `versionCode` 12.
+- El skeleton del inicio replica la distribución real del home y usa colores con contraste en claro y oscuro.
 
 ### Corregido
 

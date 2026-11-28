@@ -7,12 +7,14 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { radius, useColors, useReduceMotion } from './theme';
+import { radius, useColors, useReduceMotion, useThemeMode } from './theme';
 
 interface SkeletonProps {
   width?: number | string;
   height?: number;
   cornerRadius?: number;
+  color?: string;
+  minOpacity?: number;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -20,11 +22,15 @@ export function Skeleton({
   width = '100%',
   height = 16,
   cornerRadius = radius.sm,
+  color,
+  minOpacity = 0.65,
   style,
 }: SkeletonProps) {
   const colors = useColors();
+  const { isDark } = useThemeMode();
   const reduceMotion = useReduceMotion();
   const opacity = useSharedValue(1);
+  const barColor = color ?? (isDark ? colors.border : colors.skeleton);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -34,12 +40,12 @@ export function Skeleton({
 
     opacity.set(
       withRepeat(
-        withTiming(0.45, { duration: 900, easing: Easing.inOut(Easing.ease) }),
+        withTiming(minOpacity, { duration: 900, easing: Easing.inOut(Easing.ease) }),
         -1,
         true
       )
     );
-  }, [opacity, reduceMotion]);
+  }, [minOpacity, opacity, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.get() }));
 
@@ -48,7 +54,7 @@ export function Skeleton({
       style={[
         styles.block,
         {
-          backgroundColor: colors.skeleton,
+          backgroundColor: barColor,
           width,
           height,
           borderRadius: cornerRadius,
