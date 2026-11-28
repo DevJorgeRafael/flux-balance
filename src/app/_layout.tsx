@@ -22,14 +22,14 @@ import { initDatabase } from '@/infrastructure/database/db';
 import { DashboardProvider } from '@/context/DashboardContext';
 import { SplashTransition } from '@/components/splash/SplashTransition';
 import { CategoryCreationNavigator } from '@/components/navigation/CategoryCreationNavigator';
+import { AppLockGate } from '@/components/security/AppLockGate';
 import { useHomeCardsStore } from '@/store/homeCardsStore';
+import { useLockStore } from '@/store/lockStore';
 import { SPLASH_NATIVE_FADE_MS } from '@/components/splash/splashTiming';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { loadStoredCurrency } from '@/core/currency/useCurrency';
-import { DEFAULT_CURRENCY_CODE } from '@/core/constants/currencies';
 import { runStartup } from '@/core/services/startup';
 import {
-  DEFAULT_PREFERENCES,
   loadStoredPreferences,
   saveHomeCardPreference,
   saveThemePreference,
@@ -66,10 +66,18 @@ LogBox.ignoreLogs([
 
 type StartupPreferences = StoredPreferences & { currency: string };
 
-const DEFAULT_STARTUP_PREFERENCES: StartupPreferences = {
-  ...DEFAULT_PREFERENCES,
-  currency: DEFAULT_CURRENCY_CODE,
-};
+function applyStartupPreferences(preferences: StartupPreferences): void {
+  useThemePreferenceStore.getState().setPreference(preferences.themePreference);
+  useLanguagePreferenceStore.getState().setPreference(preferences.languagePreference);
+  useCurrencyStore.getState().setCode(preferences.currency);
+  useHomeCardsStore.getState().hydrate(preferences.homeCardVisibility);
+  useLockStore
+    .getState()
+    .hydrate(
+      preferences.securityLockEnabled,
+      preferences.screenCaptureProtectionEnabled
+    );
+}
 
 function LocalizedUIProvider({
   children,
@@ -154,6 +162,15 @@ function RootNavigator({
   }, [preferences.homeCardVisibility]);
 
   useEffect(() => {
+    useLockStore
+      .getState()
+      .hydrate(
+        preferences.securityLockEnabled,
+        preferences.screenCaptureProtectionEnabled
+      );
+  }, [preferences.securityLockEnabled, preferences.screenCaptureProtectionEnabled]);
+
+  useEffect(() => {
     let previous = useHomeCardsStore.getState().visibility;
     return useHomeCardsStore.subscribe((state) => {
       const next = state.visibility;
@@ -218,26 +235,28 @@ function RootWithTheme({ startupReady }: { startupReady: boolean }) {
       <ThemeProvider value={navigationTheme}>
         <DashboardProvider>
           <SplashTransition startupReady={startupReady}>
-            <Suspense fallback={null}>
-              <ReminderNotificationsProvider>
-                <SafeAreaView
-                  edges={['left', 'right']}
-                  style={{ flex: 1, backgroundColor: colors.background }}
-                >
-                  <CategoryCreationNavigator />
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      animation: 'slide_from_right',
-                      gestureEnabled: true,
-                      contentStyle: { backgroundColor: colors.background },
-                    }}
+            <AppLockGate startupReady={startupReady}>
+              <Suspense fallback={null}>
+                <ReminderNotificationsProvider>
+                  <SafeAreaView
+                    edges={['left', 'right']}
+                    style={{ flex: 1, backgroundColor: colors.background }}
                   >
-                    <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                  </Stack>
-                </SafeAreaView>
-              </ReminderNotificationsProvider>
-            </Suspense>
+                    <CategoryCreationNavigator />
+                    <Stack
+                      screenOptions={{
+                        headerShown: false,
+                        animation: 'slide_from_right',
+                        gestureEnabled: true,
+                        contentStyle: { backgroundColor: colors.background },
+                      }}
+                    >
+                      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                    </Stack>
+                  </SafeAreaView>
+                </ReminderNotificationsProvider>
+              </Suspense>
+            </AppLockGate>
           </SplashTransition>
         </DashboardProvider>
       </ThemeProvider>
@@ -280,6 +299,7 @@ function RootLayoutContent() {
       clearTimeout(timeout);
 
       if (result.ok) {
+        applyStartupPreferences(result.preferences);
         setPreferences(result.preferences);
         setStartupError(null);
       } else {
@@ -315,12 +335,13 @@ function RootLayoutContent() {
     );
   }
 
+  if (preferences === null) {
+    return <SafeAreaProvider />;
+  }
+
   return (
     <SafeAreaProvider>
-      <RootNavigator
-        preferences={preferences ?? DEFAULT_STARTUP_PREFERENCES}
-        startupReady={preferences !== null}
-      />
+      <RootNavigator preferences={preferences} startupReady />
     </SafeAreaProvider>
   );
 }

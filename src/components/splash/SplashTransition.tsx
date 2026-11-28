@@ -74,8 +74,9 @@ export function SplashTransition({ children, startupReady }: SplashTransitionPro
       isRevealing,
       isSplashHidden,
       revealDelay,
+      hasRevealStarted: phase !== 'hold',
     });
-  }, [isRevealing, isSplashHidden, revealDelay]);
+  }, [isRevealing, isSplashHidden, revealDelay, phase]);
 
   const finish = useCallback(() => {
     setPhase('done');

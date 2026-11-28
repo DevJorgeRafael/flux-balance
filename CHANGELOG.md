@@ -2,6 +2,37 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [2.6.1] - 2026-11-28
+
+### Añadido
+
+- Vista previa del shimmer del inicio desde Modo desarrollador en Ajustes, para poder ajustar su diseño sin depender de la carga de datos.
+
+### Cambiado
+
+- El count-up del saldo del inicio baja de 1750 ms a 900 ms.
+- El skeleton del inicio replica la distribución real del home y usa colores con contraste en claro y oscuro.
+
+### Corregido
+
+- El tema guardado se aplica antes del primer render y ya no destella el tema del sistema al reiniciar.
+
+## [2.6.0] - 2026-11-28
+
+### Añadido
+
+- Bloqueo de app con huella, Face ID o PIN del dispositivo, configurable en Ajustes › Seguridad. Se pide al abrir la app y al volver de segundo plano, sin crear cuentas de usuario ni enviar datos a servidores.
+- Protección anti-capturas independiente del bloqueo, también configurable en Ajustes › Seguridad.
+- Esqueleto animado (shimmer) en el inicio mientras se cargan los datos; el bloqueo se muestra antes que el home para no exponer información.
+
+### Cambiado
+
+- Versión preparada para Play Store con `versionCode` 11.
+
+### Corregido
+
+- El home ya no se ve unos instantes antes de la pantalla de desbloqueo; el bloqueo aparece al terminar el splash.
+
 ## [2.5.7] - 2026-11-26
 
 ### Añadido
