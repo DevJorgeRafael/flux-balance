@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  StyleSheet,
-  View,
-  RefreshControl,
-  ActivityIndicator,
-} from 'react-native';
+import { StyleSheet, View, RefreshControl } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -28,6 +23,7 @@ import { UpcomingRemindersCard } from '@/components/reminders/UpcomingRemindersC
 import { AnticipationCard } from '@/components/anticipation/AnticipationCard';
 import { GoalProgressCard } from '@/components/goals/GoalProgressCard';
 import { HomeReveal } from '@/components/dashboard/HomeReveal';
+import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { BottomFade } from '@/components/ui/BottomFade';
 import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
 import { useDashboard } from '@/context/DashboardContext';
@@ -70,11 +66,7 @@ export default function DashboardScreen() {
   }));
 
   if (isLoading) {
-    return (
-      <View style={[styles.centered, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <DashboardSkeleton />;
   }
 
   return (
@@ -179,11 +171,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 10,
-  },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   scrollContent: {
     flexGrow: 1,
