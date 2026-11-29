@@ -13,7 +13,8 @@ Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
 - El count-up del saldo del inicio baja de 1750 ms a 900 ms.
 - El skeleton del inicio replica la distribución real del home y usa colores con contraste en claro y oscuro.
-- La animación del splash dura 1000 ms y usa `@expo/ui` 58.0.30 para recortar el reveal.
+- La animación del splash dura 1300 ms y usa `@expo/ui` 58.0.30 para recortar el reveal.
+- El cerdito y la moneda del splash son SVG vectorizados desde la misma fuente: la ranura se abre y el ojo parpadea al recibir la moneda.
 
 ### Corregido
 

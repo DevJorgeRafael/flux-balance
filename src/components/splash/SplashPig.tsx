@@ -1,19 +1,30 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
+  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import layerMeta from '@/assets/images/logos-app/logo-splash-layers.json';
+import {
+  SPLASH_BODY_PATH,
+  SPLASH_COIN_PATH,
+  SPLASH_EYE_CENTER,
+  SPLASH_EYE_PATH,
+  SPLASH_SLOT_CENTER,
+  SPLASH_SLOT_PATH,
+  SPLASH_SVG_BODY,
+  SPLASH_SVG_COIN,
+} from './splashPaths';
 import { SPLASH_TIMELINE } from './splashTiming';
 
-const BODY_IMAGE = require('../../../assets/images/logos-app/logo-splash-body.png');
-const COIN_IMAGE = require('../../../assets/images/logos-app/logo-splash-coin.png');
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 export type SplashPigMode = 'story' | 'fade' | 'reduced';
 
@@ -87,6 +98,40 @@ function easeInOutSine(value: number): number {
   return -(Math.cos(Math.PI * value) - 1) / 2;
 }
 
+function SplashSlot({ progress }: { progress: SharedValue<number> }) {
+  const animatedProps = useAnimatedProps(() => {
+    const open = Math.sin(
+      Math.PI * segment(progress.get(), SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.impactEnd)
+    );
+    const scaleY = 1 + 0.55 * open;
+    const { x, y } = SPLASH_SLOT_CENTER;
+
+    return {
+      transform: `translate(${x} ${y}) scale(1 ${scaleY}) translate(${-x} ${-y})`,
+    };
+  });
+
+  return <AnimatedPath d={SPLASH_SLOT_PATH} fill="#FFFFFF" animatedProps={animatedProps} />;
+}
+
+function SplashEye({ progress }: { progress: SharedValue<number> }) {
+  const animatedProps = useAnimatedProps(() => {
+    const blink =
+      1 -
+      0.88 *
+        Math.sin(
+          Math.PI * segment(progress.get(), SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.impactEnd)
+        );
+    const { x, y } = SPLASH_EYE_CENTER;
+
+    return {
+      transform: `translate(${x} ${y}) scale(1 ${blink}) translate(${-x} ${-y})`,
+    };
+  });
+
+  return <AnimatedPath d={SPLASH_EYE_PATH} fill="#FFFFFF" animatedProps={animatedProps} />;
+}
+
 interface SplashPigProps {
   progress: SharedValue<number>;
   mode: SplashPigMode;
@@ -96,18 +141,16 @@ interface SplashPigProps {
 }
 
 export function SplashPig({ progress, mode, idle, flightOffset, onReady }: SplashPigProps) {
-  const [bodyLoaded, setBodyLoaded] = useState(false);
-  const [coinLoaded, setCoinLoaded] = useState(false);
   const readyCalled = useRef(false);
   const breath = useSharedValue(0);
   const float = useSharedValue(0);
   const idleWeight = useSharedValue(0);
 
   useEffect(() => {
-    if (!bodyLoaded || !coinLoaded || readyCalled.current) return;
+    if (readyCalled.current) return;
     readyCalled.current = true;
     onReady();
-  }, [bodyLoaded, coinLoaded, onReady]);
+  }, [onReady]);
 
   useEffect(() => {
     if (!idle || mode !== 'story') {
@@ -196,6 +239,10 @@ export function SplashPig({ progress, mode, idle, flightOffset, onReady }: Splas
     const handoff = easeInOutSine(
       segment(p, SPLASH_TIMELINE.flightEnd, SPLASH_TIMELINE.coinHandoffEnd)
     );
+    const impactSquash = Math.sin(
+      Math.PI * segment(p, SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.impactEnd)
+    );
+    const base = dropPop * (1 - 0.08 * absorb) * (1 + 0.12 * flight) * introScale;
 
     return {
       opacity: (1 - 0.2 * absorb) * (1 - handoff),
@@ -203,9 +250,8 @@ export function SplashPig({ progress, mode, idle, flightOffset, onReady }: Splas
         { translateX: DROP_X * dropEase + flightOffset.x * flight },
         { translateY: DROP_Y * dropEase + introBob + flightOffset.y * flight },
         { rotate: `${367 * dropEase + 220 * flight + introWobble}deg` },
-        {
-          scale: dropPop * (1 - 0.08 * absorb) * (1 + 0.12 * flight) * introScale,
-        },
+        { scaleX: base * (1 + 0.1 * impactSquash) },
+        { scaleY: base * (1 - 0.16 * impactSquash) },
       ],
     };
   });
@@ -233,24 +279,28 @@ export function SplashPig({ progress, mode, idle, flightOffset, onReady }: Splas
       style={styles.container}
     >
       <Animated.View style={[styles.body, bodyStyle]}>
-        <Image
-          source={BODY_IMAGE}
-          resizeMode="stretch"
-          fadeDuration={0}
-          onLoadEnd={() => setBodyLoaded(true)}
+        <Svg
+          width={BODY.width}
+          height={BODY.height}
+          viewBox={`0 0 ${SPLASH_SVG_BODY.width} ${SPLASH_SVG_BODY.height}`}
           style={styles.image}
-        />
+        >
+          <Path d={SPLASH_BODY_PATH} fill="#FFFFFF" />
+          <SplashSlot progress={progress} />
+          <SplashEye progress={progress} />
+        </Svg>
         <Animated.View style={[styles.impactRing, impactStyle]} />
       </Animated.View>
 
       <Animated.View style={[styles.coin, coinStyle]}>
-        <Image
-          source={COIN_IMAGE}
-          resizeMode="stretch"
-          fadeDuration={0}
-          onLoadEnd={() => setCoinLoaded(true)}
+        <Svg
+          width={COIN.width}
+          height={COIN.height}
+          viewBox={`0 0 ${SPLASH_SVG_COIN.width} ${SPLASH_SVG_COIN.height}`}
           style={styles.image}
-        />
+        >
+          <Path d={SPLASH_COIN_PATH} fill="#FFFFFF" />
+        </Svg>
       </Animated.View>
     </View>
   );

@@ -65,6 +65,7 @@
     "licenses:generate": "node scripts/generate-licenses.mjs",
     "icons:generate": "node scripts/generate-icons.mjs",
     "splash-layers:generate": "node scripts/generate-splash-layers.mjs",
+    "splash-svg:generate": "node scripts/generate-splash-svg.mjs",
     "aab:local": "expo prebuild --platform android --clean && cd android && gradlew.bat bundleRelease",
     "apk:local": "expo prebuild --platform android --clean && cd android && gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a",
     "prepare": "husky"
