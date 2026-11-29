@@ -4,7 +4,6 @@ import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import * as SplashScreen from 'expo-splash-screen';
 import { useReduceMotion } from '@/components/ui/theme';
-import { useDashboard } from '@/context/DashboardContext';
 import { useSplashTransitionStore } from '@/store/splashTransitionStore';
 import { SplashReveal } from './SplashReveal';
 import type { SplashPigMode } from './SplashPig';
@@ -28,7 +27,6 @@ interface SplashTransitionProps {
 }
 
 export function SplashTransition({ children, startupReady }: SplashTransitionProps) {
-  const { isLoading } = useDashboard();
   const reduceMotion = useReduceMotion();
   const [phase, setPhase] = useState<Phase>('hold');
   const [exitMode, setExitMode] = useState<SplashPigMode>('story');
@@ -44,7 +42,7 @@ export function SplashTransition({ children, startupReady }: SplashTransitionPro
   const isSplashHidden = phase === 'done';
   const revealDelay = isRevealing && exitMode === 'story' ? HOME_REVEAL_DELAY_MS : 0;
   const pigMode: SplashPigMode = phase === 'exit' ? exitMode : 'story';
-  const intro = phase === 'hold' && laidOut && !forceReveal && !reduceMotion;
+  const intro = false;
 
   useEffect(() => {
     useSplashTransitionStore.getState().setState({
@@ -109,7 +107,7 @@ export function SplashTransition({ children, startupReady }: SplashTransitionPro
       !handoffReady ||
       phase !== 'hold' ||
       (!introReady && !forceReveal && !reduceMotion) ||
-      ((isLoading || !startupReady) && !forceReveal)
+      (!startupReady && !forceReveal)
     ) {
       return;
     }
@@ -142,7 +140,6 @@ export function SplashTransition({ children, startupReady }: SplashTransitionPro
     forceReveal,
     handoffReady,
     introReady,
-    isLoading,
     phase,
     progress,
     reduceMotion,
@@ -152,7 +149,7 @@ export function SplashTransition({ children, startupReady }: SplashTransitionPro
   return (
     <View
       style={styles.reveal}
-      pointerEvents={phase === 'done' ? 'none' : 'auto'}
+      pointerEvents={phase === 'done' ? 'box-none' : 'auto'}
       onLayout={() => setLaidOut(true)}
     >
       <SplashReveal
