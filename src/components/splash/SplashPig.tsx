@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -9,11 +9,16 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import layerMeta from '@/assets/images/logos-app/logo-splash-layers.json';
+import {
+  SPLASH_BODY_PATH,
+  SPLASH_COIN_PATH,
+  SPLASH_SVG_BODY,
+  SPLASH_SVG_COIN,
+} from './splashPaths';
+import { SplashEye, SplashSlot } from './SplashParts';
 import { SPLASH_TIMELINE } from './splashTiming';
-
-const BODY_IMAGE = require('../../../assets/images/logos-app/logo-splash-body.png');
-const COIN_IMAGE = require('../../../assets/images/logos-app/logo-splash-coin.png');
 
 export type SplashPigMode = 'story' | 'fade' | 'reduced';
 
@@ -47,6 +52,15 @@ const SLOT = {
 
 const DROP_X = SLOT.x - COIN_CENTER.x;
 const DROP_Y = SLOT.y - COIN_CENTER.y;
+
+export function coinFlightOffset(width: number, height: number, topInset: number) {
+  const containerLeft = (width - LOGO_WIDTH) / 2;
+  const containerTop = (height - LOGO_HEIGHT) / 2;
+  return {
+    x: width / 2 - containerLeft - SLOT.x,
+    y: topInset + 24 - containerTop - SLOT.y,
+  };
+}
 const RING_SIZE = 40;
 const RING_LEFT = SLOT.x - BODY.left - RING_SIZE / 2;
 const RING_TOP = SLOT.y - BODY.top - RING_SIZE / 2;
@@ -73,38 +87,30 @@ function easeOutCubic(value: number): number {
   return 1 - (1 - value) ** 3;
 }
 
-function easeInOutCubic(value: number): number {
+function easeInOutSine(value: number): number {
   'worklet';
-  return value < 0.5 ? 4 * value ** 3 : 1 - (-2 * value + 2) ** 3 / 2;
-}
-
-function easeOutBack(value: number): number {
-  'worklet';
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * (value - 1) ** 3 + c1 * (value - 1) ** 2;
+  return -(Math.cos(Math.PI * value) - 1) / 2;
 }
 
 interface SplashPigProps {
   progress: SharedValue<number>;
   mode: SplashPigMode;
   idle: boolean;
+  flightOffset: { x: number; y: number };
   onReady: () => void;
 }
 
-export function SplashPig({ progress, mode, idle, onReady }: SplashPigProps) {
-  const [bodyLoaded, setBodyLoaded] = useState(false);
-  const [coinLoaded, setCoinLoaded] = useState(false);
+export function SplashPig({ progress, mode, idle, flightOffset, onReady }: SplashPigProps) {
   const readyCalled = useRef(false);
   const breath = useSharedValue(0);
   const float = useSharedValue(0);
   const idleWeight = useSharedValue(0);
 
   useEffect(() => {
-    if (!bodyLoaded || !coinLoaded || readyCalled.current) return;
+    if (readyCalled.current) return;
     readyCalled.current = true;
     onReady();
-  }, [bodyLoaded, coinLoaded, onReady]);
+  }, [onReady]);
 
   useEffect(() => {
     if (!idle || mode !== 'story') {
@@ -145,30 +151,82 @@ export function SplashPig({ progress, mode, idle, onReady }: SplashPigProps) {
     const squash = Math.sin(
       Math.PI * segment(p, SPLASH_TIMELINE.squashStart, SPLASH_TIMELINE.squashEnd)
     );
-    const inflate = easeOutBack(
-      segment(p, SPLASH_TIMELINE.inflateStart, SPLASH_TIMELINE.inflateEnd)
+    const fade = easeInOutSine(
+      segment(p, SPLASH_TIMELINE.pigFadeStart, SPLASH_TIMELINE.pigFadeEnd)
     );
-    const exit = easeInOutCubic(
-      segment(p, SPLASH_TIMELINE.exitStart, SPLASH_TIMELINE.exitEnd)
+    const launch = Math.sin(
+      Math.PI * segment(p, SPLASH_TIMELINE.flightStart, SPLASH_TIMELINE.flightEnd)
     );
-    const wobble =
-      2 * Math.sin(
-        2 * Math.PI * segment(p, SPLASH_TIMELINE.squashStart, SPLASH_TIMELINE.inflateEnd)
-      ) +
-      4 * exit;
-    const exitScale = 1 + 0.08 * exit;
+    const impact = Math.sin(
+      Math.PI * segment(p, SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.impactEnd)
+    );
+    const sink = easeInOutSine(
+      segment(p, SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.absorbEnd)
+    );
+    const walkPhase = segment(p, SPLASH_TIMELINE.swallowEnd, SPLASH_TIMELINE.walkEnd);
+    const steps = Math.sin(2 * Math.PI * walkPhase);
+    const walkWeight = Math.sin(Math.PI * walkPhase);
+    const walkX = 8 * steps * walkWeight;
+    const walkY = -4 * Math.abs(steps) * walkWeight;
+    const walkTilt = 3 * steps * walkWeight;
+    const recoil = Math.sin(
+      Math.PI * segment(p, SPLASH_TIMELINE.walkEnd, SPLASH_TIMELINE.popEnd)
+    );
+    const bodyFlip =
+      24 * Math.sin(
+        Math.PI * segment(p, SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.absorbEnd)
+      ) -
+      12 * recoil +
+      8 * steps * walkWeight;
+    const bodyPitch =
+      10 * Math.sin(Math.PI * segment(p, SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.absorbEnd)) +
+      6 * walkWeight +
+      8 * launch;
 
     return {
-      opacity: 1 - segment(p, SPLASH_TIMELINE.bodyFadeStart, SPLASH_TIMELINE.bodyFadeEnd),
+      opacity: 1 - fade,
       transform: [
-        { translateY: introBob - 6 * hop + 2 * squash - 28 * exit },
-        { rotate: `${introTilt + wobble}deg` },
+        { translateX: walkX },
         {
-          scaleX: (1 + 0.035 * squash + 0.16 * inflate) * breathe * exitScale,
+          translateY:
+            introBob -
+            6 * hop +
+            2 * squash -
+            5 * impact +
+            4 * sink +
+            walkY -
+            8 * recoil -
+            10 * fade -
+            3 * launch,
         },
         {
-          scaleY: (1 - 0.025 * squash + 0.16 * inflate) * breathe * exitScale,
+          rotate: `${introTilt + 1.5 * impact - 2 * sink + walkTilt + 2 * recoil + 2 * fade - 1.5 * launch}deg`,
         },
+        {
+          scaleX:
+            (1 +
+              0.09 * impact -
+              0.05 * sink +
+              0.08 * recoil +
+              0.035 * squash -
+              0.08 * fade -
+              0.04 * launch) *
+            breathe,
+        },
+        {
+          scaleY:
+            (1 -
+              0.1 * impact +
+              0.04 * sink -
+              0.06 * recoil -
+              0.025 * squash -
+              0.08 * fade -
+              0.07 * launch) *
+            breathe,
+        },
+        { perspective: 500 },
+        { rotateY: `${bodyFlip}deg` },
+        { rotateX: `${bodyPitch}deg` },
       ],
     };
   });
@@ -193,18 +251,53 @@ export function SplashPig({ progress, mode, idle, onReady }: SplashPigProps) {
 
     const drop = segment(p, 0, SPLASH_TIMELINE.dropEnd);
     const dropEase = drop * drop;
-    const absorb = easeOutCubic(
+    const skyX = DROP_X + flightOffset.x;
+    const skyY = DROP_Y + flightOffset.y;
+    const sink = easeInOutSine(
       segment(p, SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.absorbEnd)
     );
-    const dropPop = 1 + 0.06 * Math.sin(Math.PI * drop);
+    const swallow = easeInOutSine(
+      segment(p, SPLASH_TIMELINE.absorbEnd, SPLASH_TIMELINE.swallowEnd)
+    );
+    const pop = easeInOutSine(segment(p, SPLASH_TIMELINE.walkEnd, SPLASH_TIMELINE.popEnd));
+    const popBounce = Math.sin(
+      Math.PI * segment(p, SPLASH_TIMELINE.walkEnd, SPLASH_TIMELINE.popEnd)
+    );
+    const flight = easeInOutSine(
+      segment(p, SPLASH_TIMELINE.flightStart, SPLASH_TIMELINE.flightEnd)
+    );
+    const handoff = easeInOutSine(
+      segment(p, SPLASH_TIMELINE.flightEnd, SPLASH_TIMELINE.coinHandoffEnd)
+    );
+    const impactSquash = Math.sin(
+      Math.PI * segment(p, SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.impactEnd)
+    );
+    const base = (1 + 0.06 * Math.sin(Math.PI * drop)) * (1 + 0.12 * flight) * introScale;
+    const size = 1 - 0.55 * sink - 0.1 * swallow + 0.65 * pop + 0.1 * popBounce;
+    const dropFlip = 90 * Math.sin(Math.PI * segment(p, 0, SPLASH_TIMELINE.dropEnd));
+    const chewFlip =
+      180 * Math.sin(Math.PI * segment(p, SPLASH_TIMELINE.walkEnd, SPLASH_TIMELINE.popEnd));
+    const flightFlip = 360 * flight;
+    const spin3d = dropFlip + chewFlip + flightFlip;
+    const pitch3d =
+      18 * Math.sin(Math.PI * segment(p, 0, SPLASH_TIMELINE.dropEnd)) +
+      30 * Math.sin(Math.PI * segment(p, SPLASH_TIMELINE.flightStart, SPLASH_TIMELINE.flightEnd));
+    const arc = 26 * Math.sin(Math.PI * flight);
 
     return {
-      opacity: 1 - absorb,
+      opacity: (1 - sink) * (1 - swallow + pop) * (1 - handoff),
       transform: [
-        { translateX: DROP_X * dropEase },
-        { translateY: DROP_Y * dropEase + introBob },
-        { rotate: `${367 * dropEase + introWobble}deg` },
-        { scale: dropPop * (1 - 0.08 * absorb) * introScale },
+        { translateX: skyX + (DROP_X - skyX) * dropEase + flightOffset.x * flight },
+        {
+          translateY:
+            skyY + (DROP_Y - skyY) * dropEase + introBob + flightOffset.y * flight - 6 * popBounce - arc,
+        },
+        { rotate: `${180 * dropEase + 60 * flight + introWobble}deg` },
+        { scaleX: base * size * (1 + 0.18 * impactSquash) },
+        { scaleY: base * size * (1 - 0.26 * impactSquash) },
+        { perspective: 420 },
+        { rotateY: `${spin3d}deg` },
+        { rotateX: `${pitch3d}deg` },
       ],
     };
   });
@@ -219,8 +312,20 @@ export function SplashPig({ progress, mode, idle, onReady }: SplashPigProps) {
     const visible = p >= SPLASH_TIMELINE.dropEnd && p < SPLASH_TIMELINE.impactEnd;
 
     return {
-      opacity: visible ? 0.65 * (1 - impact) : 0,
-      transform: [{ scale: 0.5 + 0.9 * impact }],
+      opacity: visible ? 0.85 * (1 - impact) : 0,
+      transform: [{ scale: 0.45 + 1.25 * impact }],
+    };
+  });
+
+  const popRingStyle = useAnimatedStyle(() => {
+    if (mode !== 'story') return { opacity: 0 };
+    const p = progress.get();
+    const t = segment(p, SPLASH_TIMELINE.walkEnd, SPLASH_TIMELINE.popEnd);
+    const visible = p >= SPLASH_TIMELINE.walkEnd && p < SPLASH_TIMELINE.popEnd;
+
+    return {
+      opacity: visible ? 0.6 * (1 - t) : 0,
+      transform: [{ scale: 0.5 + 1.5 * t }],
     };
   });
 
@@ -232,24 +337,29 @@ export function SplashPig({ progress, mode, idle, onReady }: SplashPigProps) {
       style={styles.container}
     >
       <Animated.View style={[styles.body, bodyStyle]}>
-        <Image
-          source={BODY_IMAGE}
-          resizeMode="stretch"
-          fadeDuration={0}
-          onLoadEnd={() => setBodyLoaded(true)}
+        <Svg
+          width={BODY.width}
+          height={BODY.height}
+          viewBox={`0 0 ${SPLASH_SVG_BODY.width} ${SPLASH_SVG_BODY.height}`}
           style={styles.image}
-        />
+        >
+          <Path d={SPLASH_BODY_PATH} fill="#FFFFFF" />
+        </Svg>
+        <SplashSlot progress={progress} />
+        <SplashEye progress={progress} />
         <Animated.View style={[styles.impactRing, impactStyle]} />
+        <Animated.View style={[styles.impactRing, popRingStyle]} />
       </Animated.View>
 
       <Animated.View style={[styles.coin, coinStyle]}>
-        <Image
-          source={COIN_IMAGE}
-          resizeMode="stretch"
-          fadeDuration={0}
-          onLoadEnd={() => setCoinLoaded(true)}
+        <Svg
+          width={COIN.width}
+          height={COIN.height}
+          viewBox={`0 0 ${SPLASH_SVG_COIN.width} ${SPLASH_SVG_COIN.height}`}
           style={styles.image}
-        />
+        >
+          <Path d={SPLASH_COIN_PATH} fill="#FFFFFF" />
+        </Svg>
       </Animated.View>
     </View>
   );

@@ -12,8 +12,8 @@ interface SplashTransitionStore extends SplashTransitionState {
 }
 
 export const useSplashTransitionStore = create<SplashTransitionStore>((set) => ({
-  isRevealing: true,
-  isSplashHidden: true,
+  isRevealing: false,
+  isSplashHidden: false,
   revealDelay: 0,
   hasRevealStarted: false,
   setState: (state) => set(state),

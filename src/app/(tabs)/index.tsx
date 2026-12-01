@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View, RefreshControl } from 'react-native';
 import Animated, {
+  Easing,
   Extrapolation,
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -13,6 +15,7 @@ import {
   heroGradientLight,
   useColors,
   useInsets,
+  useReduceMotion,
   useThemeMode,
 } from '@/components/ui/theme';
 import { DashboardHero } from '@/components/dashboard/DashboardHero';
@@ -30,6 +33,8 @@ import { useDashboard } from '@/context/DashboardContext';
 import { useHomeCards } from '@/store/homeCardsStore';
 import { useUiPreviewStore } from '@/store/uiPreviewStore';
 import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
+
+const SKELETON_CROSSFADE_MS = 240;
 
 export default function DashboardScreen() {
   const colors = useColors();
@@ -69,12 +74,35 @@ export default function DashboardScreen() {
     opacity: interpolate(scrollY.get(), [0, 100], [1, 0], Extrapolation.CLAMP),
   }));
 
-  if (isLoading || showSkeletonPreview) {
-    return <DashboardSkeleton />;
-  }
+  const showSkeleton = isLoading || showSkeletonPreview;
+  const reduceMotion = useReduceMotion();
+  const skeletonOpacity = useSharedValue(showSkeleton ? 1 : 0);
+  const contentOpacity = useSharedValue(showSkeleton ? 0 : 1);
+
+  useEffect(() => {
+    const duration = reduceMotion ? 0 : SKELETON_CROSSFADE_MS;
+    const easing = Easing.out(Easing.cubic);
+
+    if (showSkeleton) {
+      skeletonOpacity.set(0);
+      skeletonOpacity.set(withTiming(1, { duration, easing }));
+      contentOpacity.set(withTiming(0, { duration, easing }));
+      return;
+    }
+
+    contentOpacity.set(withTiming(1, { duration, easing }));
+    skeletonOpacity.set(withTiming(0, { duration, easing }));
+  }, [contentOpacity, reduceMotion, showSkeleton, skeletonOpacity]);
+
+  const skeletonStyle = useAnimatedStyle(() => ({ opacity: skeletonOpacity.get() }));
+  const contentStyle = useAnimatedStyle(() => ({ opacity: contentOpacity.get() }));
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+    <View style={styles.screen}>
+      <Animated.View
+        style={[styles.screen, { backgroundColor: colors.background }, contentStyle]}
+        pointerEvents={showSkeleton ? 'none' : 'auto'}
+      >
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -160,7 +188,15 @@ export default function DashboardScreen() {
         ]}
       />
 
-      <BottomFade color={colors.sheet} />
+        <BottomFade color={colors.sheet} />
+      </Animated.View>
+
+      <Animated.View
+        style={[styles.fill, styles.skeletonOverlay, skeletonStyle]}
+        pointerEvents={showSkeleton ? 'auto' : 'none'}
+      >
+        <DashboardSkeleton />
+      </Animated.View>
     </View>
   );
 }
@@ -168,6 +204,12 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+  },
+  fill: {
+    ...StyleSheet.absoluteFill,
+  },
+  skeletonOverlay: {
+    zIndex: 5,
   },
   statusBarOverlay: {
     position: 'absolute',
