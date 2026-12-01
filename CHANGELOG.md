@@ -2,6 +2,53 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [2.6.3] - 2026-12-01
+
+### Añadido
+
+- Campo de fecha compacto al crear o editar movimientos, con el calendario existente en una hoja separada para no agrandar el formulario.
+
+## [2.6.2] - 2026-11-30
+
+### Añadido
+
+- Vista previa del shimmer del inicio desde Modo desarrollador en Ajustes, para poder ajustar su diseño sin depender de la carga de datos.
+- Transición del splash al home con un círculo revelador: la moneda cae en el cerdito, vuelve a salir y abre la app desde arriba.
+
+### Cambiado
+
+- El count-up del saldo del inicio baja de 1750 ms a 900 ms.
+- El skeleton del inicio replica la distribución real del home y usa colores con contraste en claro y oscuro.
+- La animación del splash dura 2600 ms y usa `@expo/ui` 58.0.30 para recortar el reveal.
+- El cerdito y la moneda del splash son SVG vectorizados desde la misma fuente: la ranura se abre y el ojo guiña dos veces al recibir la moneda.
+- La moneda y el cerdito interactúan antes del reveal: la moneda nace en el punto donde se abre el círculo, cae girando en 3D al cerdito, y luego vuelve a ese mismo punto para convertirse en la apertura.
+- La apertura del círculo es más lenta para apreciar la transición.
+
+### Corregido
+
+- El tema guardado se aplica antes del primer render y ya no destella el tema del sistema al reiniciar.
+- El home ya no se monta dos veces al terminar el splash, evitando la recarga de datos y el count-up duplicado.
+- El círculo blanco ya no tapa el home durante la apertura: la máscara empieza a mostrar la app desde el primer instante.
+- El splash ya no espera a que terminen de cargar los datos; si siguen en camino, el reveal muestra el shimmer/skeleton del inicio.
+- El paso del shimmer a los datos reales es un crossfade: el home ya no se remonta ni se rearma al terminar la carga.
+- Guardar un movimiento borra su borrador: el siguiente gasto no hereda la descripción ni la categoría del anterior.
+
+## [2.6.0] - 2026-11-28
+
+### Añadido
+
+- Bloqueo de app con huella, Face ID o PIN del dispositivo, configurable en Ajustes › Seguridad. Se pide al abrir la app y al volver de segundo plano, sin crear cuentas de usuario ni enviar datos a servidores.
+- Protección anti-capturas independiente del bloqueo, también configurable en Ajustes › Seguridad.
+- Esqueleto animado (shimmer) en el inicio mientras se cargan los datos; el bloqueo se muestra antes que el home para no exponer información.
+
+### Cambiado
+
+- Versión preparada para Play Store con `versionCode` 11.
+
+### Corregido
+
+- El home ya no se ve unos instantes antes de la pantalla de desbloqueo; el bloqueo aparece al terminar el splash.
+
 ## [2.5.7] - 2026-11-26
 
 ### Añadido

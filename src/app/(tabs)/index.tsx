@@ -1,16 +1,13 @@
-import React from 'react';
-import {
-  StyleSheet,
-  View,
-  RefreshControl,
-  ActivityIndicator,
-} from 'react-native';
+import React, { useEffect } from 'react';
+import { StyleSheet, View, RefreshControl } from 'react-native';
 import Animated, {
+  Easing,
   Extrapolation,
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -18,6 +15,7 @@ import {
   heroGradientLight,
   useColors,
   useInsets,
+  useReduceMotion,
   useThemeMode,
 } from '@/components/ui/theme';
 import { DashboardHero } from '@/components/dashboard/DashboardHero';
@@ -28,11 +26,15 @@ import { UpcomingRemindersCard } from '@/components/reminders/UpcomingRemindersC
 import { AnticipationCard } from '@/components/anticipation/AnticipationCard';
 import { GoalProgressCard } from '@/components/goals/GoalProgressCard';
 import { HomeReveal } from '@/components/dashboard/HomeReveal';
+import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { BottomFade } from '@/components/ui/BottomFade';
 import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
 import { useDashboard } from '@/context/DashboardContext';
 import { useHomeCards } from '@/store/homeCardsStore';
+import { useUiPreviewStore } from '@/store/uiPreviewStore';
 import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
+
+const SKELETON_CROSSFADE_MS = 240;
 
 export default function DashboardScreen() {
   const colors = useColors();
@@ -54,6 +56,9 @@ export default function DashboardScreen() {
     openAccountModal,
   } = useDashboard();
   const { visibility } = useHomeCards();
+  const showSkeletonPreview = useUiPreviewStore(
+    (state) => state.showDashboardSkeleton
+  );
   const insightsKey = [
     visibility.upcomingReminders ? 'r' : '',
     visibility.anticipations ? 'a' : '',
@@ -69,16 +74,35 @@ export default function DashboardScreen() {
     opacity: interpolate(scrollY.get(), [0, 100], [1, 0], Extrapolation.CLAMP),
   }));
 
-  if (isLoading) {
-    return (
-      <View style={[styles.centered, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
+  const showSkeleton = isLoading || showSkeletonPreview;
+  const reduceMotion = useReduceMotion();
+  const skeletonOpacity = useSharedValue(showSkeleton ? 1 : 0);
+  const contentOpacity = useSharedValue(showSkeleton ? 0 : 1);
+
+  useEffect(() => {
+    const duration = reduceMotion ? 0 : SKELETON_CROSSFADE_MS;
+    const easing = Easing.out(Easing.cubic);
+
+    if (showSkeleton) {
+      skeletonOpacity.set(0);
+      skeletonOpacity.set(withTiming(1, { duration, easing }));
+      contentOpacity.set(withTiming(0, { duration, easing }));
+      return;
+    }
+
+    contentOpacity.set(withTiming(1, { duration, easing }));
+    skeletonOpacity.set(withTiming(0, { duration, easing }));
+  }, [contentOpacity, reduceMotion, showSkeleton, skeletonOpacity]);
+
+  const skeletonStyle = useAnimatedStyle(() => ({ opacity: skeletonOpacity.get() }));
+  const contentStyle = useAnimatedStyle(() => ({ opacity: contentOpacity.get() }));
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+    <View style={styles.screen}>
+      <Animated.View
+        style={[styles.screen, { backgroundColor: colors.background }, contentStyle]}
+        pointerEvents={showSkeleton ? 'none' : 'auto'}
+      >
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -164,7 +188,15 @@ export default function DashboardScreen() {
         ]}
       />
 
-      <BottomFade color={colors.sheet} />
+        <BottomFade color={colors.sheet} />
+      </Animated.View>
+
+      <Animated.View
+        style={[styles.fill, styles.skeletonOverlay, skeletonStyle]}
+        pointerEvents={showSkeleton ? 'auto' : 'none'}
+      >
+        <DashboardSkeleton />
+      </Animated.View>
     </View>
   );
 }
@@ -173,17 +205,18 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
+  fill: {
+    ...StyleSheet.absoluteFill,
+  },
+  skeletonOverlay: {
+    zIndex: 5,
+  },
   statusBarOverlay: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     zIndex: 10,
-  },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   scrollContent: {
     flexGrow: 1,

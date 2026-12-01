@@ -1,7 +1,12 @@
 import type { TransactionType } from '@/core/models/transaction';
+import {
+  localDateFromReminderDate,
+  reminderDateFromLocalDate,
+} from './reminder-schedule';
 
 export interface TransactionDraft {
   type: TransactionType;
+  date: string;
   amount: string;
   description: string;
   accountId: string;
@@ -33,8 +38,14 @@ export function parseTransactionDraft(raw: string | null | undefined): Transacti
       return null;
     }
 
+    const storedDate =
+      typeof record.date === 'string' && localDateFromReminderDate(record.date)
+        ? record.date
+        : reminderDateFromLocalDate(new Date());
+
     return {
       type: record.type as TransactionType,
+      date: storedDate,
       amount: record.amount as string,
       description: record.description as string,
       accountId: record.accountId as string,

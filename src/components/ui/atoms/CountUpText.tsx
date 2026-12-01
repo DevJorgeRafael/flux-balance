@@ -11,7 +11,7 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-const DEFAULT_DURATION = 1750;
+const DEFAULT_DURATION = 900;
 const DEFAULT_DELAY = 100;
 const DEFAULT_STEPS = 100;
 const COUNT_UP_EASING = Easing.out(Easing.cubic);

@@ -14,10 +14,13 @@ import { useTranslation } from '@/core/i18n/useTranslation';
 import { getAmountInputErrorKey } from '@/core/i18n/validationMessages';
 import type { TransactionDraft } from '@/core/services/transactionDraft';
 import {
+  clearTransactionDraft,
   loadTransactionDraft,
   saveTransactionDraft,
 } from '@/core/services/transactionDraftStorage';
 import { buildTransferDraft, validateTransferInput } from '@/core/services/transfer';
+import { isoFromLocalDateKey } from '@/core/services/transactionDate';
+import { reminderDateFromLocalDate } from '@/core/services/reminder-schedule';
 import {
   buildLearnedRules,
   suggestCategory,
@@ -87,6 +90,7 @@ export function CreateTransactionModal({
 
   const [formValues, setFormValues] = useState<TransactionDraft>(() => ({
     type: initialType,
+    date: reminderDateFromLocalDate(new Date()),
     amount: '',
     description: '',
     accountId: accounts[0]?.id ?? '',
@@ -117,14 +121,14 @@ export function CreateTransactionModal({
   }, [formValues, visible]);
 
   const updateField = (
-    field: 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
+    field: 'date' | 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
     value: string
   ) => {
     setFormValues((current) => ({ ...current, [field]: value }));
   };
 
   const handleFieldChange = (
-    field: 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
+    field: 'date' | 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
     value: string
   ) => {
     if (field === 'categoryId') categoryTouchedRef.current = true;
@@ -165,6 +169,7 @@ export function CreateTransactionModal({
   const resetForm = () => {
     setFormValues((current) => ({
       ...current,
+      date: reminderDateFromLocalDate(new Date()),
       amount: '',
       description: '',
       accountId: accounts[0]?.id ?? '',
@@ -243,6 +248,7 @@ export function CreateTransactionModal({
       return;
     }
     const amountVal = amountResult.value;
+    const transactionDate = isoFromLocalDateKey(formValues.date);
 
     const selection = resolveTransactionFormSelection(
       formValues,
@@ -265,7 +271,7 @@ export function CreateTransactionModal({
         sourceAccountId: accountId,
         destinationAccountId: formValues.destinationAccountId,
         amount: amountVal,
-        date: new Date().toISOString(),
+        date: transactionDate,
         description: formValues.description,
       };
       const validation = validateTransferInput(input);
@@ -291,6 +297,7 @@ export function CreateTransactionModal({
         setIsSubmitting(true);
         await transactionRepo.createWithSplits(transfer.draft);
         resetForm();
+        await clearTransactionDraft();
         onClose();
         onTransactionCreated();
       } catch (err: unknown) {
@@ -317,7 +324,7 @@ export function CreateTransactionModal({
       setIsSubmitting(true);
       await transactionRepo.createWithSplits({
         type: formValues.type,
-        date: new Date().toISOString(),
+        date: transactionDate,
         totalAmount: amountVal,
         description: formValues.description.trim() || undefined,
         splits: [
@@ -345,6 +352,7 @@ export function CreateTransactionModal({
       }
 
       resetForm();
+      await clearTransactionDraft();
       onClose();
       onTransactionCreated();
     } catch (err: unknown) {
@@ -396,6 +404,7 @@ export function CreateTransactionModal({
         <TransactionFormFields
           values={formValues}
           onChange={handleFieldChange}
+          onDateChange={(value) => updateField('date', value)}
           onTypeChange={handleTypeChange}
           accounts={accounts}
           categories={categories}
