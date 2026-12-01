@@ -2,7 +2,7 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
-## [2.6.1] - 2026-11-28
+## [2.6.2] - 2026-11-30
 
 ### Añadido
 
@@ -25,6 +25,7 @@ Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 - El círculo blanco ya no tapa el home durante la apertura: la máscara empieza a mostrar la app desde el primer instante.
 - El splash ya no espera a que terminen de cargar los datos; si siguen en camino, el reveal muestra el shimmer/skeleton del inicio.
 - El paso del shimmer a los datos reales es un crossfade: el home ya no se remonta ni se rearma al terminar la carga.
+- Guardar un movimiento borra su borrador: el siguiente gasto no hereda la descripción ni la categoría del anterior.
 
 ## [2.6.0] - 2026-11-28
 
