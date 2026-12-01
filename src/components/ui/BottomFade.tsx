@@ -23,16 +23,15 @@ interface BottomFadeProps {
 }
 
 /**
- * Degradado del borde inferior de una pantalla: se vuelve opaco antes de
- * llegar a la barra flotante para que el contenido nunca se vea cortado
- * detrás de ella.
+ * Degradado del borde inferior de una pantalla: queda confinado a la zona de
+ * la barra flotante para no tapar el contenido que hay encima de ella.
  */
 export function BottomFade({ color }: BottomFadeProps) {
   const colors = useColors();
   const insets = useInsets();
   const baseColor = color ?? colors.background;
   const barZone = TAB_BAR_HEIGHT + TAB_BAR_BOTTOM_MARGIN + insets.bottom;
-  const totalHeight = barZone + GRADIENT_HEIGHT;
+  const totalHeight = barZone;
 
   return (
     <View pointerEvents="none" style={[styles.fade, { height: totalHeight }]}>

@@ -84,6 +84,7 @@ export function TransactionDateField({ value, onChange }: TransactionDateFieldPr
 const styles = StyleSheet.create({
   field: {
     marginTop: 14,
+    marginBottom: 14,
   },
   label: {
     fontSize: 12,

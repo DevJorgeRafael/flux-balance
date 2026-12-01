@@ -79,7 +79,6 @@ export function TransactionFormFields({
           },
         ]}
         onChange={onTypeChange}
-        style={styles.typeSegmentedControl}
       />
 
       <TransactionDateField value={values.date} onChange={onDateChange} />
@@ -221,9 +220,6 @@ export function TransactionFormFields({
 }
 
 const styles = StyleSheet.create({
-  typeSegmentedControl: {
-    marginBottom: 18,
-  },
   formLabel: {
     fontSize: 12,
     fontWeight: '700',
