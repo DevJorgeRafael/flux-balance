@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [2.6.3] - 2026-12-01
+
+### Añadido
+
+- Campo de fecha compacto al crear o editar movimientos, con el calendario existente en una hoja separada para no agrandar el formulario.
+
 ## [2.6.2] - 2026-11-30
 
 ### Añadido

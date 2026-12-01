@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { OptionChips } from '@/components/ui/OptionChips';
 import { SelectField } from '@/components/ui/SelectField';
 import { CategorySelectField } from '@/components/transactions/CategorySelectField';
+import { TransactionDateField } from '@/components/transactions/TransactionDateField';
 import { SegmentedTypeControl } from '@/components/ui/SegmentedTypeControl';
 import { useColors } from '@/components/ui/theme';
 import { MAX_ACCOUNT_CHIPS } from '@/core/constants/formOptions';
@@ -20,9 +21,10 @@ import {
 interface TransactionFormFieldsProps {
   values: TransactionFormValues;
   onChange: (
-    field: 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
+    field: 'date' | 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
     value: string
   ) => void;
+  onDateChange: (value: string) => void;
   onTypeChange: (type: TransactionType) => void;
   accounts: TransactionAccountOption[];
   categories: Category[];
@@ -35,6 +37,7 @@ interface TransactionFormFieldsProps {
 export function TransactionFormFields({
   values,
   onChange,
+  onDateChange,
   onTypeChange,
   accounts,
   categories,
@@ -78,6 +81,8 @@ export function TransactionFormFields({
         onChange={onTypeChange}
         style={styles.typeSegmentedControl}
       />
+
+      <TransactionDateField value={values.date} onChange={onDateChange} />
 
       <Text style={[styles.formLabel, { color: colors.textLight }]}>
         {t('amount', { currency })}
