@@ -15,7 +15,7 @@ Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 - El skeleton del inicio replica la distribución real del home y usa colores con contraste en claro y oscuro.
 - La animación del splash dura 2600 ms y usa `@expo/ui` 58.0.30 para recortar el reveal.
 - El cerdito y la moneda del splash son SVG vectorizados desde la misma fuente: la ranura se abre y el ojo guiña dos veces al recibir la moneda.
-- La moneda y el cerdito interactúan antes del reveal: la ranura se abre, la moneda entra girando en 3D, el cerdito traga, camina con ella dentro y la expulsa; la misma moneda vuela al punto superior y se convierte en la apertura.
+- La moneda y el cerdito interactúan antes del reveal: la moneda nace en el punto donde se abre el círculo, cae girando en 3D al cerdito, y luego vuelve a ese mismo punto para convertirse en la apertura.
 - La apertura del círculo es más lenta para apreciar la transición.
 
 ### Corregido

@@ -251,6 +251,8 @@ export function SplashPig({ progress, mode, idle, flightOffset, onReady }: Splas
 
     const drop = segment(p, 0, SPLASH_TIMELINE.dropEnd);
     const dropEase = drop * drop;
+    const skyX = DROP_X + flightOffset.x;
+    const skyY = DROP_Y + flightOffset.y;
     const sink = easeInOutSine(
       segment(p, SPLASH_TIMELINE.dropEnd, SPLASH_TIMELINE.absorbEnd)
     );
@@ -285,10 +287,10 @@ export function SplashPig({ progress, mode, idle, flightOffset, onReady }: Splas
     return {
       opacity: (1 - sink) * (1 - swallow + pop) * (1 - handoff),
       transform: [
-        { translateX: DROP_X * dropEase + flightOffset.x * flight },
+        { translateX: skyX + (DROP_X - skyX) * dropEase + flightOffset.x * flight },
         {
           translateY:
-            DROP_Y * dropEase + introBob + flightOffset.y * flight - 6 * popBounce - arc,
+            skyY + (DROP_Y - skyY) * dropEase + introBob + flightOffset.y * flight - 6 * popBounce - arc,
         },
         { rotate: `${180 * dropEase + 60 * flight + introWobble}deg` },
         { scaleX: base * size * (1 + 0.18 * impactSquash) },
