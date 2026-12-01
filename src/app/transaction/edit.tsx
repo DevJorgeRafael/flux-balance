@@ -34,6 +34,10 @@ import {
   validateTransactionUpdate,
   type TransactionEditBlockReason,
 } from '@/core/services/transaction-edit';
+import {
+  isoFromLocalDateKey,
+  localDateKeyFromIso,
+} from '@/core/services/transactionDate';
 import { parseAmountInput } from '@/core/utils/money';
 import { useDashboard } from '@/context/DashboardContext';
 import { SqliteTransactionRepository } from '@/infrastructure/repositories';
@@ -42,6 +46,7 @@ const transactionRepo = new SqliteTransactionRepository();
 
 const EMPTY_VALUES: TransactionFormValues = {
   type: 'EXPENSE',
+  date: '',
   amount: '',
   description: '',
   accountId: '',
@@ -101,6 +106,7 @@ export default function EditTransactionScreen() {
         setTransaction(loaded);
         setValues({
           type: loaded.type === 'INCOME' ? 'INCOME' : 'EXPENSE',
+          date: localDateKeyFromIso(loaded.date),
           amount: format(loaded.totalAmount, { showCurrency: false }),
           description: loaded.description ?? '',
           accountId: loaded.splits[0]?.accountId ?? '',
@@ -158,7 +164,7 @@ export default function EditTransactionScreen() {
     : null;
 
   const updateField = (
-    field: 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
+    field: 'date' | 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
     value: string
   ) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -208,7 +214,7 @@ export default function EditTransactionScreen() {
       type: values.type,
       totalAmount: amountResult.value,
       description: values.description.trim() || null,
-      date: transaction.date,
+      date: isoFromLocalDateKey(values.date),
       splits: [
         {
           accountId: selection.effectiveAccountId,
@@ -295,6 +301,7 @@ export default function EditTransactionScreen() {
             <TransactionFormFields
               values={values}
               onChange={updateField}
+              onDateChange={(value) => updateField('date', value)}
               onTypeChange={handleTypeChange}
               accounts={accountOptions}
               categories={categories}

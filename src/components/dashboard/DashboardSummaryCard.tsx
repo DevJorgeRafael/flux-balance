@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   metricValue: {
-    fontSize: 15,
+    fontSize: 20,
     fontWeight: '800',
     letterSpacing: -0.3,
     textAlign: 'center',

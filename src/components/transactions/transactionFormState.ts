@@ -3,6 +3,7 @@ import type { TransactionType } from '@/core/models/transaction';
 
 export interface TransactionFormValues {
   type: TransactionType;
+  date: string;
   amount: string;
   description: string;
   accountId: string;
