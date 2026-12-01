@@ -19,3 +19,7 @@ export async function loadTransactionDraft(): Promise<TransactionDraft | null> {
 export async function saveTransactionDraft(draft: TransactionDraft): Promise<void> {
   await setAppSetting(TRANSACTION_DRAFT_KEY, serializeTransactionDraft(draft));
 }
+
+export async function clearTransactionDraft(): Promise<void> {
+  await setAppSetting(TRANSACTION_DRAFT_KEY, '');
+}

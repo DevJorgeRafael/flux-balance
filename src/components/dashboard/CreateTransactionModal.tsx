@@ -14,6 +14,7 @@ import { useTranslation } from '@/core/i18n/useTranslation';
 import { getAmountInputErrorKey } from '@/core/i18n/validationMessages';
 import type { TransactionDraft } from '@/core/services/transactionDraft';
 import {
+  clearTransactionDraft,
   loadTransactionDraft,
   saveTransactionDraft,
 } from '@/core/services/transactionDraftStorage';
@@ -291,6 +292,7 @@ export function CreateTransactionModal({
         setIsSubmitting(true);
         await transactionRepo.createWithSplits(transfer.draft);
         resetForm();
+        await clearTransactionDraft();
         onClose();
         onTransactionCreated();
       } catch (err: unknown) {
@@ -345,6 +347,7 @@ export function CreateTransactionModal({
       }
 
       resetForm();
+      await clearTransactionDraft();
       onClose();
       onTransactionCreated();
     } catch (err: unknown) {
