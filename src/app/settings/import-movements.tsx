@@ -1,0 +1,134 @@
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Button } from '@/components/ui/atoms/Button';
+import { Card } from '@/components/ui/Card';
+import { BottomFade } from '@/components/ui/BottomFade';
+import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
+import { useColors, useInsets, spacing } from '@/components/ui/theme';
+import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
+import { DEFAULT_CSV_PROFILE, ImportMovementsError } from '@/core/capture/csv-profile';
+import { importMovements } from '@/core/capture/import-movements';
+import { useTranslation } from '@/core/i18n/useTranslation';
+import type { TranslationKey } from '@/core/i18n/translations';
+import { pickMovementFileBytes } from '@/infrastructure/capture/pendingFiles';
+import { SqliteCapturedTransactionRepository } from '@/infrastructure/repositories';
+
+const pendingRepo = new SqliteCapturedTransactionRepository();
+
+interface Summary {
+  inserted: number;
+  duplicates: number;
+  ambiguous: number;
+}
+
+export default function ImportMovementsScreen() {
+  const colors = useColors();
+  const insets = useInsets();
+  const { t } = useTranslation();
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [errorKey, setErrorKey] = useState<TranslationKey | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handlePick = async () => {
+    if (loading) return;
+    setLoading(true);
+    setErrorKey(null);
+    setSummary(null);
+    try {
+      const bytes = await pickMovementFileBytes();
+      if (!bytes) return;
+
+      const parsed = importMovements(bytes, DEFAULT_CSV_PROFILE);
+      const result = await pendingRepo.insertMany(parsed.drafts);
+      setSummary({
+        inserted: result.inserted,
+        duplicates: result.duplicates,
+        ambiguous: parsed.needsReviewCount,
+      });
+    } catch (error) {
+      const code =
+        error instanceof ImportMovementsError ? error.code : 'importError';
+      setErrorKey(
+        code === 'missingColumns'
+          ? 'importMissingColumns'
+          : code === 'emptyFile'
+            ? 'importEmptyFile'
+            : 'importError'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingBottom:
+              insets.bottom + TAB_BAR_CONTENT_OFFSET + TAB_BAR_CONTENT_GAP,
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <ResponsiveContent>
+          <Text style={[styles.title, { color: colors.text }]}>
+            {t('importMovementsTitle')}
+          </Text>
+          <Card style={styles.card}>
+            <Text style={[styles.hint, { color: colors.textLight }]}>
+              {t('importMovementsHint')}
+            </Text>
+            <Button
+              title={t('importMovementsAction')}
+              onPress={() => void handlePick()}
+              loading={loading}
+              style={styles.action}
+            />
+            {errorKey ? (
+              <Text style={[styles.error, { color: colors.errorText }]}>{t(errorKey)}</Text>
+            ) : null}
+            {summary ? (
+              <View style={styles.summary}>
+                <Text style={[styles.summaryText, { color: colors.text }]}>
+                  {t('importSuccess', { count: summary.inserted })}
+                </Text>
+                {summary.duplicates > 0 ? (
+                  <Text style={[styles.summaryText, { color: colors.textLight }]}>
+                    {t('importDuplicates', { count: summary.duplicates })}
+                  </Text>
+                ) : null}
+                {summary.ambiguous > 0 ? (
+                  <Text style={[styles.summaryText, { color: colors.warningText }]}>
+                    {t('importNeedsReview', { count: summary.ambiguous })}
+                  </Text>
+                ) : null}
+                <Button
+                  title={t('viewPending')}
+                  variant="secondary"
+                  onPress={() => router.push('/pending')}
+                  style={styles.action}
+                />
+              </View>
+            ) : null}
+          </Card>
+        </ResponsiveContent>
+      </ScrollView>
+      <BottomFade />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
+  title: { fontSize: 26, fontWeight: '800', marginBottom: spacing.md },
+  card: { marginBottom: spacing.lg },
+  hint: { fontSize: 14, marginBottom: spacing.md },
+  action: { marginTop: spacing.md },
+  error: { fontSize: 13, marginTop: spacing.md },
+  summary: { marginTop: spacing.md },
+  summaryText: { fontSize: 13, marginBottom: spacing.xs },
+});

@@ -1,0 +1,91 @@
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Check from 'lucide-react-native/icons/check';
+import Trash from 'lucide-react-native/icons/trash';
+import { Button } from '@/components/ui/atoms/Button';
+import { IconButton } from '@/components/ui/atoms/IconButton';
+import { Card } from '@/components/ui/Card';
+import { useColors, spacing } from '@/components/ui/theme';
+import { useTranslation } from '@/core/i18n/useTranslation';
+import type { CapturedMovement } from '@/core/models/capturedMovement';
+import { PendingTransactionRow } from './PendingTransactionRow';
+
+interface PendingTransactionListProps {
+  movements: readonly CapturedMovement[];
+  hasMore: boolean;
+  onConfirm: (movement: CapturedMovement) => void;
+  onDiscard: (movement: CapturedMovement) => void;
+  onLoadMore: () => void;
+}
+
+export function PendingTransactionList({
+  movements,
+  hasMore,
+  onConfirm,
+  onDiscard,
+  onLoadMore,
+}: PendingTransactionListProps) {
+  const colors = useColors();
+  const { t } = useTranslation();
+
+  if (movements.length === 0) {
+    return (
+      <Card style={styles.card}>
+        <Text style={[styles.empty, { color: colors.text }]}>{t('pendingEmpty')}</Text>
+        <Text style={[styles.hint, { color: colors.textLight }]}>{t('pendingEmptyHint')}</Text>
+      </Card>
+    );
+  }
+
+  return (
+    <>
+      <Card style={styles.card}>
+        {movements.map((movement, index) => (
+          <View key={movement.id}>
+            {index > 0 ? (
+              <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            ) : null}
+            <View style={styles.item}>
+              <PendingTransactionRow movement={movement} />
+              <View style={styles.actions}>
+                <IconButton
+                  icon={<Check size={20} color={colors.successText} strokeWidth={2.4} />}
+                  accessibilityLabel={t('confirmPending')}
+                  onPress={() => onConfirm(movement)}
+                />
+                <IconButton
+                  icon={<Trash size={20} color={colors.errorText} strokeWidth={2.4} />}
+                  accessibilityLabel={t('discardPending')}
+                  onPress={() => onDiscard(movement)}
+                />
+              </View>
+            </View>
+          </View>
+        ))}
+      </Card>
+      {hasMore ? (
+        <Button
+          title={t('moreMovements')}
+          variant="secondary"
+          onPress={onLoadMore}
+          style={styles.loadMore}
+        />
+      ) : null}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { marginBottom: spacing.lg },
+  item: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+  },
+  divider: { height: StyleSheet.hairlineWidth },
+  actions: { flexDirection: 'row' },
+  empty: { fontSize: 15, fontWeight: '700' },
+  hint: { fontSize: 13, marginTop: 6 },
+  loadMore: { marginBottom: spacing.lg },
+});

@@ -1,0 +1,58 @@
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useColors, spacing } from '@/components/ui/theme';
+import { useCurrency } from '@/core/currency/useCurrency';
+import { useTranslation } from '@/core/i18n/useTranslation';
+import type { CapturedMovement } from '@/core/models/capturedMovement';
+
+interface PendingTransactionRowProps {
+  movement: CapturedMovement;
+}
+
+export function PendingTransactionRow({ movement }: PendingTransactionRowProps) {
+  const colors = useColors();
+  const { locale, format } = useCurrency();
+  const { t } = useTranslation();
+  const amountColor = movement.type === 'INCOME' ? colors.successText : colors.errorText;
+  const date = movement.date
+    ? new Date(`${movement.date}T00:00:00`).toLocaleDateString(locale, {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    : '—';
+
+  return (
+    <View style={styles.row}>
+      <View style={styles.info}>
+        <Text style={[styles.description, { color: colors.text }]} numberOfLines={1}>
+          {movement.description || t('description')}
+        </Text>
+        <Text style={[styles.date, { color: colors.textLight }]}>{date}</Text>
+        {movement.needsReview ? (
+          <Text style={[styles.review, { color: colors.warningText }]}>{t('needsReview')}</Text>
+        ) : null}
+      </View>
+      <Text style={[styles.amount, { color: amountColor }]}>
+        {movement.amount == null
+          ? '—'
+          : format(movement.amount, { showSign: true })}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    minHeight: 64,
+  },
+  info: { flex: 1 },
+  description: { fontSize: 15, fontWeight: '700' },
+  date: { fontSize: 12, marginTop: 2 },
+  review: { fontSize: 12, fontWeight: '700', marginTop: 2 },
+  amount: { fontSize: 15, fontWeight: '800' },
+});

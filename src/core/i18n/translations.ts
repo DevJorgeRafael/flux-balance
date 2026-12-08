@@ -5,7 +5,7 @@ import { categoryRulesTranslations } from './category-rules-translations';
 import { dataTransferTranslations } from './data-transfer-translations';
 import { financialTwinTranslations } from './financial-twin-translations';
 import { helpTranslations } from './help-translations'; import { homeTranslations } from './home-translations';
-import { movementTranslations } from './movement-translations';
+import { movementTranslations } from './movement-translations'; import { pendingTranslations } from './pending-translations';
 import { reminderTranslations } from './reminder-translations'; import { securityTranslations } from './security-translations';
 import { startupTranslations } from './startup-translations';
 import { statsTranslations } from './stats-translations';
@@ -21,6 +21,7 @@ export const translations = {
     ...dataTransferTranslations.es, ...backupExcelTranslations.es, ...transferTranslations.es, ...categoryRulesTranslations.es, ...financialTwinTranslations.es,
     ...validationTranslations.es, ...startupTranslations.es, ...statsTranslations.es, ...homeTranslations.es,
     ...reminderTranslations.es, ...helpTranslations.es, ...securityTranslations.es,
+    ...pendingTranslations.es,
     home: 'Inicio',
     accountsTab: 'Cuentas',
     stats: 'Stats',
@@ -236,6 +237,7 @@ export const translations = {
     ...dataTransferTranslations.en, ...backupExcelTranslations.en, ...transferTranslations.en, ...categoryRulesTranslations.en, ...financialTwinTranslations.en,
     ...validationTranslations.en, ...startupTranslations.en, ...statsTranslations.en, ...homeTranslations.en,
     ...reminderTranslations.en, ...helpTranslations.en, ...securityTranslations.en,
+    ...pendingTranslations.en,
     home: 'Home',
     accountsTab: 'Accounts',
     stats: 'Stats',
