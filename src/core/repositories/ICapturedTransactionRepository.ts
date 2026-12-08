@@ -1,0 +1,24 @@
+import type {
+  CapturedMovement,
+  CapturedMovementDraft,
+} from '../models/capturedMovement';
+import type { CreateTransactionDTO, Transaction } from '../models/transaction';
+
+export interface PendingListOptions {
+  limit?: number;
+  offset?: number;
+}
+
+export interface PendingInsertResult {
+  inserted: number;
+  duplicates: number;
+}
+
+export interface ICapturedTransactionRepository {
+  listPending(options?: PendingListOptions): Promise<CapturedMovement[]>;
+  countPending(): Promise<number>;
+  getById(id: string): Promise<CapturedMovement | null>;
+  insertMany(drafts: readonly CapturedMovementDraft[]): Promise<PendingInsertResult>;
+  discard(id: string): Promise<CapturedMovement | null>;
+  confirm(id: string, transaction: CreateTransactionDTO): Promise<Transaction>;
+}
