@@ -1,4 +1,5 @@
 export { SqliteAccountRepository } from './SqliteAccountRepository';
+export { SqliteCapturedTransactionRepository } from './SqliteCapturedTransactionRepository';
 export { SqliteTransactionRepository } from './SqliteTransactionRepository';
 export { SqliteCategoryRepository } from './SqliteCategoryRepository';
 export { SqliteBudgetRepository } from './SqliteBudgetRepository';

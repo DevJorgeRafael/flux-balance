@@ -1,0 +1,184 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import type {
+  CapturedMovement,
+  CapturedMovementDraft,
+} from '@/core/models/capturedMovement';
+import type { CreateTransactionDTO, Transaction } from '@/core/models/transaction';
+import type {
+  ICapturedTransactionRepository,
+  PendingInsertResult,
+  PendingListOptions,
+} from '@/core/repositories/ICapturedTransactionRepository';
+import { getDatabase } from '../database/db';
+import { SqliteTransactionRepository } from './SqliteTransactionRepository';
+
+type DatabaseProvider = () => Promise<SQLiteDatabase>;
+
+interface PendingRow {
+  id: string;
+  status: CapturedMovement['status'];
+  source: CapturedMovement['source'];
+  amount: number | null;
+  type: CapturedMovement['type'];
+  description: string | null;
+  date: string | null;
+  dedupe_key: string;
+  needs_review: number;
+  confirmed_transaction_id: string | null;
+  created_at: string;
+}
+
+function mapPending(row: PendingRow): CapturedMovement {
+  return {
+    id: row.id,
+    status: row.status,
+    source: row.source,
+    amount: row.amount,
+    type: row.type,
+    description: row.description,
+    date: row.date,
+    dedupeKey: row.dedupe_key,
+    needsReview: row.needs_review === 1,
+    confirmedTransactionId: row.confirmed_transaction_id,
+    createdAt: row.created_at,
+  };
+}
+
+export class SqliteCapturedTransactionRepository
+  implements ICapturedTransactionRepository
+{
+  private readonly getDb: DatabaseProvider;
+  private readonly transactionRepo: SqliteTransactionRepository;
+
+  constructor(
+    getDb: DatabaseProvider = getDatabase,
+    transactionRepo?: SqliteTransactionRepository
+  ) {
+    this.getDb = getDb;
+    this.transactionRepo = transactionRepo ?? new SqliteTransactionRepository(getDb);
+  }
+
+  async listPending(options: PendingListOptions = {}): Promise<CapturedMovement[]> {
+    const db = await this.getDb();
+    const limit = Math.max(1, Math.min(options.limit ?? 20, 100));
+    const offset = Math.max(0, options.offset ?? 0);
+    const rows = await db.getAllAsync<PendingRow>(
+      `SELECT * FROM pending_transactions
+       WHERE status = 'PENDING'
+       ORDER BY created_at DESC, rowid DESC
+       LIMIT ? OFFSET ?`,
+      [limit, offset]
+    );
+    return rows.map(mapPending);
+  }
+
+  async countPending(): Promise<number> {
+    const db = await this.getDb();
+    const row = await db.getFirstAsync<{ count: number }>(
+      "SELECT COUNT(*) AS count FROM pending_transactions WHERE status = 'PENDING'"
+    );
+    return row?.count ?? 0;
+  }
+
+  async getById(id: string): Promise<CapturedMovement | null> {
+    if (!id) return null;
+    const db = await this.getDb();
+    const row = await db.getFirstAsync<PendingRow>(
+      'SELECT * FROM pending_transactions WHERE id = ?',
+      [id]
+    );
+    return row ? mapPending(row) : null;
+  }
+
+  async insertMany(
+    drafts: readonly CapturedMovementDraft[]
+  ): Promise<PendingInsertResult> {
+    if (drafts.length === 0) return { inserted: 0, duplicates: 0 };
+
+    const db = await this.getDb();
+    const createdAt = new Date().toISOString();
+    let inserted = 0;
+
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      for (const draft of drafts) {
+        const result = await txn.runAsync(
+          `INSERT OR IGNORE INTO pending_transactions (
+            id, status, source, amount, type, description, date, dedupe_key,
+            needs_review, confirmed_transaction_id, created_at
+          ) VALUES (?, 'PENDING', 'CSV', ?, ?, ?, ?, ?, ?, NULL, ?)`,
+          [
+            draft.id,
+            draft.amount,
+            draft.type,
+            draft.description,
+            draft.date,
+            draft.dedupeKey,
+            draft.needsReview ? 1 : 0,
+            createdAt,
+          ]
+        );
+        inserted += Number(result.changes ?? 0) > 0 ? 1 : 0;
+      }
+    });
+
+    return { inserted, duplicates: drafts.length - inserted };
+  }
+
+  async discard(id: string): Promise<CapturedMovement | null> {
+    const db = await this.getDb();
+    let discarded: CapturedMovement | null = null;
+
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      const row = await txn.getFirstAsync<PendingRow>(
+        "SELECT * FROM pending_transactions WHERE id = ? AND status = 'PENDING'",
+        [id]
+      );
+      if (!row) return;
+
+      await txn.runAsync(
+        "UPDATE pending_transactions SET status = 'DISCARDED' WHERE id = ?",
+        [id]
+      );
+      discarded = { ...mapPending(row), status: 'DISCARDED' };
+    });
+
+    return discarded;
+  }
+
+  async confirm(
+    id: string,
+    transaction: CreateTransactionDTO
+  ): Promise<Transaction> {
+    const db = await this.getDb();
+    let confirmed: Transaction | null = null;
+
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      const pending = await txn.getFirstAsync<{ id: string }>(
+        "SELECT id FROM pending_transactions WHERE id = ? AND status = 'PENDING'",
+        [id]
+      );
+      if (!pending) {
+        throw new Error('El movimiento pendiente no existe o ya fue confirmado.');
+      }
+
+      const created = await this.transactionRepo.createWithSplitsInTransaction(
+        txn,
+        transaction
+      );
+
+      await txn.runAsync(
+        `UPDATE pending_transactions
+         SET status = 'CONFIRMED', confirmed_transaction_id = ?
+         WHERE id = ?`,
+        [created.id, id]
+      );
+      confirmed = created;
+    });
+
+    if (!confirmed) {
+      throw new Error('No se pudo confirmar el movimiento pendiente.');
+    }
+    return confirmed;
+  }
+}

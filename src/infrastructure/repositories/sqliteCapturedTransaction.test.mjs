@@ -1,0 +1,187 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+
+import { BASELINE_DDL } from '../database/migrations/001_baseline.ts';
+import { CAPTURE_DDL } from '../database/migrations/007_capture.ts';
+import { SqliteTransactionRepository } from './SqliteTransactionRepository.ts';
+import { SqliteCapturedTransactionRepository } from './SqliteCapturedTransactionRepository.ts';
+
+function createDatabase() {
+  const raw = new DatabaseSync(':memory:');
+  raw.exec('PRAGMA foreign_keys = ON;');
+  raw.exec(BASELINE_DDL);
+  raw.exec(CAPTURE_DDL);
+
+  raw
+    .prepare(
+      `INSERT INTO accounts (id, name, type, balance, currency)
+       VALUES ('acc_1', 'Cuenta', 'CHECKING', 100, 'USD')`
+    )
+    .run();
+  raw
+    .prepare("INSERT INTO expense_categories (id, name) VALUES ('cat_exp_food', 'Comida')")
+    .run();
+
+  const createApi = () => ({
+    async execAsync(sql) {
+      raw.exec(sql);
+    },
+    async runAsync(sql, params = []) {
+      const result = raw.prepare(sql).run(...params);
+      return { changes: Number(result.changes), lastInsertRowId: Number(result.lastInsertRowid) };
+    },
+    async getFirstAsync(sql, params = []) {
+      return raw.prepare(sql).get(...params) ?? null;
+    },
+    async getAllAsync(sql, params = []) {
+      return raw.prepare(sql).all(...params);
+    },
+  });
+
+  const db = {
+    ...createApi(),
+    async withExclusiveTransactionAsync(task) {
+      raw.exec('BEGIN EXCLUSIVE');
+      try {
+        await task(createApi());
+        raw.exec('COMMIT');
+      } catch (error) {
+        raw.exec('ROLLBACK');
+        throw error;
+      }
+    },
+  };
+
+  const transactionRepo = new SqliteTransactionRepository(async () => db);
+  const pendingRepo = new SqliteCapturedTransactionRepository(
+    async () => db,
+    transactionRepo
+  );
+
+  return { raw, pendingRepo };
+}
+
+function draft(overrides = {}) {
+  return {
+    id: 'cap_1',
+    amount: 12.5,
+    type: 'EXPENSE',
+    description: 'Comercio anonimizado',
+    date: '2026-12-07',
+    dedupeKey: 'key-1',
+    needsReview: false,
+    ...overrides,
+  };
+}
+
+function movementDraft(overrides = {}) {
+  return {
+    type: 'EXPENSE',
+    totalAmount: 12.5,
+    description: 'Comercio anonimizado',
+    date: '2026-12-07',
+    splits: [
+      { accountId: 'acc_1', categoryId: 'cat_exp_food', amount: 12.5 },
+    ],
+    ...overrides,
+  };
+}
+
+function balance(raw) {
+  return raw.prepare('SELECT balance FROM accounts WHERE id = ?').get('acc_1').balance;
+}
+
+test('importar crea pendientes sin tocar movimientos ni saldos', async () => {
+  const { raw, pendingRepo } = createDatabase();
+
+  const result = await pendingRepo.insertMany([draft()]);
+  assert.deepEqual(result, { inserted: 1, duplicates: 0 });
+  assert.equal(
+    raw.prepare('SELECT COUNT(*) AS count FROM transactions').get().count,
+    0
+  );
+  assert.equal(balance(raw), 100);
+  assert.equal(await pendingRepo.countPending(), 1);
+});
+
+test('reimportar el mismo archivo no duplica pendientes', async () => {
+  const { raw, pendingRepo } = createDatabase();
+  const rows = [draft(), draft({ id: 'cap_2', dedupeKey: 'key-2' })];
+
+  assert.deepEqual(await pendingRepo.insertMany(rows), { inserted: 2, duplicates: 0 });
+  assert.deepEqual(await pendingRepo.insertMany(rows), { inserted: 0, duplicates: 2 });
+  assert.equal(
+    raw.prepare('SELECT COUNT(*) AS count FROM pending_transactions').get().count,
+    2
+  );
+});
+
+test('confirmar crea un movimiento, cambia el saldo una vez y marca el pendiente', async () => {
+  const { raw, pendingRepo } = createDatabase();
+  await pendingRepo.insertMany([draft()]);
+
+  const created = await pendingRepo.confirm('cap_1', movementDraft());
+
+  assert.equal(
+    raw.prepare('SELECT COUNT(*) AS count FROM transactions').get().count,
+    1
+  );
+  assert.equal(balance(raw), 87.5);
+  const pending = await pendingRepo.getById('cap_1');
+  assert.equal(pending.status, 'CONFIRMED');
+  assert.equal(pending.confirmedTransactionId, created.id);
+  assert.equal(await pendingRepo.countPending(), 0);
+  await assert.rejects(() => pendingRepo.confirm('cap_1', movementDraft()), /ya fue confirmado/);
+  assert.equal(balance(raw), 87.5);
+});
+
+test('si falla la creación, la confirmación no deja nada a medias', async () => {
+  const { raw, pendingRepo } = createDatabase();
+  await pendingRepo.insertMany([draft()]);
+
+  await assert.rejects(
+    () =>
+      pendingRepo.confirm(
+        'cap_1',
+        movementDraft({
+          splits: [{ accountId: 'acc_1', categoryId: 'cat_inexistente', amount: 12.5 }],
+        })
+      ),
+    /no existe/
+  );
+
+  assert.equal(
+    raw.prepare('SELECT COUNT(*) AS count FROM transactions').get().count,
+    0
+  );
+  assert.equal(balance(raw), 100);
+  const pending = await pendingRepo.getById('cap_1');
+  assert.equal(pending.status, 'PENDING');
+  assert.equal(pending.confirmedTransactionId, null);
+});
+
+test('descartar no crea movimiento ni cambia el saldo', async () => {
+  const { raw, pendingRepo } = createDatabase();
+  await pendingRepo.insertMany([draft()]);
+
+  const discarded = await pendingRepo.discard('cap_1');
+  assert.equal(discarded.status, 'DISCARDED');
+  assert.equal(
+    raw.prepare('SELECT COUNT(*) AS count FROM transactions').get().count,
+    0
+  );
+  assert.equal(balance(raw), 100);
+  assert.equal(await pendingRepo.countPending(), 0);
+});
+
+test('listar pendientes pagina en bloques de 20', async () => {
+  const { pendingRepo } = createDatabase();
+  const rows = Array.from({ length: 25 }, (_, index) =>
+    draft({ id: `cap_${index}`, dedupeKey: `key-${index}` })
+  );
+  await pendingRepo.insertMany(rows);
+
+  assert.equal((await pendingRepo.listPending()).length, 20);
+  assert.equal((await pendingRepo.listPending({ offset: 20 })).length, 5);
+});
