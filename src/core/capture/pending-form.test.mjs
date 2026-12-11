@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { canConfirmPending, createPendingFormValues } from './pending-form.ts';
+
+const reviewed = { amount: true, type: true, date: true };
+
+const ambiguous = {
+  id: 'cap_1',
+  status: 'PENDING',
+  source: 'CSV',
+  amount: 12.5,
+  type: 'EXPENSE',
+  description: 'Comercio',
+  date: '2026-12-07',
+  dedupeKey: 'key',
+  needsReview: true,
+  confirmedTransactionId: null,
+  createdAt: '2026-12-07T00:00:00.000Z',
+};
+
+const parsed = {
+  id: 'cap_2',
+  ...ambiguous,
+  needsReview: false,
+};
+
+const format = (amount) => amount.toFixed(2);
+
+test('una fila ambigua no pre-llena tipo ni fecha y requiere revisión explícita', () => {
+  const values = createPendingFormValues(ambiguous, format);
+  assert.equal(values.amount, '');
+  assert.equal(values.type, '');
+  assert.equal(values.date, '');
+  assert.equal(values.description, 'Comercio');
+  assert.equal(canConfirmPending(values, true, reviewed), false);
+});
+
+test('la confirmación se habilita solo tras revisar monto, tipo y fecha', () => {
+  const filled = { amount: '12.50', type: 'EXPENSE', date: '2026-12-07', description: 'Comercio' };
+  assert.equal(canConfirmPending(filled, true, { amount: false, type: true, date: true }), false);
+  assert.equal(canConfirmPending(filled, true, { amount: true, type: true, date: false }), false);
+  assert.equal(canConfirmPending(filled, true, reviewed), true);
+  assert.equal(canConfirmPending({ ...filled, amount: '' }, true, reviewed), false);
+});
+
+test('una fila sin ambigüedad usa los datos parseados y no requiere revisión', () => {
+  const values = createPendingFormValues(parsed, format);
+  assert.equal(values.amount, '12.50');
+  assert.equal(values.type, 'EXPENSE');
+  assert.equal(values.date, '2026-12-07');
+  assert.equal(canConfirmPending(values, false, { amount: false, type: false, date: false }), true);
+});

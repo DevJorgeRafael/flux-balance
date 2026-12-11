@@ -32,6 +32,8 @@ interface TransactionFormFieldsProps {
   fallbackToFirstCategory?: boolean;
   allowEmptyCategory?: boolean;
   categoryEmptyLabel?: string;
+  hideTypeControl?: boolean;
+  hideDateField?: boolean;
 }
 
 export function TransactionFormFields({
@@ -45,6 +47,8 @@ export function TransactionFormFields({
   fallbackToFirstCategory = true,
   allowEmptyCategory = false,
   categoryEmptyLabel,
+  hideTypeControl = false,
+  hideDateField = false,
 }: TransactionFormFieldsProps) {
   const colors = useColors();
   const { currency, format } = useCurrency();
@@ -56,32 +60,36 @@ export function TransactionFormFields({
 
   return (
     <>
-      <SegmentedTypeControl
-        value={values.type}
-        options={[
-          {
-            value: 'INCOME',
-            label: t('income'),
-            color: colors.successSoft,
-            textColor: colors.successText,
-          },
-          {
-            value: 'EXPENSE',
-            label: t('addExpense'),
-            color: colors.errorSoft,
-            textColor: colors.errorText,
-          },
-          {
-            value: 'TRANSFER',
-            label: t('transfer'),
-            color: colors.primarySoft,
-            textColor: colors.primaryText,
-          },
-        ]}
-        onChange={onTypeChange}
-      />
+      {!hideTypeControl ? (
+        <SegmentedTypeControl
+          value={values.type}
+          options={[
+            {
+              value: 'INCOME',
+              label: t('income'),
+              color: colors.successSoft,
+              textColor: colors.successText,
+            },
+            {
+              value: 'EXPENSE',
+              label: t('addExpense'),
+              color: colors.errorSoft,
+              textColor: colors.errorText,
+            },
+            {
+              value: 'TRANSFER',
+              label: t('transfer'),
+              color: colors.primarySoft,
+              textColor: colors.primaryText,
+            },
+          ]}
+          onChange={onTypeChange}
+        />
+      ) : null}
 
-      <TransactionDateField value={values.date} onChange={onDateChange} />
+      {!hideDateField ? (
+        <TransactionDateField value={values.date} onChange={onDateChange} />
+      ) : null}
 
       <Text style={[styles.formLabel, { color: colors.textLight }]}>
         {t('amount', { currency })}
