@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS pending_transactions (
     date TEXT CHECK (date IS NULL OR length(date) = 10),
     dedupe_key TEXT NOT NULL,
     needs_review INTEGER NOT NULL DEFAULT 0 CHECK (needs_review IN (0, 1)),
+    possible_duplicate INTEGER NOT NULL DEFAULT 0 CHECK (possible_duplicate IN (0, 1)),
     confirmed_transaction_id TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     CHECK (

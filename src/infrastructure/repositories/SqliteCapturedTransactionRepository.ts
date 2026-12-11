@@ -25,6 +25,7 @@ interface PendingRow {
   date: string | null;
   dedupe_key: string;
   needs_review: number;
+  possible_duplicate: number;
   confirmed_transaction_id: string | null;
   created_at: string;
 }
@@ -40,6 +41,7 @@ function mapPending(row: PendingRow): CapturedMovement {
     date: row.date,
     dedupeKey: row.dedupe_key,
     needsReview: row.needs_review === 1,
+    possibleDuplicate: row.possible_duplicate === 1,
     confirmedTransactionId: row.confirmed_transaction_id,
     createdAt: row.created_at,
   };
@@ -105,8 +107,8 @@ export class SqliteCapturedTransactionRepository
         const result = await txn.runAsync(
           `INSERT OR IGNORE INTO pending_transactions (
             id, status, source, amount, type, description, date, dedupe_key,
-            needs_review, confirmed_transaction_id, created_at
-          ) VALUES (?, 'PENDING', 'CSV', ?, ?, ?, ?, ?, ?, NULL, ?)`,
+            needs_review, possible_duplicate, confirmed_transaction_id, created_at
+          ) VALUES (?, 'PENDING', 'CSV', ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
           [
             draft.id,
             draft.amount,
@@ -115,6 +117,7 @@ export class SqliteCapturedTransactionRepository
             draft.date,
             draft.dedupeKey,
             draft.needsReview ? 1 : 0,
+            draft.possibleDuplicate ? 1 : 0,
             createdAt,
           ]
         );

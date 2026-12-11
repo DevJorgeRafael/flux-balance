@@ -141,6 +141,7 @@ export function importMovements(
         description,
       }),
       needsReview,
+      possibleDuplicate: false,
     });
   }
 

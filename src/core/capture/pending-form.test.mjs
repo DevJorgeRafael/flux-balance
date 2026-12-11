@@ -15,6 +15,7 @@ const ambiguous = {
   date: '2026-12-07',
   dedupeKey: 'key',
   needsReview: true,
+  possibleDuplicate: false,
   confirmedTransactionId: null,
   createdAt: '2026-12-07T00:00:00.000Z',
 };

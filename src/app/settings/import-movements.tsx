@@ -9,17 +9,23 @@ import { useColors, useInsets, spacing } from '@/components/ui/theme';
 import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
 import { DEFAULT_CSV_PROFILE, ImportMovementsError } from '@/core/capture/csv-profile';
 import { importMovements } from '@/core/capture/import-movements';
+import { markPossibleDuplicates } from '@/core/capture/duplicate-detection';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import type { TranslationKey } from '@/core/i18n/translations';
 import { pickMovementFileBytes } from '@/infrastructure/capture/pendingFiles';
-import { SqliteCapturedTransactionRepository } from '@/infrastructure/repositories';
+import {
+  SqliteCapturedTransactionRepository,
+  SqliteTransactionRepository,
+} from '@/infrastructure/repositories';
 
 const pendingRepo = new SqliteCapturedTransactionRepository();
+const transactionRepo = new SqliteTransactionRepository();
 
 interface Summary {
   inserted: number;
   duplicates: number;
   ambiguous: number;
+  possibleDuplicates: number;
 }
 
 export default function ImportMovementsScreen() {
@@ -40,11 +46,14 @@ export default function ImportMovementsScreen() {
       if (!bytes) return;
 
       const parsed = importMovements(bytes, DEFAULT_CSV_PROFILE);
-      const result = await pendingRepo.insertMany(parsed.drafts);
+      const existing = await transactionRepo.getAll();
+      const drafts = markPossibleDuplicates(parsed.drafts, existing);
+      const result = await pendingRepo.insertMany(drafts);
       setSummary({
         inserted: result.inserted,
         duplicates: result.duplicates,
         ambiguous: parsed.needsReviewCount,
+        possibleDuplicates: drafts.filter((draft) => draft.possibleDuplicate).length,
       });
     } catch (error) {
       const code =
@@ -103,6 +112,11 @@ export default function ImportMovementsScreen() {
                 {summary.ambiguous > 0 ? (
                   <Text style={[styles.summaryText, { color: colors.warningText }]}>
                     {t('importNeedsReview', { count: summary.ambiguous })}
+                  </Text>
+                ) : null}
+                {summary.possibleDuplicates > 0 ? (
+                  <Text style={[styles.summaryText, { color: colors.warningText }]}>
+                    {t('importPossibleDuplicates', { count: summary.possibleDuplicates })}
                   </Text>
                 ) : null}
                 <Button

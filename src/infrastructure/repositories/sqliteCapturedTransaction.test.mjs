@@ -71,6 +71,7 @@ function draft(overrides = {}) {
     date: '2026-12-07',
     dedupeKey: 'key-1',
     needsReview: false,
+    possibleDuplicate: false,
     ...overrides,
   };
 }
@@ -103,6 +104,16 @@ test('importar crea pendientes sin tocar movimientos ni saldos', async () => {
   );
   assert.equal(balance(raw), 100);
   assert.equal(await pendingRepo.countPending(), 1);
+});
+
+test('el repositorio conserva la marca de posible duplicado', async () => {
+  const { pendingRepo } = createDatabase();
+  await pendingRepo.insertMany([
+    draft({ possibleDuplicate: true, dedupeKey: 'key-duplicate' }),
+  ]);
+
+  const pending = await pendingRepo.getById('cap_1');
+  assert.equal(pending.possibleDuplicate, true);
 });
 
 test('reimportar el mismo archivo no duplica pendientes', async () => {

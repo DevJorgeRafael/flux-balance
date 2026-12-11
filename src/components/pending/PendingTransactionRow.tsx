@@ -32,6 +32,11 @@ export function PendingTransactionRow({ movement }: PendingTransactionRowProps) 
         {movement.needsReview ? (
           <Text style={[styles.review, { color: colors.warningText }]}>{t('needsReview')}</Text>
         ) : null}
+        {movement.possibleDuplicate ? (
+          <Text style={[styles.review, { color: colors.errorText }]}>
+            {t('possibleDuplicate')}
+          </Text>
+        ) : null}
       </View>
       <Text style={[styles.amount, { color: amountColor }]}>
         {movement.amount == null
