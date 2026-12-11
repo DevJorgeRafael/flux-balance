@@ -79,7 +79,7 @@ export function ConfirmPendingSheet({
         : null
     );
     setReviewed(pending?.needsReview ? UNREVIEWED : REVIEWED);
-    setAccountId('');
+    setAccountId(pending?.accountId ?? '');
     setCategoryId('');
     setPickerOpen(false);
   }

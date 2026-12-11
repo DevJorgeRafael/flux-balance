@@ -14,12 +14,14 @@ import { useTranslation } from '@/core/i18n/useTranslation';
 import type { TranslationKey } from '@/core/i18n/translations';
 import { pickMovementFileBytes } from '@/infrastructure/capture/pendingFiles';
 import {
+  SqliteAccountRepository,
   SqliteCapturedTransactionRepository,
   SqliteTransactionRepository,
 } from '@/infrastructure/repositories';
 
 const pendingRepo = new SqliteCapturedTransactionRepository();
 const transactionRepo = new SqliteTransactionRepository();
+const accountRepo = new SqliteAccountRepository();
 
 interface Summary {
   inserted: number;
@@ -46,8 +48,15 @@ export default function ImportMovementsScreen() {
       if (!bytes) return;
 
       const parsed = importMovements(bytes, DEFAULT_CSV_PROFILE);
-      const existing = await transactionRepo.getAll();
-      const drafts = markPossibleDuplicates(parsed.drafts, existing);
+      const [existing, accounts] = await Promise.all([
+        transactionRepo.getAll(),
+        accountRepo.getAll(),
+      ]);
+      const defaultAccountId = accounts.length === 1 ? accounts[0].id : null;
+      const drafts = markPossibleDuplicates(parsed.drafts, existing).map((draft) => ({
+        ...draft,
+        accountId: defaultAccountId,
+      }));
       const result = await pendingRepo.insertMany(drafts);
       setSummary({
         inserted: result.inserted,

@@ -12,12 +12,14 @@ CREATE TABLE IF NOT EXISTS pending_transactions (
     dedupe_key TEXT NOT NULL,
     needs_review INTEGER NOT NULL DEFAULT 0 CHECK (needs_review IN (0, 1)),
     possible_duplicate INTEGER NOT NULL DEFAULT 0 CHECK (possible_duplicate IN (0, 1)),
+    account_id TEXT,
     confirmed_transaction_id TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     CHECK (
       needs_review = 1 OR (amount IS NOT NULL AND type IS NOT NULL AND date IS NOT NULL)
     ),
-    FOREIGN KEY (confirmed_transaction_id) REFERENCES transactions(id) ON DELETE SET NULL
+    FOREIGN KEY (confirmed_transaction_id) REFERENCES transactions(id) ON DELETE SET NULL,
+    FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_pending_transactions_dedupe

@@ -72,6 +72,7 @@ function draft(overrides = {}) {
     dedupeKey: 'key-1',
     needsReview: false,
     possibleDuplicate: false,
+    accountId: null,
     ...overrides,
   };
 }
@@ -89,8 +90,8 @@ function movementDraft(overrides = {}) {
   };
 }
 
-function balance(raw) {
-  return raw.prepare('SELECT balance FROM accounts WHERE id = ?').get('acc_1').balance;
+function balance(raw, accountId = 'acc_1') {
+  return raw.prepare('SELECT balance FROM accounts WHERE id = ?').get(accountId).balance;
 }
 
 test('importar crea pendientes sin tocar movimientos ni saldos', async () => {
@@ -145,6 +146,26 @@ test('confirmar crea un movimiento, cambia el saldo una vez y marca el pendiente
   assert.equal(await pendingRepo.countPending(), 0);
   await assert.rejects(() => pendingRepo.confirm('cap_1', movementDraft()), /ya fue confirmado/);
   assert.equal(balance(raw), 87.5);
+});
+
+test('la confirmación descuenta del cuenta asociada al pendiente', async () => {
+  const { raw, pendingRepo } = createDatabase();
+  raw
+    .prepare(
+      `INSERT INTO accounts (id, name, type, balance, currency)
+       VALUES ('acc_2', 'Cuenta dos', 'CHECKING', 50, 'USD')`
+    )
+    .run();
+  await pendingRepo.insertMany([draft({ accountId: 'acc_2' })]);
+
+  await pendingRepo.confirm(
+    'cap_1',
+    movementDraft({ splits: [{ accountId: 'acc_2', categoryId: 'cat_exp_food', amount: 12.5 }] })
+  );
+
+  assert.equal(balance(raw, 'acc_1'), 100);
+  assert.equal(balance(raw, 'acc_2'), 37.5);
+  assert.equal((await pendingRepo.getById('cap_1')).accountId, 'acc_2');
 });
 
 test('si falla la creación, la confirmación no deja nada a medias', async () => {

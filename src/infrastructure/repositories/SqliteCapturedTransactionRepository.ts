@@ -26,6 +26,7 @@ interface PendingRow {
   dedupe_key: string;
   needs_review: number;
   possible_duplicate: number;
+  account_id: string | null;
   confirmed_transaction_id: string | null;
   created_at: string;
 }
@@ -42,6 +43,7 @@ function mapPending(row: PendingRow): CapturedMovement {
     dedupeKey: row.dedupe_key,
     needsReview: row.needs_review === 1,
     possibleDuplicate: row.possible_duplicate === 1,
+    accountId: row.account_id,
     confirmedTransactionId: row.confirmed_transaction_id,
     createdAt: row.created_at,
   };
@@ -107,8 +109,8 @@ export class SqliteCapturedTransactionRepository
         const result = await txn.runAsync(
           `INSERT OR IGNORE INTO pending_transactions (
             id, status, source, amount, type, description, date, dedupe_key,
-            needs_review, possible_duplicate, confirmed_transaction_id, created_at
-          ) VALUES (?, 'PENDING', 'CSV', ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+            needs_review, possible_duplicate, account_id, confirmed_transaction_id, created_at
+          ) VALUES (?, 'PENDING', 'CSV', ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
           [
             draft.id,
             draft.amount,
@@ -118,6 +120,7 @@ export class SqliteCapturedTransactionRepository
             draft.dedupeKey,
             draft.needsReview ? 1 : 0,
             draft.possibleDuplicate ? 1 : 0,
+            draft.accountId,
             createdAt,
           ]
         );
@@ -172,9 +175,9 @@ export class SqliteCapturedTransactionRepository
 
       await txn.runAsync(
         `UPDATE pending_transactions
-         SET status = 'CONFIRMED', confirmed_transaction_id = ?
+         SET status = 'CONFIRMED', confirmed_transaction_id = ?, account_id = ?
          WHERE id = ?`,
-        [created.id, id]
+        [created.id, transaction.splits[0]?.accountId ?? null, id]
       );
       confirmed = created;
     });

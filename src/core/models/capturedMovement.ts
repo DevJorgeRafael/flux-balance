@@ -15,6 +15,7 @@ export interface CapturedMovement {
   dedupeKey: string;
   needsReview: boolean;
   possibleDuplicate: boolean;
+  accountId: string | null;
   confirmedTransactionId: string | null;
   createdAt: string;
 }
@@ -28,4 +29,5 @@ export interface CapturedMovementDraft {
   dedupeKey: string;
   needsReview: boolean;
   possibleDuplicate: boolean;
+  accountId: string | null;
 }

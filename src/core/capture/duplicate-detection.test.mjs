@@ -23,6 +23,7 @@ function draft(overrides = {}) {
     dedupeKey: 'key-1',
     needsReview: false,
     possibleDuplicate: false,
+    accountId: null,
     ...overrides,
   };
 }

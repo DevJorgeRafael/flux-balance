@@ -142,6 +142,7 @@ export function importMovements(
       }),
       needsReview,
       possibleDuplicate: false,
+      accountId: null,
     });
   }
 
