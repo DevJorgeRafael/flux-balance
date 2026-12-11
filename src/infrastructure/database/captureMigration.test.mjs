@@ -4,6 +4,8 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { BASELINE_DDL } from './migrations/001_baseline.ts';
 import { migration } from './migrations/007_capture.ts';
+import { MIGRATIONS } from './migrations/index.ts';
+import { runMigrations } from './migrationRunner.ts';
 
 function createDatabase() {
   const raw = new DatabaseSync(':memory:');
@@ -18,6 +20,68 @@ function createDatabase() {
 
   return { raw, db };
 }
+
+function createMigratedDatabase() {
+  const raw = new DatabaseSync(':memory:');
+  raw.exec('PRAGMA foreign_keys = ON;');
+
+  const db = {
+    async execAsync(sql) {
+      raw.exec(sql);
+    },
+    async runAsync(sql, params = []) {
+      const result = raw.prepare(sql).run(...params);
+      return { changes: Number(result.changes), lastInsertRowId: Number(result.lastInsertRowid) };
+    },
+    async getFirstAsync(sql, params = []) {
+      return raw.prepare(sql).get(...params) ?? null;
+    },
+    async getAllAsync(sql, params = []) {
+      return raw.prepare(sql).all(...params);
+    },
+    async withExclusiveTransactionAsync(task) {
+      raw.exec('BEGIN EXCLUSIVE');
+      try {
+        await task(db);
+        raw.exec('COMMIT');
+      } catch (error) {
+        raw.exec('ROLLBACK');
+        throw error;
+      }
+    },
+  };
+
+  return { raw, db };
+}
+
+test('la migración 007 se aplica sobre una base real en versión 6 con datos', async () => {
+  const { raw, db } = createMigratedDatabase();
+  await runMigrations(db, MIGRATIONS.slice(0, 6));
+  assert.equal(raw.prepare('PRAGMA user_version').get().user_version, 6);
+
+  raw
+    .prepare(
+      `INSERT INTO accounts (id, name, type, balance, currency)
+       VALUES ('acc-1', 'Cuenta', 'CHECKING', 100, 'USD')`
+    )
+    .run();
+  raw
+    .prepare(
+      `INSERT INTO transactions (id, type, total_amount, description, date)
+       VALUES ('tx-1', 'EXPENSE', 25, 'Compra', '2026-01-15')`
+    )
+    .run();
+
+  await runMigrations(db);
+
+  assert.equal(raw.prepare('PRAGMA user_version').get().user_version, 7);
+  assert.equal(
+    raw.prepare("SELECT 1 AS found FROM sqlite_master WHERE type='table' AND name='pending_transactions'").get().found,
+    1
+  );
+  assert.equal(raw.prepare('SELECT balance FROM accounts WHERE id = ?').get('acc-1').balance, 100);
+  assert.equal(raw.prepare('SELECT total_amount FROM transactions WHERE id = ?').get('tx-1').total_amount, 25);
+});
 
 function insertPending(raw, overrides = {}) {
   const row = {
