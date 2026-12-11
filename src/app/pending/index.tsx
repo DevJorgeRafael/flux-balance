@@ -82,6 +82,9 @@ export default function PendingScreen() {
                 ? t('pendingEmpty')
                 : t('pendingCountMany', { count: movements.length })}
             </Text>
+            <Text style={[styles.note, { color: colors.textLight }]}>
+              {t('pendingBackupNote')}
+            </Text>
           </Card>
           <PendingTransactionList
             movements={movements}
@@ -112,4 +115,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, fontWeight: '800', marginBottom: spacing.md },
   summary: { marginBottom: spacing.md },
   summaryText: { fontSize: 13 },
+  note: { fontSize: 12, marginTop: spacing.sm },
 });

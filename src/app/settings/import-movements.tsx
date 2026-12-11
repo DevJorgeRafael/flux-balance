@@ -99,6 +99,9 @@ export default function ImportMovementsScreen() {
             <Text style={[styles.hint, { color: colors.textLight }]}>
               {t('importMovementsHint')}
             </Text>
+            <Text style={[styles.hint, { color: colors.textLight }]}>
+              {t('pendingBackupNote')}
+            </Text>
             <Button
               title={t('importMovementsAction')}
               onPress={() => void handlePick()}

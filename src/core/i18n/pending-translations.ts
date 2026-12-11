@@ -10,6 +10,8 @@ export const pendingTranslations = {
     possibleDuplicate: 'Posible duplicado',
     selectType: 'Selecciona el tipo',
     reviewRequired: 'Revisa monto, tipo y fecha antes de confirmar.',
+    pendingBackupNote:
+      'Los pendientes no se incluyen en los respaldos y se eliminan al usar Reiniciar datos.',
     confirmPending: 'Confirmar',
     discardPending: 'Descartar',
     confirmPendingTitle: 'Confirmar movimiento',
@@ -40,6 +42,8 @@ export const pendingTranslations = {
     possibleDuplicate: 'Possible duplicate',
     selectType: 'Select the type',
     reviewRequired: 'Review the amount, type, and date before confirming.',
+    pendingBackupNote:
+      'Pending movements are not included in backups and are deleted when you use Reset data.',
     confirmPending: 'Confirm',
     discardPending: 'Discard',
     confirmPendingTitle: 'Confirm movement',
