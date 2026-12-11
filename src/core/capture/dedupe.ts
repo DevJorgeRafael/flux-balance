@@ -16,7 +16,7 @@ function hash(parts: readonly string[]): string {
   return `${left.toString(16).padStart(8, '0')}${right.toString(16).padStart(8, '0')}`;
 }
 
-function normalize(value: unknown): string {
+export function normalizeDedupeValue(value: unknown): string {
   return String(value ?? '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -27,7 +27,7 @@ function normalize(value: unknown): string {
 
 export interface DedupeInput {
   source: CapturedMovementSource;
-  rowNumber: number;
+  occurrence: number;
   reference?: unknown;
   date?: unknown;
   amount?: unknown;
@@ -35,16 +35,16 @@ export interface DedupeInput {
 }
 
 export function buildDedupeKey(input: DedupeInput): string {
-  const reference = normalize(input.reference);
+  const reference = normalizeDedupeValue(input.reference);
   if (reference) {
     return `${input.source}:ref:${hash([input.source, reference])}`;
   }
 
-  return `${input.source}:row:${hash([
+  return `${input.source}:day:${hash([
     input.source,
-    String(input.rowNumber),
-    normalize(input.date),
-    normalize(input.amount),
-    normalize(input.description),
+    normalizeDedupeValue(input.date),
+    normalizeDedupeValue(input.amount),
+    normalizeDedupeValue(input.description),
+    String(input.occurrence),
   ])}`;
 }

@@ -64,6 +64,24 @@ test('dos compras idénticas legítimas generan dos pendientes', () => {
   assert.notEqual(identical[0].dedupeKey, identical[1].dedupeKey);
 });
 
+test('archivos que se solapan en febrero no duplican las filas de febrero', () => {
+  const januaryFebruary = importMovements(fixture('movimientos-ene-feb.csv'));
+  const februaryMarch = importMovements(fixture('movimientos-feb-mar.csv'));
+
+  const febrero = (drafts) =>
+    drafts.filter((draft) => draft.date === '2026-02-05').map((draft) => draft.dedupeKey);
+
+  assert.deepEqual(febrero(januaryFebruary.drafts), febrero(februaryMarch.drafts));
+  assert.equal(febrero(januaryFebruary.drafts).length, 2);
+  assert.notEqual(febrero(januaryFebruary.drafts)[0], febrero(januaryFebruary.drafts)[1]);
+
+  const allKeys = new Set([
+    ...januaryFebruary.drafts.map((draft) => draft.dedupeKey),
+    ...februaryMarch.drafts.map((draft) => draft.dedupeKey),
+  ]);
+  assert.equal(allKeys.size, 4);
+});
+
 test('un perfil personalizado mapea otras cabeceras y signos', () => {
   const profile = {
     ...DEFAULT_CSV_PROFILE,

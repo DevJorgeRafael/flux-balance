@@ -51,10 +51,10 @@ test('parsea fechas ISO y según el formato configurado', () => {
   assert.equal(parseMovementDate('2026-02-30', 'auto'), null);
 });
 
-test('la deduplicación usa referencia cuando existe y fila cuando no', () => {
+test('la deduplicación usa referencia o combinación diaria con contador', () => {
   const base = {
     source: 'CSV',
-    rowNumber: 4,
+    occurrence: 1,
     date: '2026-12-07',
     amount: 12.5,
     description: 'Comercio',
@@ -62,11 +62,15 @@ test('la deduplicación usa referencia cuando existe y fila cuando no', () => {
 
   assert.equal(
     buildDedupeKey({ ...base, reference: 'REF-1' }),
-    buildDedupeKey({ ...base, rowNumber: 99, reference: 'REF-1' })
+    buildDedupeKey({ ...base, occurrence: 9, reference: 'REF-1' })
   );
   assert.notEqual(
     buildDedupeKey(base),
-    buildDedupeKey({ ...base, rowNumber: 5 })
+    buildDedupeKey({ ...base, occurrence: 2 })
+  );
+  assert.notEqual(
+    buildDedupeKey(base),
+    buildDedupeKey({ ...base, date: '2026-12-08' })
   );
   assert.equal(buildDedupeKey(base), buildDedupeKey({ ...base }));
 });

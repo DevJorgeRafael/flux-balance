@@ -2,7 +2,7 @@ import type { WorkBook } from 'xlsx';
 import * as XLSXNamespace from 'xlsx/dist/xlsx.mini.min.js';
 
 import type { CapturedMovementDraft } from '../models/capturedMovement';
-import { buildDedupeKey } from './dedupe';
+import { buildDedupeKey, normalizeDedupeValue } from './dedupe';
 import {
   DEFAULT_CSV_PROFILE,
   ImportMovementsError,
@@ -95,6 +95,7 @@ export function importMovements(
   if (!header) throw new ImportMovementsError('missingColumns');
 
   const drafts: CapturedMovementDraft[] = [];
+  const occurrences = new Map<string, number>();
   let needsReviewCount = 0;
 
   for (let index = header.index + 1; index < rows.length; index += 1) {
@@ -115,6 +116,16 @@ export function importMovements(
       date === null || parsedAmount.amount === null || parsedAmount.type === null;
     if (needsReview) needsReviewCount += 1;
 
+    const dedupeDate = date ?? rawDate;
+    const dedupeAmount = parsedAmount.amount ?? rawAmount;
+    const occurrenceKey = [
+      normalizeDedupeValue(dedupeDate),
+      normalizeDedupeValue(dedupeAmount),
+      normalizeDedupeValue(description),
+    ].join('\u001f');
+    const occurrence = (occurrences.get(occurrenceKey) ?? 0) + 1;
+    occurrences.set(occurrenceKey, occurrence);
+
     drafts.push({
       id: createId(index),
       amount: parsedAmount.amount,
@@ -123,10 +134,10 @@ export function importMovements(
       date,
       dedupeKey: buildDedupeKey({
         source: 'CSV',
-        rowNumber: index + 1,
+        occurrence,
         reference: rawReference,
-        date: date ?? rawDate,
-        amount: parsedAmount.amount ?? rawAmount,
+        date: dedupeDate,
+        amount: dedupeAmount,
         description,
       }),
       needsReview,
