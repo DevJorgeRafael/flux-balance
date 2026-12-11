@@ -64,6 +64,24 @@ test('dos compras idénticas legítimas generan dos pendientes', () => {
   assert.notEqual(identical[0].dedupeKey, identical[1].dedupeKey);
 });
 
+test('fixture anonimizada con ; y decimal coma usa el perfil configurado', () => {
+  const profile = { ...DEFAULT_CSV_PROFILE, delimiter: ';', decimalSeparator: ',', dateFormat: 'DD/MM/YYYY' };
+  const result = importMovements(fixture('movimientos-banco-anonimo.csv'), profile);
+
+  assert.equal(result.totalRows, 2);
+  assert.equal(result.needsReviewCount, 0);
+  assert.deepEqual(
+    {
+      date: result.drafts[0].date,
+      amount: result.drafts[0].amount,
+      type: result.drafts[0].type,
+    },
+    { date: '2026-12-07', amount: 12.5, type: 'EXPENSE' }
+  );
+  assert.equal(result.drafts[1].amount, 450);
+  assert.equal(result.drafts[1].type, 'INCOME');
+});
+
 test('archivos que se solapan en febrero no duplican las filas de febrero', () => {
   const januaryFebruary = importMovements(fixture('movimientos-ene-feb.csv'));
   const februaryMarch = importMovements(fixture('movimientos-feb-mar.csv'));
