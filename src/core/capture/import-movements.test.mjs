@@ -17,8 +17,13 @@ function fixture(name) {
 test('mapea columnas, montos y fechas del perfil por defecto', () => {
   const result = importMovements(fixture('movimientos-basicos.csv'));
 
+  assert.equal(DEFAULT_CSV_PROFILE.dateFormat, 'DD/MM/YYYY');
   assert.equal(result.totalRows, 6);
-  assert.equal(result.needsReviewCount, 2);
+  assert.equal(result.needsReviewCount, 1);
+  assert.equal(
+    result.drafts.find((draft) => draft.description === 'Supermercado').date,
+    '2026-12-07'
+  );
   assert.deepEqual(
     {
       amount: result.drafts[0].amount,

@@ -25,7 +25,7 @@ export const DEFAULT_CSV_PROFILE: CsvColumnProfile = {
   amountColumn: 'monto',
   typeColumn: 'tipo',
   referenceColumn: 'referencia',
-  dateFormat: 'auto',
+  dateFormat: 'DD/MM/YYYY',
   decimalSeparator: 'auto',
 };
 
