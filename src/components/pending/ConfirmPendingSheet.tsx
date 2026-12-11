@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import X from 'lucide-react-native/icons/x';
 import { appAlert } from '@/components/ui/alert/appAlert';
@@ -16,6 +16,7 @@ import { useTranslation } from '@/core/i18n/useTranslation';
 import { getAmountInputErrorKey } from '@/core/i18n/validationMessages';
 import type { CapturedMovement } from '@/core/models/capturedMovement';
 import type { CreateTransactionDTO } from '@/core/models/transaction';
+import type { CategoryRule } from '@/core/services/category-rules';
 import {
   isoFromLocalDateKey,
   localDateKeyFromIso,
@@ -23,6 +24,7 @@ import {
 import {
   canConfirmPending,
   createPendingFormValues,
+  resolvePendingCategoryId,
   type PendingFormValues,
   type PendingReviewState,
 } from '@/core/capture/pending-form';
@@ -32,7 +34,10 @@ import {
 } from '@/core/services/reminder-schedule';
 import { parseAmountInput } from '@/core/utils/money';
 import { useDashboard } from '@/context/DashboardContext';
-import { SqliteCapturedTransactionRepository } from '@/infrastructure/repositories';
+import {
+  SqliteCapturedTransactionRepository,
+  SqliteCategoryRuleRepository,
+} from '@/infrastructure/repositories';
 import { useDashboardStore } from '@/store/dashboardStore';
 
 interface ConfirmPendingSheetProps {
@@ -43,6 +48,7 @@ interface ConfirmPendingSheetProps {
 }
 
 const pendingRepo = new SqliteCapturedTransactionRepository();
+const categoryRuleRepo = new SqliteCategoryRuleRepository();
 const UNREVIEWED: PendingReviewState = { amount: false, type: false, date: false };
 const REVIEWED: PendingReviewState = { amount: true, type: true, date: true };
 
@@ -62,10 +68,26 @@ export function ConfirmPendingSheet({
   const [reviewed, setReviewed] = useState<PendingReviewState>(UNREVIEWED);
   const [accountId, setAccountId] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [rules, setRules] = useState<CategoryRule[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [draftDate, setDraftDate] = useState(() => new Date());
   const [submitting, setSubmitting] = useState(false);
   const [appliedPendingId, setAppliedPendingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    categoryRuleRepo
+      .getAll()
+      .then((all) => {
+        if (active) setRules(all);
+      })
+      .catch((error) => {
+        console.error('Error al cargar reglas de categoría:', error);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const needsReview = pending?.needsReview ?? false;
 
@@ -124,6 +146,14 @@ export function ConfirmPendingSheet({
   }, [draftDate]);
 
   const canConfirm = form ? canConfirmPending(form, needsReview, reviewed) : false;
+  const effectiveCategoryId = form
+    ? resolvePendingCategoryId(
+        categoryId,
+        form.description,
+        form.type,
+        rules
+      )
+    : '';
 
   const handleConfirm = useCallback(async () => {
     if (!pending || !form || !canConfirm || submitting) return;
@@ -150,7 +180,7 @@ export function ConfirmPendingSheet({
         type: form.type,
         accountId,
         destinationAccountId: '',
-        categoryId,
+        categoryId: effectiveCategoryId,
       },
       accounts.map((account) => ({ id: account.id, name: account.name })),
       categories
@@ -201,8 +231,8 @@ export function ConfirmPendingSheet({
     accounts,
     canConfirm,
     categories,
-    categoryId,
     currency,
+    effectiveCategoryId,
     form,
     format,
     locale,
@@ -222,7 +252,7 @@ export function ConfirmPendingSheet({
           form.date || localDateKeyFromIso(new Date().toISOString()),
         accountId,
         destinationAccountId: '',
-        categoryId,
+        categoryId: effectiveCategoryId,
       }
     : null;
 

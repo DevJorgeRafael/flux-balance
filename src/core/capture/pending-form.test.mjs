@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { canConfirmPending, createPendingFormValues } from './pending-form.ts';
+import {
+  canConfirmPending,
+  createPendingFormValues,
+  resolvePendingCategoryId,
+} from './pending-form.ts';
 
 const reviewed = { amount: true, type: true, date: true };
+const TIMESTAMP = '2026-12-07T00:00:00.000Z';
 
 const ambiguous = {
   id: 'cap_1',
@@ -44,6 +49,30 @@ test('la confirmación se habilita solo tras revisar monto, tipo y fecha', () =>
   assert.equal(canConfirmPending(filled, true, { amount: true, type: true, date: false }), false);
   assert.equal(canConfirmPending(filled, true, reviewed), true);
   assert.equal(canConfirmPending({ ...filled, amount: '' }, true, reviewed), false);
+});
+
+test('la categoría sugerida se usa antes que la primera del tipo', () => {
+  const rules = [
+    {
+      id: 'rule-1',
+      keyword: 'mercado',
+      categoryId: 'cat_exp_food',
+      type: 'EXPENSE',
+      hits: 1,
+      createdAt: TIMESTAMP,
+      updatedAt: TIMESTAMP,
+    },
+  ];
+
+  assert.equal(
+    resolvePendingCategoryId('', 'Mercado Central', 'EXPENSE', rules),
+    'cat_exp_food'
+  );
+  assert.equal(
+    resolvePendingCategoryId('cat_custom', 'Mercado Central', 'EXPENSE', rules),
+    'cat_custom'
+  );
+  assert.equal(resolvePendingCategoryId('', 'Mercado Central', 'INCOME', rules), '');
 });
 
 test('una fila sin ambigüedad usa los datos parseados y no requiere revisión', () => {

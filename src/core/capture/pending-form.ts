@@ -2,6 +2,8 @@ import type {
   CapturedMovement,
   CapturedMovementType,
 } from '../models/capturedMovement';
+import type { CategoryRule } from '../services/category-rules';
+import { suggestCategory } from '../services/category-rules';
 import { localDateKeyFromIso } from '../services/transactionDate';
 
 export interface PendingFormValues {
@@ -39,6 +41,17 @@ export function createPendingFormValues(
     date: pending.date ? toDateKey(pending.date) : '',
     description,
   };
+}
+
+export function resolvePendingCategoryId(
+  selectedCategoryId: string,
+  description: string,
+  type: CapturedMovementType | '',
+  rules: readonly CategoryRule[]
+): string {
+  if (selectedCategoryId) return selectedCategoryId;
+  if (!description || (type !== 'INCOME' && type !== 'EXPENSE')) return '';
+  return suggestCategory(description, rules, type)?.categoryId ?? '';
 }
 
 export function canConfirmPending(
