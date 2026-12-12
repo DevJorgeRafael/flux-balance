@@ -89,6 +89,9 @@ export function BankCaptureProvider({ children }: { children: React.ReactNode })
         }
 
         const inserted = await pendingRepo.insertMany(drafts);
+        if (inserted.inserted > 0) {
+          useBankCaptureStore.getState().markPendingInserted();
+        }
         if (__DEV__ && discarded > 0) {
           console.debug(`[flux-bank-capture] descartes=${discarded}`);
         }

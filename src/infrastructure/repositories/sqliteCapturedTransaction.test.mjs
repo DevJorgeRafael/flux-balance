@@ -174,6 +174,19 @@ test('el contador de ocurrencias ignora descartes pero incluye confirmados', asy
   assert.equal(await pendingRepo.countOccurrences(query), 1);
 });
 
+test('tras insertar, el contador y la lista reflejan el pendiente sin recargar', async () => {
+  const { pendingRepo } = createDatabase();
+  assert.equal(await pendingRepo.countPending(), 0);
+  assert.deepEqual(await pendingRepo.listPending(), []);
+
+  await pendingRepo.insertMany([draft()]);
+
+  assert.equal(await pendingRepo.countPending(), 1);
+  const rows = await pendingRepo.listPending();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].description, 'Comercio anonimizado');
+});
+
 test('reimportar el mismo archivo no duplica pendientes', async () => {
   const { raw, pendingRepo } = createDatabase();
   const rows = [draft(), draft({ id: 'cap_2', dedupeKey: 'key-2' })];

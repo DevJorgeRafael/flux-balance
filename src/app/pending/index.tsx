@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { appConfirm } from '@/components/ui/alert/appAlert';
@@ -9,9 +9,11 @@ import { useColors, useInsets, spacing } from '@/components/ui/theme';
 import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
 import { ConfirmPendingSheet } from '@/components/pending/ConfirmPendingSheet';
 import { PendingTransactionList } from '@/components/pending/PendingTransactionList';
+import { shouldRefreshPending } from '@/core/capture/pending-refresh';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import type { CapturedMovement } from '@/core/models/capturedMovement';
 import { SqliteCapturedTransactionRepository } from '@/infrastructure/repositories';
+import { useBankCaptureStore } from '@/store/bankCaptureStore';
 
 const PAGE_SIZE = 20;
 const pendingRepo = new SqliteCapturedTransactionRepository();
@@ -25,6 +27,8 @@ export default function PendingScreen() {
   const [hasMore, setHasMore] = useState(false);
   const [selected, setSelected] = useState<CapturedMovement | null>(null);
   const [sheetVisible, setSheetVisible] = useState(false);
+  const revision = useBankCaptureStore((store) => store.pendingRevision);
+  const seenRevision = useRef(revision);
 
   const load = useCallback(async (nextOffset: number, replace: boolean) => {
     const page = await pendingRepo.listPending({ limit: PAGE_SIZE, offset: nextOffset });
@@ -38,6 +42,12 @@ export default function PendingScreen() {
       void load(0, true);
     }, [load])
   );
+
+  useEffect(() => {
+    if (!shouldRefreshPending(seenRevision.current, revision)) return;
+    seenRevision.current = revision;
+    void load(0, true);
+  }, [load, revision]);
 
   const handleDiscard = useCallback(
     async (movement: CapturedMovement) => {
