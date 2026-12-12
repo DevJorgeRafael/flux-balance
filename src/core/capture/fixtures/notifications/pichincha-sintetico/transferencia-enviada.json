@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "bankId": "pichincha",
+  "event": {
+    "packageName": "com.android.shell",
+    "title": "Banco Pichincha",
+    "text": "Transferencia enviada por USD 80,00 a JUAN PEREZ el 05/12 ref REF-003",
+    "postedAt": 1796428800000,
+    "key": "fixture_pichincha_transferencia"
+  },
+  "expected": {
+    "ruleId": "pichincha_transferencia_enviada_sintetica",
+    "amount": 80,
+    "type": "EXPENSE",
+    "description": "juan perez",
+    "date": "2026-12-05",
+    "bankReference": "ref-003",
+    "needsReview": false,
+    "discarded": false
+  }
+}
