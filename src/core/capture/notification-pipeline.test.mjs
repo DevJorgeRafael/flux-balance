@@ -37,6 +37,7 @@ function baseRule(overrides = {}) {
     currencyHint: 'USD',
     priority: 1,
     enabled: true,
+    synthetic: false,
     version: 1,
     ...overrides,
   };
