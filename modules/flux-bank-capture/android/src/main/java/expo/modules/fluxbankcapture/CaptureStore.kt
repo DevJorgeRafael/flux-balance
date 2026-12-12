@@ -103,7 +103,8 @@ internal object CaptureStore {
     val now = System.currentTimeMillis()
     val files = directory.listFiles()?.sortedBy { it.lastModified() } ?: return
     files.forEachIndexed { index, file ->
-      if (file.lastModified() < now - TTL_MS || index >= files.size - MAX_EVENTS) {
+      val exceedsLimit = files.size > MAX_EVENTS && index < files.size - MAX_EVENTS
+      if (file.lastModified() < now - TTL_MS || exceedsLimit) {
         file.delete()
       }
     }
