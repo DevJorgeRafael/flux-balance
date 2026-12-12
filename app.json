@@ -70,7 +70,8 @@
           "faceIDPermission": "Permite a $(PRODUCT_NAME) usar Face ID para desbloquear la app."
         }
       ],
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+    "./plugins/withBankNotificationListener"
     ],
     "extra": {
       "eas": {
