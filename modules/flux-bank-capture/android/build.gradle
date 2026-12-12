@@ -20,6 +20,7 @@ repositories {
 }
 
 android {
+  namespace 'expo.modules.fluxbankcapture'
   compileSdkVersion rootProject.ext.compileSdkVersion
 
   defaultConfig {
