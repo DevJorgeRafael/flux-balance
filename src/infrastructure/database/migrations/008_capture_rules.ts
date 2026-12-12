@@ -45,6 +45,8 @@ CREATE INDEX IF NOT EXISTS idx_pending_transactions_status
     ON pending_transactions(status, created_at DESC);
 `;
 
+export const PENDING_REBUILD_DDL = REBUILD_DDL;
+
 const CAPTURE_RULES_DDL = `
 CREATE TABLE IF NOT EXISTS capture_rules (
     id TEXT PRIMARY KEY NOT NULL,

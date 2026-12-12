@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { BASELINE_DDL } from '../database/migrations/001_baseline.ts';
 import { CAPTURE_DDL } from '../database/migrations/007_capture.ts';
+import { PENDING_REBUILD_DDL } from '../database/migrations/008_capture_rules.ts';
 import { SqliteTransactionRepository } from './SqliteTransactionRepository.ts';
 import { SqliteCapturedTransactionRepository } from './SqliteCapturedTransactionRepository.ts';
 
@@ -12,6 +13,7 @@ function createDatabase() {
   raw.exec('PRAGMA foreign_keys = ON;');
   raw.exec(BASELINE_DDL);
   raw.exec(CAPTURE_DDL);
+  raw.exec(PENDING_REBUILD_DDL);
 
   raw
     .prepare(
@@ -65,6 +67,7 @@ function createDatabase() {
 function draft(overrides = {}) {
   return {
     id: 'cap_1',
+    source: 'CSV',
     amount: 12.5,
     type: 'EXPENSE',
     description: 'Comercio anonimizado',
@@ -73,6 +76,8 @@ function draft(overrides = {}) {
     needsReview: false,
     possibleDuplicate: false,
     accountId: null,
+    bankReference: null,
+    eventKey: null,
     ...overrides,
   };
 }
@@ -115,6 +120,44 @@ test('el repositorio conserva la marca de posible duplicado', async () => {
 
   const pending = await pendingRepo.getById('cap_1');
   assert.equal(pending.possibleDuplicate, true);
+});
+
+test('un evento de notificación se guarda una sola vez por eventKey', async () => {
+  const { pendingRepo } = createDatabase();
+  const event = draft({
+    id: 'cap_notif',
+    source: 'NOTIFICATION',
+    dedupeKey: 'notif-key',
+    eventKey: 'pichincha|evt-1|1765000000000',
+    bankReference: 'REF-N-1',
+  });
+
+  assert.deepEqual(await pendingRepo.insertMany([event]), { inserted: 1, duplicates: 0 });
+  assert.equal(
+    (await pendingRepo.getByEventKey(event.eventKey)).source,
+    'NOTIFICATION'
+  );
+  assert.deepEqual(
+    await pendingRepo.insertMany([{ ...event, id: 'cap_notif_2', dedupeKey: 'notif-key-2' }]),
+    { inserted: 0, duplicates: 1 }
+  );
+});
+
+test('el contador de ocurrencias ignora descartes pero incluye confirmados', async () => {
+  const { pendingRepo } = createDatabase();
+  await pendingRepo.insertMany([
+    draft({ id: 'cap_a', dedupeKey: 'key-a' }),
+    draft({ id: 'cap_b', dedupeKey: 'key-b' }),
+  ]);
+
+  const query = { date: '2026-12-07', amount: 12.5, description: 'Comercio anonimizado' };
+  assert.equal(await pendingRepo.countOccurrences(query), 2);
+
+  await pendingRepo.discard('cap_a');
+  assert.equal(await pendingRepo.countOccurrences(query), 1);
+
+  await pendingRepo.confirm('cap_b', movementDraft());
+  assert.equal(await pendingRepo.countOccurrences(query), 1);
 });
 
 test('reimportar el mismo archivo no duplica pendientes', async () => {

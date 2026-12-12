@@ -16,6 +16,7 @@ const transaction = {
 function draft(overrides = {}) {
   return {
     id: 'cap_1',
+    source: 'CSV',
     amount: 30,
     type: 'EXPENSE',
     description: 'Mercado Central',
@@ -24,6 +25,8 @@ function draft(overrides = {}) {
     needsReview: false,
     possibleDuplicate: false,
     accountId: null,
+    bankReference: null,
+    eventKey: null,
     ...overrides,
   };
 }

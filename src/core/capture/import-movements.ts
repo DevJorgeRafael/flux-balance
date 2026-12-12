@@ -128,6 +128,7 @@ export function importMovements(
 
     drafts.push({
       id: createId(index),
+      source: 'CSV',
       amount: parsedAmount.amount,
       type: parsedAmount.type,
       description,
@@ -143,6 +144,8 @@ export function importMovements(
       needsReview,
       possibleDuplicate: false,
       accountId: null,
+      bankReference: null,
+      eventKey: null,
     });
   }
 

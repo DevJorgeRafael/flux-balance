@@ -7,9 +7,11 @@ import type {
 import type { CreateTransactionDTO, Transaction } from '@/core/models/transaction';
 import type {
   ICapturedTransactionRepository,
+  OccurrenceQuery,
   PendingInsertResult,
   PendingListOptions,
 } from '@/core/repositories/ICapturedTransactionRepository';
+import { normalizeDedupeValue } from '@/core/capture/dedupe';
 import { getDatabase } from '../database/db';
 import { SqliteTransactionRepository } from './SqliteTransactionRepository';
 
@@ -27,6 +29,8 @@ interface PendingRow {
   needs_review: number;
   possible_duplicate: number;
   account_id: string | null;
+  bank_reference: string | null;
+  event_key: string | null;
   confirmed_transaction_id: string | null;
   created_at: string;
 }
@@ -44,6 +48,8 @@ function mapPending(row: PendingRow): CapturedMovement {
     needsReview: row.needs_review === 1,
     possibleDuplicate: row.possible_duplicate === 1,
     accountId: row.account_id,
+    bankReference: row.bank_reference,
+    eventKey: row.event_key,
     confirmedTransactionId: row.confirmed_transaction_id,
     createdAt: row.created_at,
   };
@@ -95,6 +101,31 @@ export class SqliteCapturedTransactionRepository
     return row ? mapPending(row) : null;
   }
 
+  async getByEventKey(eventKey: string): Promise<CapturedMovement | null> {
+    if (!eventKey) return null;
+    const db = await this.getDb();
+    const row = await db.getFirstAsync<PendingRow>(
+      'SELECT * FROM pending_transactions WHERE event_key = ?',
+      [eventKey]
+    );
+    return row ? mapPending(row) : null;
+  }
+
+  async countOccurrences(query: OccurrenceQuery): Promise<number> {
+    const db = await this.getDb();
+    const rows = await db.getAllAsync<{ description: string | null }>(
+      `SELECT description FROM pending_transactions
+       WHERE status IN ('PENDING', 'CONFIRMED')
+         AND date = ?
+         AND ABS(amount - ?) <= 0.005`,
+      [query.date, query.amount]
+    );
+    const normalized = normalizeDedupeValue(query.description);
+    return rows.filter(
+      (row) => normalizeDedupeValue(row.description) === normalized
+    ).length;
+  }
+
   async insertMany(
     drafts: readonly CapturedMovementDraft[]
   ): Promise<PendingInsertResult> {
@@ -109,10 +140,12 @@ export class SqliteCapturedTransactionRepository
         const result = await txn.runAsync(
           `INSERT OR IGNORE INTO pending_transactions (
             id, status, source, amount, type, description, date, dedupe_key,
-            needs_review, possible_duplicate, account_id, confirmed_transaction_id, created_at
-          ) VALUES (?, 'PENDING', 'CSV', ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+            needs_review, possible_duplicate, account_id, bank_reference,
+            event_key, confirmed_transaction_id, created_at
+          ) VALUES (?, 'PENDING', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
           [
             draft.id,
+            draft.source,
             draft.amount,
             draft.type,
             draft.description,
@@ -121,6 +154,8 @@ export class SqliteCapturedTransactionRepository
             draft.needsReview ? 1 : 0,
             draft.possibleDuplicate ? 1 : 0,
             draft.accountId,
+            draft.bankReference,
+            draft.eventKey,
             createdAt,
           ]
         );

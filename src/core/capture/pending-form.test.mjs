@@ -22,6 +22,8 @@ const ambiguous = {
   needsReview: true,
   possibleDuplicate: false,
   accountId: null,
+  bankReference: null,
+  eventKey: null,
   confirmedTransactionId: null,
   createdAt: '2026-12-07T00:00:00.000Z',
 };
