@@ -116,6 +116,7 @@ export class SqliteCapturedTransactionRepository
     const rows = await db.getAllAsync<{ description: string | null }>(
       `SELECT description FROM pending_transactions
        WHERE status IN ('PENDING', 'CONFIRMED')
+         AND source = 'NOTIFICATION'
          AND date = ?
          AND ABS(amount - ?) <= 0.005`,
       [query.date, query.amount]

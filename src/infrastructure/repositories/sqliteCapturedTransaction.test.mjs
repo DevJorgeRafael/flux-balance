@@ -146,8 +146,9 @@ test('un evento de notificación se guarda una sola vez por eventKey', async () 
 test('el contador de ocurrencias ignora descartes pero incluye confirmados', async () => {
   const { pendingRepo } = createDatabase();
   await pendingRepo.insertMany([
-    draft({ id: 'cap_a', dedupeKey: 'key-a' }),
-    draft({ id: 'cap_b', dedupeKey: 'key-b' }),
+    draft({ id: 'cap_a', dedupeKey: 'key-a', source: 'NOTIFICATION' }),
+    draft({ id: 'cap_b', dedupeKey: 'key-b', source: 'NOTIFICATION' }),
+    draft({ id: 'cap_csv', dedupeKey: 'key-csv', source: 'CSV' }),
   ]);
 
   const query = { date: '2026-12-07', amount: 12.5, description: 'Comercio anonimizado' };

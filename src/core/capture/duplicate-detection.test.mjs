@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { markPossibleDuplicates } from './duplicate-detection.ts';
+import {
+  isPossibleDuplicateWithPending,
+  markPossibleDuplicates,
+} from './duplicate-detection.ts';
 
 const transaction = {
   id: 'tx_1',
@@ -45,6 +48,25 @@ test('no marca duplicados por fecha, monto, descripción o tipo distinto', () =>
   ];
   const marked = markPossibleDuplicates(cases, [transaction]);
   assert.deepEqual(marked.map((item) => item.possibleDuplicate), [false, false, false, false]);
+});
+
+test('un CSV y una notificación del mismo gasto quedan relacionados como duplicado', () => {
+  const common = {
+    amount: 30,
+    type: 'EXPENSE',
+    description: 'Mercado Central',
+    date: '2026-02-05',
+  };
+  const csv = draft({ ...common, id: 'cap_csv', source: 'CSV', dedupeKey: 'csv' });
+  const notification = draft({
+    ...common,
+    id: 'cap_notif',
+    source: 'NOTIFICATION',
+    dedupeKey: 'notif',
+  });
+
+  assert.equal(isPossibleDuplicateWithPending(csv, [notification]), true);
+  assert.equal(isPossibleDuplicateWithPending(notification, [csv]), true);
 });
 
 test('una fila ambigua no se marca como duplicada', () => {

@@ -15,7 +15,9 @@ import {
   createEventKey,
   runNotificationPipeline,
 } from '@/core/capture/notification-pipeline';
+import { isPossibleDuplicateWithPending } from '@/core/capture/duplicate-detection';
 import { useTranslation } from '@/core/i18n/useTranslation';
+import type { CapturedMovementDraft } from '@/core/models/capturedMovement';
 
 const pendingRepo = new SqliteCapturedTransactionRepository();
 const ruleRepo = new SqliteCaptureRuleRepository();
@@ -40,8 +42,11 @@ export function BankCaptureProvider({ children }: { children: React.ReactNode })
         const events = bankCaptureModule.drainEvents();
         if (events.length === 0) return;
 
-        const transactions = await transactionRepo.getAll();
-        const drafts = [];
+        const [transactions, existingPending] = await Promise.all([
+          transactionRepo.getAll(),
+          pendingRepo.listPending({ limit: 100 }),
+        ]);
+        const drafts: CapturedMovementDraft[] = [];
         let discarded = 0;
 
         for (const event of events) {
@@ -69,7 +74,12 @@ export function BankCaptureProvider({ children }: { children: React.ReactNode })
             result = runNotificationPipeline({ ...args, occurrenceCount: count });
             if (result.draft) draft = result.draft;
           }
-          drafts.push(draft);
+          drafts.push({
+            ...draft,
+            possibleDuplicate:
+              draft.possibleDuplicate ||
+              isPossibleDuplicateWithPending(draft, [...existingPending, ...drafts]),
+          });
         }
 
         const inserted = await pendingRepo.insertMany(drafts);

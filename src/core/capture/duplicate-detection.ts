@@ -4,10 +4,14 @@ import { normalizeDedupeValue } from './dedupe';
 
 const AMOUNT_TOLERANCE = 0.005;
 
-export function isPossibleDuplicate(
-  draft: CapturedMovementDraft,
-  transactions: readonly Transaction[]
-): boolean {
+interface DuplicateCandidate {
+  amount: number;
+  date: string | null;
+  type: string | null;
+  description: string | null;
+}
+
+function matches(draft: CapturedMovementDraft, candidate: DuplicateCandidate): boolean {
   if (
     draft.amount == null ||
     draft.date == null ||
@@ -16,20 +20,41 @@ export function isPossibleDuplicate(
   ) {
     return false;
   }
+  if (candidate.type !== draft.type) return false;
+  if (candidate.date !== draft.date) return false;
+  if (Math.abs(candidate.amount - draft.amount) > AMOUNT_TOLERANCE) return false;
+  return (
+    normalizeDedupeValue(candidate.description) ===
+    normalizeDedupeValue(draft.description)
+  );
+}
 
-  const { amount, date, type, description } = draft;
+export function isPossibleDuplicate(
+  draft: CapturedMovementDraft,
+  transactions: readonly Transaction[]
+): boolean {
+  return transactions.some((transaction) =>
+    matches(draft, {
+      amount: transaction.totalAmount,
+      date: transaction.date.slice(0, 10),
+      type: transaction.type,
+      description: transaction.description ?? null,
+    })
+  );
+}
 
-  return transactions.some((transaction) => {
-    if (transaction.type !== type) return false;
-    if (transaction.date.slice(0, 10) !== date) return false;
-    if (Math.abs(transaction.totalAmount - amount) > AMOUNT_TOLERANCE) {
-      return false;
-    }
-    return (
-      normalizeDedupeValue(transaction.description) ===
-      normalizeDedupeValue(description)
-    );
-  });
+export function isPossibleDuplicateWithPending(
+  draft: CapturedMovementDraft,
+  pending: readonly CapturedMovementDraft[]
+): boolean {
+  return pending.some((item) =>
+    matches(draft, {
+      amount: item.amount ?? 0,
+      date: item.date,
+      type: item.type,
+      description: item.description,
+    })
+  );
 }
 
 export function markPossibleDuplicates(
