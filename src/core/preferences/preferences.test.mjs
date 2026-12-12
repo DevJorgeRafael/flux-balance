@@ -14,6 +14,10 @@ import {
   resolveLanguage,
   resolveThemeMode,
 } from './preferences.ts';
+import {
+  PENDING_NOTIFICATION_KEY,
+  parsePendingNotificationEnabled,
+} from './bankCapturePreferences.ts';
 
 test('los valores por defecto son system', () => {
   assert.equal(DEFAULT_THEME_PREFERENCE, 'system');
@@ -108,6 +112,13 @@ test('las tarjetas del inicio son visibles por defecto', () => {
   assert.equal(HOME_CARD_PREFERENCE_KEYS.goals, 'homeCardGoals');
   assert.equal(HOME_CARD_PREFERENCE_KEYS.upcomingReminders, 'homeCardUpcomingReminders');
   assert.equal(HOME_CARD_PREFERENCE_KEYS.pendingMovements, 'homeCardPendingMovements');
+});
+
+test('el aviso de pendientes está desactivado por defecto', () => {
+  assert.equal(PENDING_NOTIFICATION_KEY, 'pendingNotificationEnabled');
+  assert.equal(parsePendingNotificationEnabled(null), false);
+  assert.equal(parsePendingNotificationEnabled('0'), false);
+  assert.equal(parsePendingNotificationEnabled('1'), true);
 });
 
 test('parseHomeCardVisibility interpreta los valores guardados', () => {

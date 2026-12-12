@@ -18,6 +18,7 @@ import {
 } from '@/core/capture/notification-pipeline';
 import { isPossibleDuplicateWithPending } from '@/core/capture/duplicate-detection';
 import { useTranslation } from '@/core/i18n/useTranslation';
+import { useBankCaptureStore } from '@/store/bankCaptureStore';
 import type { CapturedMovementDraft } from '@/core/models/capturedMovement';
 
 const pendingRepo = new SqliteCapturedTransactionRepository();
@@ -33,6 +34,7 @@ export function BankCaptureProvider({ children }: { children: React.ReactNode })
       if (processing.current || !bankCaptureModule.isAvailable()) return;
       processing.current = true;
       try {
+        await useBankCaptureStore.getState().load();
         const allRules = await ruleRepo.getAll();
         const rules = allRules.filter((rule) =>
           isRuleAvailableInBuild(rule, Boolean(__DEV__))
@@ -90,7 +92,10 @@ export function BankCaptureProvider({ children }: { children: React.ReactNode })
         if (__DEV__ && discarded > 0) {
           console.debug(`[flux-bank-capture] descartes=${discarded}`);
         }
-        if (inserted.inserted > 0) {
+        if (
+          inserted.inserted > 0 &&
+          useBankCaptureStore.getState().notificationsEnabled
+        ) {
           await Notifications.scheduleNotificationAsync({
             content: {
               title: t('newPendingNotificationTitle'),
