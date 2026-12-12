@@ -130,6 +130,14 @@ export default function NotificationCaptureScreen() {
               />
             ) : null}
           </Card>
+          <Card style={styles.card}>
+            <Text style={[styles.toggleTitle, { color: colors.text }]}>
+              {t('miuiHelpTitle')}
+            </Text>
+            <Text style={[styles.intro, { color: colors.textLight }]}>
+              {t('miuiHelpBody')}
+            </Text>
+          </Card>
         </ResponsiveContent>
       </ScrollView>
       <BottomFade />

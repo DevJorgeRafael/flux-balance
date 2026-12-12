@@ -25,6 +25,9 @@ export const pendingTranslations = {
     notificationCaptureNoSms: 'Esta función no lee mensajes de texto.',
     pendingNotificationsToggle: 'Avisar cuando haya pendientes',
     pendingNotificationsHint: 'Notificación local opcional, desactivada por defecto.',
+    miuiHelpTitle: 'Si usas un Xiaomi',
+    miuiHelpBody:
+      'Si detienes la app a la fuerza o el sistema la cierra, la captura se pausa hasta que vuelves a abrirla. Para evitarlo, activa Autoinicio para Flux Balance y pon Batería en “Sin restricciones”. No funciona igual en todos los teléfonos.',
     newPendingNotificationTitle: 'Tienes movimientos por revisar',
     newPendingNotificationBody: '{{count}} movimientos pendientes',
     confirmPending: 'Confirmar',
@@ -72,6 +75,9 @@ export const pendingTranslations = {
     notificationCaptureNoSms: 'This feature does not read text messages.',
     pendingNotificationsToggle: 'Notify me about pending movements',
     pendingNotificationsHint: 'Optional local notification, off by default.',
+    miuiHelpTitle: 'On Xiaomi devices',
+    miuiHelpBody:
+      'If you force-stop the app or the system closes it, capture pauses until you open the app again. To reduce this, enable Autostart for Flux Balance and set Battery to "No restrictions". It may differ across phones.',
     newPendingNotificationTitle: 'Movements to review',
     newPendingNotificationBody: '{{count}} pending movements',
     confirmPending: 'Confirm',
