@@ -143,6 +143,19 @@ test('un evento de notificación se guarda una sola vez por eventKey', async () 
   );
 });
 
+test('drenar dos veces el mismo evento no crea un segundo pendiente', async () => {
+  const { pendingRepo } = createDatabase();
+  const event = draft({
+    source: 'NOTIFICATION',
+    dedupeKey: 'notif-drain',
+    eventKey: 'pichincha|evt-drain|1796601600000',
+  });
+
+  assert.deepEqual(await pendingRepo.insertMany([event]), { inserted: 1, duplicates: 0 });
+  assert.deepEqual(await pendingRepo.insertMany([event]), { inserted: 0, duplicates: 1 });
+  assert.equal(await pendingRepo.countPending(), 1);
+});
+
 test('el contador de ocurrencias ignora descartes pero incluye confirmados', async () => {
   const { pendingRepo } = createDatabase();
   await pendingRepo.insertMany([

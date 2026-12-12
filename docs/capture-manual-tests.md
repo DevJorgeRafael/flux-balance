@@ -76,6 +76,45 @@ adb shell 'cmd notification post -S bigtext -t "Banco Pichincha" fixture_revocad
 - **Debe pasar:** dependerá del preset activo. Hoy todos están desactivados porque no hay paquetes ni textos reales confirmados.
 - **Estado en la app:** si el preset sigue desactivado, no aparece nada; hay que activarlo con el package y patrón reales antes de esta prueba.
 
+## Comprobaciones adicionales
+
+### Doble drenaje
+
+- **Qué hacer:** enviar una notificación de compra, abrir la app, salir y volver a abrir sin enviar otra.
+- **Debe pasar:** el segundo drenaje no crea otro pendiente para el mismo `event_key`.
+- **Estado en la app:** la bandeja sigue con una sola fila. Prueba automática equivalente: `drenar dos veces el mismo evento no crea un segundo pendiente`.
+
+### Evento expirado por TTL
+
+- **Qué hacer:** con acceso concedido, enviar una notificación de compra y no abrir la app durante más de 10 minutos; después abrirla.
+- **Debe pasar:** el archivo privado vence y se descarta sin convertirse en pendiente.
+- **Estado en la app:** no aparece la fila. No se registra el texto de la notificación en logs ni en la BD; solo se cuenta el descarte en debug.
+
+### Aviso local opcional
+
+- **Qué hacer:** entrar a Ajustes → Captura de notificaciones; dejar el interruptor apagado, enviar una notificación y comprobar que no aparece el aviso “Tienes movimientos por revisar”. Encenderlo y repetir.
+- **Debe pasar:** con el interruptor apagado no hay notificación local; con él encendido aparece al crear pendientes.
+- **Estado en la app:** el interruptor arranca apagado y se conserva.
+
+### Pichincha sintético solo en debug
+
+- **Qué hacer:** en el development build, enviar la notificación sintética y comprobar que se crea un pendiente. En un release interno sin `__DEV__` y con `BuildConfig.DEBUG = false`, repetir.
+- **Debe pasar:** en debug se procesa; en release el preset sintético no se carga y `com.android.shell` no se acepta.
+- **Estado en la app:** release no muestra pendientes nuevos por esa notificación.
+
+### Fecha lejana al evento
+
+- **Qué hacer:** enviar `Compra por USD 5,00 en TIENDA el 31/12` con `postTime` del 1 de enero.
+- **Debe pasar:** el pendiente se crea, pero queda marcado como **Revisar**.
+- **Estado en la app:** la fila muestra “Revisar” y la confirmación exige revisar fecha.
+
+### CSV y notificación del mismo gasto
+
+- **Qué hacer:** importar un CSV con un gasto, luego enviar la notificación equivalente sin confirmar ninguno.
+- **Debe pasar:** quedan dos pendientes (uno `CSV`, uno `NOTIFICATION`) y el de notificación muestra **Posible duplicado**.
+- **Estado en la app:** ninguno entra al balance hasta confirmación manual.
+- Nota: el contador de ocurrencias para notificaciones solo mira registros `NOTIFICATION` en `PENDING` o `CONFIRMED`.
+
 ## Secciones por banco
 
 Los comandos usan `com.android.shell`, por lo que solo funcionan en debug. En release no se acepta ese paquete.
