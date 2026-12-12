@@ -48,6 +48,12 @@ const ReminderNotificationsProvider = lazy(() =>
   }))
 );
 
+const BankCaptureProvider = lazy(() =>
+  import('@/context/BankCaptureProvider').then((module) => ({
+    default: module.BankCaptureProvider,
+  }))
+);
+
 function cleanupExportCacheInBackground() {
   void import('@/infrastructure/backup/exportCache')
     .then((module) => module.cleanupExportCache())
@@ -238,22 +244,24 @@ function RootWithTheme({ startupReady }: { startupReady: boolean }) {
             <AppLockGate startupReady={startupReady}>
               <Suspense fallback={null}>
                 <ReminderNotificationsProvider>
-                  <SafeAreaView
-                    edges={['left', 'right']}
-                    style={{ flex: 1, backgroundColor: colors.background }}
-                  >
-                    <CategoryCreationNavigator />
-                    <Stack
-                      screenOptions={{
-                        headerShown: false,
-                        animation: 'slide_from_right',
-                        gestureEnabled: true,
-                        contentStyle: { backgroundColor: colors.background },
-                      }}
+                  <BankCaptureProvider>
+                    <SafeAreaView
+                      edges={['left', 'right']}
+                      style={{ flex: 1, backgroundColor: colors.background }}
                     >
-                      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                    </Stack>
-                  </SafeAreaView>
+                      <CategoryCreationNavigator />
+                      <Stack
+                        screenOptions={{
+                          headerShown: false,
+                          animation: 'slide_from_right',
+                          gestureEnabled: true,
+                          contentStyle: { backgroundColor: colors.background },
+                        }}
+                      >
+                        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                      </Stack>
+                    </SafeAreaView>
+                  </BankCaptureProvider>
                 </ReminderNotificationsProvider>
               </Suspense>
             </AppLockGate>

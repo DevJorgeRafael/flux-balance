@@ -15,6 +15,16 @@ export const pendingTranslations = {
     reviewRequired: 'Revisa monto, tipo y fecha antes de confirmar.',
     pendingBackupNote:
       'Los pendientes no se incluyen en los respaldos y se eliminan al usar Reiniciar datos.',
+    notificationCaptureTitle: 'Captura de notificaciones',
+    notificationCaptureIntro:
+      'Puedes crear pendientes a partir de notificaciones de tus bancos. Solo se guardan los datos del movimiento; nunca se leen SMS ni se envían datos a servidores.',
+    notificationCaptureStatusGranted: 'Acceso concedido',
+    notificationCaptureStatusDenied: 'Acceso no concedido',
+    notificationCaptureStatusUnavailable: 'No disponible en esta compilación',
+    notificationCaptureOpenSettings: 'Activar acceso a notificaciones',
+    notificationCaptureNoSms: 'Esta función no lee mensajes de texto.',
+    newPendingNotificationTitle: 'Tienes movimientos por revisar',
+    newPendingNotificationBody: '{{count}} movimientos pendientes',
     confirmPending: 'Confirmar',
     discardPending: 'Descartar',
     confirmPendingTitle: 'Confirmar movimiento',
@@ -50,6 +60,16 @@ export const pendingTranslations = {
     reviewRequired: 'Review the amount, type, and date before confirming.',
     pendingBackupNote:
       'Pending movements are not included in backups and are deleted when you use Reset data.',
+    notificationCaptureTitle: 'Notification capture',
+    notificationCaptureIntro:
+      'You can create pending movements from bank notifications. Only movement data is stored; SMS is never read and data is never sent to servers.',
+    notificationCaptureStatusGranted: 'Access granted',
+    notificationCaptureStatusDenied: 'Access not granted',
+    notificationCaptureStatusUnavailable: 'Unavailable in this build',
+    notificationCaptureOpenSettings: 'Enable notification access',
+    notificationCaptureNoSms: 'This feature does not read text messages.',
+    newPendingNotificationTitle: 'Movements to review',
+    newPendingNotificationBody: '{{count}} pending movements',
     confirmPending: 'Confirm',
     discardPending: 'Discard',
     confirmPendingTitle: 'Confirm movement',

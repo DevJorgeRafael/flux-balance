@@ -98,8 +98,14 @@ export default function SettingsScreen() {
             label={t('appLock')}
             value={securityLockEnabled ? t('appLockOn') : t('appLockOff')}
             showChevron
-            isLast
             onPress={() => router.push('/settings/security')}
+          />
+          <SettingsRow
+            icon={Bell}
+            label={t('notificationCaptureTitle')}
+            showChevron
+            isLast
+            onPress={() => router.push('/settings/notification-capture')}
           />
         </Card>
 
