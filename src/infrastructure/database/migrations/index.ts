@@ -6,6 +6,7 @@ import { migration as budgets } from './004_budgets';
 import { migration as categoryRules } from './005_category_rules';
 import { migration as goals } from './006_goals';
 import { migration as capture } from './007_capture';
+import { migration as captureRules } from './008_capture_rules';
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -15,4 +16,5 @@ export const MIGRATIONS: readonly Migration[] = [
   categoryRules,
   goals,
   capture,
+  captureRules,
 ];

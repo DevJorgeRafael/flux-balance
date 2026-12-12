@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "banks": [
+    {
+      "bankId": "pichincha",
+      "enabled": false,
+      "synthetic": true,
+      "packagePattern": "",
+      "rules": [
+        {
+          "id": "pichincha_compra_sintetica",
+          "kind": "compra",
+          "expectedType": "EXPENSE",
+          "titlePattern": "Banco Pichincha",
+          "pattern": "compra por\\s+USD\\s+(?<amount>\\d+[.,]\\d{2})\\s+en\\s+(?<merchant>.+?)\\s+el\\s+(?<date>\\d{2}/\\d{2})",
+          "flags": "i",
+          "amountFormat": "comma_decimal",
+          "dateFormat": "DD/MM",
+          "currencyHint": "USD",
+          "priority": 10,
+          "version": 1
+        },
+        {
+          "id": "pichincha_transferencia_recibida_sintetica",
+          "kind": "transferencia_recibida",
+          "expectedType": "INCOME",
+          "titlePattern": "Banco Pichincha",
+          "pattern": "abono recibido por\\s+USD\\s+(?<amount>\\d+[.,]\\d{2})\\s+de\\s+(?<merchant>.+?)\\s+el\\s+(?<date>\\d{2}/\\d{2})",
+          "flags": "i",
+          "amountFormat": "comma_decimal",
+          "dateFormat": "DD/MM",
+          "currencyHint": "USD",
+          "priority": 10,
+          "version": 1
+        },
+        {
+          "id": "pichincha_transferencia_enviada_sintetica",
+          "kind": "transferencia_enviada",
+          "expectedType": "EXPENSE",
+          "titlePattern": "Banco Pichincha",
+          "pattern": "transferencia enviada por\\s+USD\\s+(?<amount>\\d+[.,]\\d{2})\\s+a\\s+(?<merchant>.+?)\\s+el\\s+(?<date>\\d{2}/\\d{2})",
+          "flags": "i",
+          "amountFormat": "comma_decimal",
+          "dateFormat": "DD/MM",
+          "currencyHint": "USD",
+          "priority": 10,
+          "version": 1
+        }
+      ]
+    },
+    {
+      "bankId": "deuna",
+      "enabled": false,
+      "synthetic": false,
+      "packagePattern": "",
+      "rules": []
+    },
+    {
+      "bankId": "guayaquil",
+      "enabled": false,
+      "synthetic": false,
+      "packagePattern": "",
+      "rules": []
+    },
+    {
+      "bankId": "produbanco",
+      "enabled": false,
+      "synthetic": false,
+      "packagePattern": "",
+      "rules": []
+    }
+  ]
+}
