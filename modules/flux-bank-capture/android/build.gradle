@@ -27,6 +27,19 @@ android {
     minSdkVersion rootProject.ext.minSdkVersion
     targetSdkVersion rootProject.ext.targetSdkVersion
   }
+
+  buildFeatures {
+    buildConfig = true
+  }
+
+  buildTypes {
+    debug {
+      buildConfigField 'boolean', 'DEBUG', 'true'
+    }
+    release {
+      buildConfigField 'boolean', 'DEBUG', 'false'
+    }
+  }
 }
 
 dependencies {

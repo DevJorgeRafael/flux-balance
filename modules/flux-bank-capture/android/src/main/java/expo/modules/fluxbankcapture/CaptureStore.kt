@@ -45,7 +45,7 @@ internal object CaptureStore {
       (0 until patterns.length()).any { index ->
         runCatching { Regex(patterns.getString(index)).matches(packageName) }.getOrDefault(false)
       }
-    } catch {
+    } catch (_: Exception) {
       false
     }
   }
@@ -87,7 +87,7 @@ internal object CaptureStore {
             key = json.getString("key")
           )
         )
-      } catch {
+      } catch (_: Exception) {
         // Descarta archivos corruptos sin registrar contenido.
       } finally {
         file.delete()
