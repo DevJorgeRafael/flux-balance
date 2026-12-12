@@ -8,6 +8,7 @@ import {
   runNotificationPipeline,
 } from './notification-pipeline.ts';
 import {
+  isDateNearEvent,
   parseNotificationAmount,
   parseNotificationDate,
   parseNotificationDirection,
@@ -52,6 +53,32 @@ test('parsea fechas dd/mm con el año del evento', () => {
   const postedAt = Date.UTC(2026, 11, 7);
   assert.equal(parseNotificationDate('07/12', 'DD/MM', postedAt), '2026-12-07');
   assert.equal(parseNotificationDate('31/02', 'DD/MM', postedAt), null);
+});
+
+test('una fecha a más de tres días del evento obliga a revisión', () => {
+  const postTime = Date.UTC(2027, 0, 1);
+  assert.equal(isDateNearEvent('2027-12-31', postTime), false);
+  assert.equal(isDateNearEvent('2027-01-01', postTime), true);
+
+  const rule = baseRule({
+    bankId: 'ficticio',
+    packagePattern: 'com\\.banco\\.ficticio',
+  });
+  const result = runNotificationPipeline({
+    event: {
+      packageName: 'com.banco.ficticio',
+      title: 'Banco Ficticio',
+      text: 'Compra por USD 5,00 en TIENDA el 31/12',
+      postedAt: postTime,
+      key: 'evt-cruce-anio',
+    },
+    rules: [rule],
+    isFixture: false,
+    occurrenceCount: 0,
+    transactions: [],
+  });
+  assert.equal(result.draft?.date, '2027-12-31');
+  assert.equal(result.draft?.needsReview, true);
 });
 
 test('una dirección contradictoria queda ambigua', () => {

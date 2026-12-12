@@ -9,6 +9,7 @@ import {
 } from './notification-rules';
 import {
   parseNotificationAmount,
+  isDateNearEvent,
   parseNotificationDate,
   parseNotificationDirection,
 } from './parse-notification';
@@ -50,7 +51,11 @@ export function runNotificationPipeline(
   const amount = parseNotificationAmount(groups.amount, rule.amountFormat);
   const date = parseNotificationDate(groups.date, rule.dateFormat, input.event.postedAt);
   const type = parseNotificationDirection(rule, groups);
-  const needsReview = amount === null || date === null || type === null;
+  const needsReview =
+    amount === null ||
+    date === null ||
+    type === null ||
+    (date !== null && !isDateNearEvent(date, input.event.postedAt));
   const eventKey = createEventKey(input.event);
 
   const draft: CapturedMovementDraft = {

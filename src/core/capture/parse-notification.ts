@@ -39,6 +39,22 @@ export function parseNotificationDate(
   return parseMovementDate(withYear, resolved);
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const MAX_DATE_DRIFT_DAYS = 3;
+
+export function isDateNearEvent(date: string, postedAt: number): boolean {
+  const parsed = Date.parse(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsed)) return false;
+
+  const event = new Date(postedAt);
+  const eventDay = Date.UTC(
+    event.getUTCFullYear(),
+    event.getUTCMonth(),
+    event.getUTCDate()
+  );
+  return Math.abs(parsed - eventDay) <= MAX_DATE_DRIFT_DAYS * DAY_MS;
+}
+
 export function parseNotificationDirection(
   rule: NotificationRule,
   groups: Record<string, string>
