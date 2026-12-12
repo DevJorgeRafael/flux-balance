@@ -64,15 +64,22 @@ export function ConfirmPendingSheet({
   const { refreshData } = useDashboard();
   const accounts = useDashboardStore((state) => state.accounts);
   const categories = useDashboardStore((state) => state.categories);
-  const [form, setForm] = useState<PendingFormValues | null>(null);
-  const [reviewed, setReviewed] = useState<PendingReviewState>(UNREVIEWED);
-  const [accountId, setAccountId] = useState('');
+  const [form, setForm] = useState<PendingFormValues | null>(() =>
+    pending
+      ? createPendingFormValues(pending, (amount) =>
+          format(amount, { showCurrency: false })
+        )
+      : null
+  );
+  const [reviewed, setReviewed] = useState<PendingReviewState>(() =>
+    pending?.needsReview ? UNREVIEWED : REVIEWED
+  );
+  const [accountId, setAccountId] = useState(() => pending?.accountId ?? '');
   const [categoryId, setCategoryId] = useState('');
   const [rules, setRules] = useState<CategoryRule[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [draftDate, setDraftDate] = useState(() => new Date());
   const [submitting, setSubmitting] = useState(false);
-  const [appliedPendingId, setAppliedPendingId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -90,21 +97,6 @@ export function ConfirmPendingSheet({
   }, []);
 
   const needsReview = pending?.needsReview ?? false;
-
-  if (pending?.id !== appliedPendingId) {
-    setAppliedPendingId(pending?.id ?? null);
-    setForm(
-      pending
-        ? createPendingFormValues(pending, (amount) =>
-            format(amount, { showCurrency: false })
-          )
-        : null
-    );
-    setReviewed(pending?.needsReview ? UNREVIEWED : REVIEWED);
-    setAccountId(pending?.accountId ?? '');
-    setCategoryId('');
-    setPickerOpen(false);
-  }
 
   const updateField = useCallback(
     (

@@ -4,24 +4,31 @@ export type ResolvedTheme = 'light' | 'dark';
 export type ResolvedLanguage = 'es' | 'en';
 
 export type SystemColorScheme = 'light' | 'dark' | null | undefined;
-export type HomeCardKey = 'anticipations' | 'goals' | 'upcomingReminders';
+export type HomeCardKey =
+  | 'anticipations'
+  | 'goals'
+  | 'upcomingReminders'
+  | 'pendingMovements';
 
 export const HOME_CARD_KEYS: readonly HomeCardKey[] = [
   'anticipations',
   'goals',
   'upcomingReminders',
+  'pendingMovements',
 ];
 
 export const HOME_CARD_PREFERENCE_KEYS: Record<HomeCardKey, string> = {
   anticipations: 'homeCardAnticipations',
   goals: 'homeCardGoals',
   upcomingReminders: 'homeCardUpcomingReminders',
+  pendingMovements: 'homeCardPendingMovements',
 };
 
 export const DEFAULT_HOME_CARD_VISIBILITY: Record<HomeCardKey, boolean> = {
   anticipations: true,
   goals: true,
   upcomingReminders: true,
+  pendingMovements: true,
 };
 
 export const THEME_PREFERENCE_KEY = 'themePreference';

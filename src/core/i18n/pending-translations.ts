@@ -1,6 +1,9 @@
 export const pendingTranslations = {
   es: {
     pendingMovements: 'Movimientos pendientes',
+    homeCardPendingMovements: 'Movimientos pendientes',
+    homeCardPendingMovementsDescription:
+      'Revisa las filas importadas antes de sumarlas al balance.',
     importMovements: 'Importar movimientos',
     pendingCountOne: '1 pendiente',
     pendingCountMany: '{{count}} pendientes',
@@ -33,6 +36,9 @@ export const pendingTranslations = {
   },
   en: {
     pendingMovements: 'Pending movements',
+    homeCardPendingMovements: 'Pending movements',
+    homeCardPendingMovementsDescription:
+      'Review imported rows before adding them to the balance.',
     importMovements: 'Import movements',
     pendingCountOne: '1 pending',
     pendingCountMany: '{{count}} pending',

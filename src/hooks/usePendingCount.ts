@@ -5,19 +5,25 @@ import { SqliteCapturedTransactionRepository } from '@/infrastructure/repositori
 
 const pendingRepo = new SqliteCapturedTransactionRepository();
 
-export function usePendingCount(): number {
-  const [count, setCount] = useState(0);
+export interface PendingCountState {
+  count: number;
+  isLoading: boolean;
+}
+
+export function usePendingCount(): PendingCountState {
+  const [state, setState] = useState<PendingCountState>({ count: 0, isLoading: true });
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       pendingRepo
         .countPending()
-        .then((value) => {
-          if (active) setCount(value);
+        .then((count) => {
+          if (active) setState({ count, isLoading: false });
         })
         .catch((error) => {
           console.error('Error al contar pendientes:', error);
+          if (active) setState({ count: 0, isLoading: false });
         });
       return () => {
         active = false;
@@ -25,5 +31,5 @@ export function usePendingCount(): number {
     }, [])
   );
 
-  return count;
+  return state;
 }

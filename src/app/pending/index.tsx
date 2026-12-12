@@ -100,9 +100,13 @@ export default function PendingScreen() {
       </ScrollView>
       <BottomFade />
       <ConfirmPendingSheet
+        key={selected?.id ?? 'none'}
         pending={selected}
         visible={sheetVisible}
-        onClose={() => setSheetVisible(false)}
+        onClose={() => {
+          setSheetVisible(false);
+          setSelected(null);
+        }}
         onConfirmed={handleConfirmed}
       />
     </View>

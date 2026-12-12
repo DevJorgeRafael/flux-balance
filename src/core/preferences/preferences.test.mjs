@@ -102,10 +102,12 @@ test('las tarjetas del inicio son visibles por defecto', () => {
     anticipations: true,
     goals: true,
     upcomingReminders: true,
+    pendingMovements: true,
   });
   assert.equal(HOME_CARD_PREFERENCE_KEYS.anticipations, 'homeCardAnticipations');
   assert.equal(HOME_CARD_PREFERENCE_KEYS.goals, 'homeCardGoals');
   assert.equal(HOME_CARD_PREFERENCE_KEYS.upcomingReminders, 'homeCardUpcomingReminders');
+  assert.equal(HOME_CARD_PREFERENCE_KEYS.pendingMovements, 'homeCardPendingMovements');
 });
 
 test('parseHomeCardVisibility interpreta los valores guardados', () => {

@@ -18,7 +18,7 @@ import { SettingsRow } from './SettingsRow';
 export function DataSection() {
   const { t } = useTranslation();
   const { handleResetAllData } = useDashboard();
-  const pendingCount = usePendingCount();
+  const { count: pendingCount } = usePendingCount();
 
   const [isResetModalVisible, setIsResetModalVisible] = useState(false);
 

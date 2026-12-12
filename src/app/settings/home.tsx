@@ -9,6 +9,7 @@ import {
 import { router } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Bell from 'lucide-react-native/icons/bell';
+import Inbox from 'lucide-react-native/icons/inbox';
 import Target from 'lucide-react-native/icons/target';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import type { LucideIcon } from 'lucide-react-native';
@@ -44,6 +45,12 @@ const HOME_CARD_OPTIONS: readonly HomeCardOption[] = [
     icon: Bell,
     title: 'homeCardReminders',
     description: 'homeCardRemindersDescription',
+  },
+  {
+    key: 'pendingMovements',
+    icon: Inbox,
+    title: 'homeCardPendingMovements',
+    description: 'homeCardPendingMovementsDescription',
   },
 ];
 
