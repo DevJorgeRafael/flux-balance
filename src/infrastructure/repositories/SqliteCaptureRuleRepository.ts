@@ -20,6 +20,7 @@ interface RuleRow {
   currency_hint: string | null;
   priority: number;
   enabled: number;
+  synthetic: number;
   version: number;
 }
 
@@ -52,6 +53,7 @@ export class SqliteCaptureRuleRepository {
       currencyHint: row.currency_hint,
       priority: row.priority,
       enabled: row.enabled === 1,
+      synthetic: row.synthetic === 1,
       version: row.version,
     }));
   }

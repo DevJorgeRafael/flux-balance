@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS capture_rules (
     currency_hint TEXT,
     priority INTEGER NOT NULL DEFAULT 0,
     enabled INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+    synthetic INTEGER NOT NULL DEFAULT 0 CHECK (synthetic IN (0, 1)),
     version INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -86,8 +87,8 @@ export const migration: Migration = {
           `INSERT OR IGNORE INTO capture_rules (
             id, source, bank_id, package_pattern, title_pattern, pattern, flags,
             expected_type, kind, amount_format, date_format, currency_hint,
-            priority, enabled, version
-          ) VALUES (?, 'NOTIFICATION', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            priority, enabled, synthetic, version
+          ) VALUES (?, 'NOTIFICATION', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             rule.id,
             bank.bankId,
@@ -102,6 +103,7 @@ export const migration: Migration = {
             rule.currencyHint,
             rule.priority,
             bank.enabled ? 1 : 0,
+            bank.synthetic ? 1 : 0,
             rule.version,
           ]
         );

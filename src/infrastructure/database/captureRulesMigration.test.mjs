@@ -59,7 +59,7 @@ test('la migración 008 conserva pendientes CSV y amplía source a NOTIFICATION'
 
   await runMigrations(db);
 
-  assert.equal(raw.prepare('PRAGMA user_version').get().user_version, 8);
+  assert.equal(raw.prepare('PRAGMA user_version').get().user_version, 9);
   const old = raw
     .prepare('SELECT * FROM pending_transactions WHERE id = ?')
     .get('cap_csv_1');
@@ -104,7 +104,7 @@ test('la migración 008 conserva pendientes CSV y amplía source a NOTIFICATION'
   );
 });
 
-test('la siembra de capture_rules es idempotente y respeta presets desactivados', async () => {
+test('la siembra de capture_rules es idempotente y marca los presets sintéticos', async () => {
   const { raw, db } = createDatabase();
   await runMigrations(db, MIGRATIONS.slice(0, 7));
   await migration.up(db);
@@ -113,7 +113,11 @@ test('la siembra de capture_rules es idempotente y respeta presets desactivados'
   assert.equal(firstCount, 3);
   assert.equal(
     raw.prepare('SELECT COUNT(*) AS count FROM capture_rules WHERE enabled = 1').get().count,
-    0
+    3
+  );
+  assert.equal(
+    raw.prepare('SELECT COUNT(*) AS count FROM capture_rules WHERE synthetic = 1').get().count,
+    3
   );
   assert.equal(
     raw.prepare('SELECT COUNT(*) AS count FROM capture_rules WHERE bank_id = ?').get('pichincha').count,

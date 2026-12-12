@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   isPackageAllowed,
+  isRuleAvailableInBuild,
   matchRule,
   normalizeText,
   validateRulePattern,
@@ -26,6 +27,7 @@ function pichinchaRules() {
     kind: rule.kind,
     currencyHint: rule.currencyHint,
     enabled: true,
+    synthetic: bank.synthetic,
   }));
 }
 
@@ -46,6 +48,16 @@ test('valida patrones y rechaza patrones con riesgo de ReDoS', () => {
   );
   assert.equal(validateRulePattern({ ...rules[0], flags: 'gi' }), false);
   assert.equal(validateRulePattern({ ...rules[0], pattern: '\\1' }), false);
+});
+
+test('una regla sintética solo se carga en debug', () => {
+  const synthetic = pichinchaRules()[0];
+  assert.equal(isRuleAvailableInBuild(synthetic, true), true);
+  assert.equal(isRuleAvailableInBuild(synthetic, false), false);
+  assert.equal(
+    isRuleAvailableInBuild({ ...synthetic, synthetic: false }, false),
+    true
+  );
 });
 
 test('la lista blanca solo acepta paquetes configurados y el fixture en debug', () => {

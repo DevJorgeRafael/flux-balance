@@ -13,6 +13,7 @@ export interface NotificationRule {
   currencyHint: string | null;
   priority: number;
   enabled: boolean;
+  synthetic: boolean;
   version: number;
 }
 
@@ -35,6 +36,13 @@ export function normalizeText(value: string): string {
     .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase();
+}
+
+export function isRuleAvailableInBuild(
+  rule: NotificationRule,
+  isDebug: boolean
+): boolean {
+  return !rule.synthetic || isDebug;
 }
 
 export function validateRulePattern(rule: NotificationRule): boolean {

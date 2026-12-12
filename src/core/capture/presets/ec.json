@@ -3,7 +3,7 @@
   "banks": [
     {
       "bankId": "pichincha",
-      "enabled": false,
+      "enabled": true,
       "synthetic": true,
       "packagePattern": "",
       "rules": [

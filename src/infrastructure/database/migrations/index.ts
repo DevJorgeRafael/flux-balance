@@ -7,6 +7,7 @@ import { migration as categoryRules } from './005_category_rules';
 import { migration as goals } from './006_goals';
 import { migration as capture } from './007_capture';
 import { migration as captureRules } from './008_capture_rules';
+import { migration as captureRulesSynthetic } from './009_capture_rules_synthetic';
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -17,4 +18,5 @@ export const MIGRATIONS: readonly Migration[] = [
   goals,
   capture,
   captureRules,
+  captureRulesSynthetic,
 ];
