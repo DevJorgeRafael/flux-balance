@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.0.4] - 2026-12-13
+
+### Cambiado
+
+- El detalle del movimiento coloca Editar en el header y Eliminar como acción secundaria centrada al final, sin duplicar la acción destructiva.
+
 ## [3.0.3] - 2026-12-13
 
 ### Corregido
