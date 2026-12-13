@@ -29,6 +29,8 @@ function draft(overrides = {}) {
     possibleDuplicate: false,
     accountId: null,
     bankReference: null,
+    destinationAccountId: null,
+    transferRole: null,
     eventKey: null,
     ...overrides,
   };

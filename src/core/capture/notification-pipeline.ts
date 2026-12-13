@@ -51,6 +51,12 @@ export function runNotificationPipeline(
   const amount = parseNotificationAmount(groups.amount, rule.amountFormat);
   const date = parseNotificationDate(groups.date, rule.dateFormat, input.event.postedAt);
   const type = parseNotificationDirection(rule, groups);
+  const transferRole =
+    rule.kind === 'transferencia_recibida'
+      ? 'IN'
+      : rule.kind === 'transferencia_enviada'
+        ? 'OUT'
+        : null;
   const needsReview =
     amount === null ||
     date === null ||
@@ -76,6 +82,8 @@ export function runNotificationPipeline(
     needsReview,
     possibleDuplicate: false,
     accountId: null,
+    destinationAccountId: null,
+    transferRole,
     bankReference,
     eventKey,
   };

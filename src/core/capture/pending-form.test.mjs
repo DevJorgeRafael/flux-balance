@@ -24,6 +24,8 @@ const ambiguous = {
   possibleDuplicate: false,
   accountId: null,
   bankReference: null,
+  destinationAccountId: null,
+  transferRole: null,
   eventKey: null,
   confirmedTransactionId: null,
   createdAt: '2026-12-07T00:00:00.000Z',
@@ -58,7 +60,7 @@ test('la confirmación se habilita solo tras revisar monto, tipo y fecha', () =>
   assert.equal(canConfirmPending({ ...filled, amount: '' }, true, reviewed), false);
   assert.equal(
     canConfirmPending({ ...filled, type: 'TRANSFER' }, false, reviewed),
-    false
+    true
   );
 });
 

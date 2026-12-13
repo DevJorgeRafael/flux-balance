@@ -30,9 +30,10 @@ export function PendingTransactionList({
 
   if (movements.length === 0) {
     return (
-      <Card style={styles.card}>
-        <Text style={[styles.empty, { color: colors.text }]}>{t('pendingEmpty')}</Text>
-        <Text style={[styles.hint, { color: colors.textLight }]}>{t('pendingEmptyHint')}</Text>
+      <Card style={styles.emptyCard}>
+        <Text style={[styles.emptyHint, { color: colors.textLight }]}>
+          {t('pendingEmptyHint')}
+        </Text>
       </Card>
     );
   }
@@ -88,6 +89,7 @@ export function PendingTransactionList({
 
 const styles = StyleSheet.create({
   card: { marginBottom: spacing.lg },
+  emptyCard: { marginBottom: spacing.lg, padding: spacing.lg },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -100,5 +102,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   empty: { fontSize: 15, fontWeight: '700' },
   hint: { fontSize: 13, marginTop: spacing.xs },
+  emptyHint: { fontSize: 14, lineHeight: 20 },
   loadMore: { marginBottom: spacing.lg },
 });

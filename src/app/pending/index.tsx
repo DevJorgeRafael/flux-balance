@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { appConfirm } from '@/components/ui/alert/appAlert';
@@ -49,6 +49,13 @@ export default function PendingScreen() {
     seenRevision.current = revision;
     void load(0, true);
   }, [load, revision]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void load(0, true);
+    });
+    return () => subscription.remove();
+  }, [load]);
 
   const handleDiscard = useCallback(
     async (movement: CapturedMovement) => {
@@ -112,9 +119,7 @@ export default function PendingScreen() {
           </Text>
           <Card style={styles.summary}>
             <Text style={[styles.summaryText, { color: colors.text }]}>
-              {movements.length === 0
-                ? t('pendingEmpty')
-                : t('pendingCountMany', { count: movements.length })}
+              {t('pendingCountMany', { count: movements.length })}
             </Text>
           </Card>
           <Text style={[styles.noteBelow, { color: colors.textLight }]}>

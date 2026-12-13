@@ -144,6 +144,8 @@ export function importMovements(
       needsReview,
       possibleDuplicate: false,
       accountId: null,
+      destinationAccountId: null,
+      transferRole: null,
       bankReference: null,
       eventKey: null,
     });

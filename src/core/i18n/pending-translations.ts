@@ -13,6 +13,10 @@ export const pendingTranslations = {
     possibleDuplicate: 'Posible duplicado',
     selectType: 'Selecciona el tipo',
     reviewRequired: 'Revisa monto, tipo y fecha antes de confirmar.',
+    pendingDateReviewHint:
+      'La fecha no coincide con la notificación. Toca Fecha y elige la correcta; así se habilita Confirmar.',
+    transferPairHint:
+      'Dos notificaciones se unieron en una transferencia entre tus cuentas. Revisa origen, destino y monto.',
     pendingBackupNote:
       'Los pendientes no se incluyen en los respaldos y se eliminan al usar Reiniciar datos.',
     notificationCaptureTitle: 'Captura de notificaciones',
@@ -65,6 +69,10 @@ export const pendingTranslations = {
     possibleDuplicate: 'Possible duplicate',
     selectType: 'Select the type',
     reviewRequired: 'Review the amount, type, and date before confirming.',
+    pendingDateReviewHint:
+      'The date does not match the notification. Tap Date and choose the correct one to enable Confirm.',
+    transferPairHint:
+      'Two notifications were joined into a transfer between your accounts. Review source, destination and amount.',
     pendingBackupNote:
       'Pending movements are not included in backups and are deleted when you use Reset data.',
     notificationCaptureTitle: 'Notification capture',

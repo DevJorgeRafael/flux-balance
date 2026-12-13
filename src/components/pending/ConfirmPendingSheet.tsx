@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import X from 'lucide-react-native/icons/x';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
@@ -9,6 +9,7 @@ import { DatePicker } from '@/components/ui/organisms/DatePicker';
 import { TransactionFormFields } from '@/components/transactions/TransactionFormFields';
 import { resolveTransactionFormSelection } from '@/components/transactions/transactionFormState';
 import { spacing, useColors } from '@/components/ui/theme';
+import { styles } from './confirmPendingSheet.styles';
 import { MAX_AMOUNT } from '@/core/constants/inputLimits';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
 import { useCurrency } from '@/core/currency/useCurrency';
@@ -17,6 +18,7 @@ import { getAmountInputErrorKey } from '@/core/i18n/validationMessages';
 import type { CapturedMovement } from '@/core/models/capturedMovement';
 import type { CreateTransactionDTO } from '@/core/models/transaction';
 import type { CategoryRule } from '@/core/services/category-rules';
+import { buildTransferDraft, validateTransferInput } from '@/core/services/transfer';
 import {
   isoFromLocalDateKey,
   localDateKeyFromIso,
@@ -79,6 +81,9 @@ export function ConfirmPendingSheet({
     return createReviewedState(values, pending.needsReview);
   });
   const [accountId, setAccountId] = useState(() => pending?.accountId ?? '');
+  const [destinationAccountId, setDestinationAccountId] = useState(
+    () => pending?.destinationAccountId ?? ''
+  );
   const [categoryId, setCategoryId] = useState('');
   const [rules, setRules] = useState<CategoryRule[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -115,7 +120,10 @@ export function ConfirmPendingSheet({
         setCategoryId(value);
         return;
       }
-      if (field === 'destinationAccountId') return;
+      if (field === 'destinationAccountId') {
+        setDestinationAccountId(value);
+        return;
+      }
       if (field === 'amount') {
         setReviewed((state) => ({ ...state, amount: value.trim().length > 0 }));
       }
@@ -141,7 +149,15 @@ export function ConfirmPendingSheet({
     setPickerOpen(false);
   }, [draftDate]);
 
-  const canConfirm = form ? canConfirmPending(form, needsReview, reviewed) : false;
+  const transferReady =
+    form?.type === 'TRANSFER' &&
+    accountId !== '' &&
+    destinationAccountId !== '' &&
+    accountId !== destinationAccountId;
+  const canConfirm = form
+    ? canConfirmPending(form, needsReview, reviewed) &&
+      (form.type !== 'TRANSFER' || transferReady)
+    : false;
   const effectiveCategoryId = form
     ? resolvePendingCategoryId(
         categoryId,
@@ -153,7 +169,7 @@ export function ConfirmPendingSheet({
 
   const handleConfirm = useCallback(async () => {
     if (!pending || !form || !canConfirm || submitting) return;
-    if (form.type !== 'INCOME' && form.type !== 'EXPENSE') return;
+    if (form.type === '') return;
 
     const decimals = getCurrencyDecimals(currency);
     const parsed = parseAmountInput(form.amount, locale, decimals);
@@ -175,7 +191,7 @@ export function ConfirmPendingSheet({
         ...form,
         type: form.type,
         accountId,
-        destinationAccountId: '',
+        destinationAccountId,
         categoryId: effectiveCategoryId,
       },
       accounts.map((account) => ({ id: account.id, name: account.name })),
@@ -191,19 +207,47 @@ export function ConfirmPendingSheet({
       return;
     }
 
-    const draft: CreateTransactionDTO = {
-      type: form.type,
-      totalAmount: parsed.value,
-      description: form.description.trim() || undefined,
-      date: isoFromLocalDateKey(form.date),
-      splits: [
-        {
-          accountId: selection.effectiveAccountId,
-          categoryId: selection.activeCategoryId,
-          amount: parsed.value,
-        },
-      ],
-    };
+    let draft: CreateTransactionDTO;
+    if (form.type === 'TRANSFER') {
+      const input = {
+        sourceAccountId: selection.effectiveAccountId,
+        destinationAccountId,
+        amount: parsed.value,
+        date: isoFromLocalDateKey(form.date),
+        description: form.description.trim() || undefined,
+      };
+      const validation = validateTransferInput(input);
+      if (validation) {
+        void appAlert({
+          type: 'warning',
+          title: t('error'),
+          message: t(
+            validation === 'invalidAccounts'
+              ? 'transferInvalidAccounts'
+              : 'transferInvalidInput'
+          ),
+          buttons: [{ text: t('accept') }],
+        });
+        return;
+      }
+      const transfer = buildTransferDraft(input);
+      if (!transfer.ok) return;
+      draft = transfer.draft;
+    } else {
+      draft = {
+        type: form.type,
+        totalAmount: parsed.value,
+        description: form.description.trim() || undefined,
+        date: isoFromLocalDateKey(form.date),
+        splits: [
+          {
+            accountId: selection.effectiveAccountId,
+            categoryId: selection.activeCategoryId,
+            amount: parsed.value,
+          },
+        ],
+      };
+    }
 
     setSubmitting(true);
     try {
@@ -228,6 +272,7 @@ export function ConfirmPendingSheet({
     canConfirm,
     categories,
     currency,
+    destinationAccountId,
     effectiveCategoryId,
     form,
     format,
@@ -277,7 +322,7 @@ export function ConfirmPendingSheet({
         date:
           form.date || localDateKeyFromIso(new Date().toISOString()),
         accountId,
-        destinationAccountId: '',
+        destinationAccountId,
         categoryId: effectiveCategoryId,
       }
     : null;
@@ -299,13 +344,18 @@ export function ConfirmPendingSheet({
               {t('reviewRequired')}
             </Text>
           ) : null}
+          {form.type === 'TRANSFER' ? (
+            <Text style={[styles.reviewHint, { color: colors.textLight }]}>
+              {t('transferPairHint')}
+            </Text>
+          ) : null}
           {form && needsReview ? (
             <View style={styles.customFields}>
               <Text style={[styles.fieldLabel, { color: colors.textLight }]}>
                 {t('selectType')}
               </Text>
               <SegmentedTypeControl<'INCOME' | 'EXPENSE' | ''>
-                value={form.type}
+                value={form.type === 'TRANSFER' ? '' : form.type}
                 options={[
                   {
                     value: 'INCOME',
@@ -332,15 +382,28 @@ export function ConfirmPendingSheet({
                   setDraftDate(localDateFromReminderDate(form.date) ?? new Date());
                   setPickerOpen((open) => !open);
                 }}
-                accessibilityRole="button"
-                accessibilityLabel={`${t('date')}: ${form.date || t('selectDate')}`}
-                style={[styles.dateRow, { backgroundColor: colors.inputBackground }]}
-              >
-                <Text style={[styles.dateText, { color: colors.text }]}>
-                  {form.date || t('selectDate')}
-                </Text>
-              </Pressable>
-              {pickerOpen ? (
+                 accessibilityRole="button"
+                 accessibilityLabel={`${t('date')}: ${form.date || t('selectDate')}`}
+                 accessibilityHint={needsReview && !reviewed.date ? t('pendingDateReviewHint') : undefined}
+                 style={[
+                   styles.dateRow,
+                   {
+                     backgroundColor: colors.inputBackground,
+                     borderColor:
+                       needsReview && !reviewed.date ? colors.warningText : colors.border,
+                   },
+                 ]}
+               >
+                 <Text style={[styles.dateText, { color: colors.text }]}>
+                   {form.date || t('selectDate')}
+                 </Text>
+               </Pressable>
+               {needsReview && !reviewed.date ? (
+                 <Text style={[styles.dateHint, { color: colors.warningText }]}>
+                   {t('pendingDateReviewHint')}
+                 </Text>
+               ) : null}
+               {pickerOpen ? (
                 <View style={[styles.pickerWrap, { borderColor: colors.border }]}>
                   <DatePicker
                     value={draftDate}
@@ -362,25 +425,30 @@ export function ConfirmPendingSheet({
             accounts={accounts.map((account) => ({ id: account.id, name: account.name }))}
             categories={categories}
             autoFocusAmount={false}
-            hideTypeControl={needsReview}
+            hideTypeControl={needsReview || form.type === 'TRANSFER'}
             hideDateField={needsReview}
             hideTransferOption
           />
           <View style={styles.footer}>
             <Button
-              title={t('discardPending')}
-              variant="destructive"
-              onPress={handleDiscard}
-              disabled={submitting}
-              style={styles.footerButton}
-            />
-            <Button
               title={t('confirmPending')}
               onPress={handleConfirm}
               loading={submitting}
               disabled={!canConfirm}
-              style={styles.footerButton}
+              style={styles.confirm}
             />
+            <Pressable
+              onPress={handleDiscard}
+              accessibilityRole="button"
+              accessibilityLabel={t('discardPending')}
+              disabled={submitting}
+              hitSlop={spacing.sm}
+              style={styles.discardLink}
+            >
+              <Text style={[styles.discardLinkText, { color: colors.errorText }]}>
+                {t('discardPending')}
+              </Text>
+            </Pressable>
           </View>
         </ScrollView>
       ) : null}
@@ -388,32 +456,4 @@ export function ConfirmPendingSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.md,
-  },
-  heading: { fontSize: 18, fontWeight: '800' },
-  form: { paddingBottom: spacing.xl },
-  reviewHint: { fontSize: 13, fontWeight: '700', marginBottom: spacing.sm },
-  customFields: { marginBottom: spacing.sm },
-  fieldLabel: { fontSize: 12, fontWeight: '700', marginTop: spacing.sm, marginBottom: spacing.xs },
-  dateRow: {
-    minHeight: 52,
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    justifyContent: 'center',
-  },
-  dateText: { fontSize: 16, fontWeight: '600' },
-  pickerWrap: { marginTop: spacing.sm, padding: spacing.sm, borderRadius: 16, borderWidth: 1 },
-  pickerButton: { marginTop: spacing.sm },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginTop: spacing.lg,
-  },
-  footerButton: { flex: 1 },
-});
+

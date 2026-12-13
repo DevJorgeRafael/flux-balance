@@ -8,6 +8,7 @@ import type { CreateTransactionDTO, Transaction } from '@/core/models/transactio
 import type {
   ICapturedTransactionRepository,
   OccurrenceQuery,
+  TransferMergeInput,
   PendingInsertResult,
   PendingListOptions,
 } from '@/core/repositories/ICapturedTransactionRepository';
@@ -29,6 +30,8 @@ interface PendingRow {
   needs_review: number;
   possible_duplicate: number;
   account_id: string | null;
+  destination_account_id: string | null;
+  transfer_role: CapturedMovement['transferRole'];
   bank_reference: string | null;
   event_key: string | null;
   confirmed_transaction_id: string | null;
@@ -48,6 +51,8 @@ function mapPending(row: PendingRow): CapturedMovement {
     needsReview: row.needs_review === 1,
     possibleDuplicate: row.possible_duplicate === 1,
     accountId: row.account_id,
+    destinationAccountId: row.destination_account_id,
+    transferRole: row.transfer_role,
     bankReference: row.bank_reference,
     eventKey: row.event_key,
     confirmedTransactionId: row.confirmed_transaction_id,
@@ -105,8 +110,13 @@ export class SqliteCapturedTransactionRepository
     if (!eventKey) return null;
     const db = await this.getDb();
     const row = await db.getFirstAsync<PendingRow>(
-      'SELECT * FROM pending_transactions WHERE event_key = ?',
-      [eventKey]
+      `SELECT p.* FROM pending_transactions p
+       WHERE p.event_key = ?
+          OR p.id IN (
+            SELECT pending_id FROM capture_event_links WHERE event_key = ?
+          )
+       LIMIT 1`,
+      [eventKey, eventKey]
     );
     return row ? mapPending(row) : null;
   }
@@ -141,9 +151,9 @@ export class SqliteCapturedTransactionRepository
         const result = await txn.runAsync(
           `INSERT OR IGNORE INTO pending_transactions (
             id, status, source, amount, type, description, date, dedupe_key,
-            needs_review, possible_duplicate, account_id, bank_reference,
-            event_key, confirmed_transaction_id, created_at
-          ) VALUES (?, 'PENDING', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+            needs_review, possible_duplicate, account_id, destination_account_id,
+            transfer_role, bank_reference, event_key, confirmed_transaction_id, created_at
+          ) VALUES (?, 'PENDING', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
           [
             draft.id,
             draft.source,
@@ -155,6 +165,8 @@ export class SqliteCapturedTransactionRepository
             draft.needsReview ? 1 : 0,
             draft.possibleDuplicate ? 1 : 0,
             draft.accountId,
+            draft.destinationAccountId,
+            draft.transferRole,
             draft.bankReference,
             draft.eventKey,
             createdAt,
@@ -165,6 +177,54 @@ export class SqliteCapturedTransactionRepository
     });
 
     return { inserted, duplicates: drafts.length - inserted };
+  }
+
+  async mergeTransferEvent(
+    input: TransferMergeInput
+  ): Promise<CapturedMovement | null> {
+    const db = await this.getDb();
+    let merged: CapturedMovement | null = null;
+
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      const row = await txn.getFirstAsync<PendingRow>(
+        "SELECT * FROM pending_transactions WHERE id = ? AND status = 'PENDING'",
+        [input.pendingId]
+      );
+      if (!row) return;
+
+      for (const eventKey of input.eventKeys) {
+        if (!eventKey) continue;
+        await txn.runAsync(
+          `INSERT OR IGNORE INTO capture_event_links (event_key, pending_id)
+           VALUES (?, ?)`,
+          [eventKey, input.pendingId]
+        );
+      }
+
+      await txn.runAsync(
+        `UPDATE pending_transactions
+         SET type = 'TRANSFER', account_id = ?, destination_account_id = ?,
+             transfer_role = NULL, amount = ?, date = ?, description = ?,
+             needs_review = 0
+         WHERE id = ?`,
+        [
+          input.sourceAccountId,
+          input.destinationAccountId,
+          input.amount,
+          input.date,
+          input.description,
+          input.pendingId,
+        ]
+      );
+
+      const updated = await txn.getFirstAsync<PendingRow>(
+        'SELECT * FROM pending_transactions WHERE id = ?',
+        [input.pendingId]
+      );
+      if (updated) merged = mapPending(updated);
+    });
+
+    return merged;
   }
 
   async discard(id: string): Promise<CapturedMovement | null> {
@@ -211,9 +271,15 @@ export class SqliteCapturedTransactionRepository
 
       await txn.runAsync(
         `UPDATE pending_transactions
-         SET status = 'CONFIRMED', confirmed_transaction_id = ?, account_id = ?
+         SET status = 'CONFIRMED', confirmed_transaction_id = ?, account_id = ?,
+             destination_account_id = ?
          WHERE id = ?`,
-        [created.id, transaction.splits[0]?.accountId ?? null, id]
+        [
+          created.id,
+          transaction.splits[0]?.accountId ?? null,
+          transaction.splits[1]?.accountId ?? null,
+          id,
+        ]
       );
       confirmed = created;
     });

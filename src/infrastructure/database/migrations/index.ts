@@ -8,6 +8,7 @@ import { migration as goals } from './006_goals';
 import { migration as capture } from './007_capture';
 import { migration as captureRules } from './008_capture_rules';
 import { migration as captureRulesSynthetic } from './009_capture_rules_synthetic';
+import { migration as pendingTransfers } from './010_pending_transfers';
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -19,4 +20,5 @@ export const MIGRATIONS: readonly Migration[] = [
   capture,
   captureRules,
   captureRulesSynthetic,
+  pendingTransfers,
 ];

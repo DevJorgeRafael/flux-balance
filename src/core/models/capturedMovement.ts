@@ -2,7 +2,9 @@ export type CapturedMovementStatus = 'PENDING' | 'CONFIRMED' | 'DISCARDED';
 
 export type CapturedMovementSource = 'CSV' | 'NOTIFICATION';
 
-export type CapturedMovementType = 'INCOME' | 'EXPENSE';
+export type CapturedMovementType = 'INCOME' | 'EXPENSE' | 'TRANSFER';
+
+export type CapturedTransferRole = 'IN' | 'OUT';
 
 export interface CapturedMovement {
   id: string;
@@ -16,6 +18,8 @@ export interface CapturedMovement {
   needsReview: boolean;
   possibleDuplicate: boolean;
   accountId: string | null;
+  destinationAccountId: string | null;
+  transferRole: CapturedTransferRole | null;
   bankReference: string | null;
   eventKey: string | null;
   confirmedTransactionId: string | null;
@@ -33,6 +37,8 @@ export interface CapturedMovementDraft {
   needsReview: boolean;
   possibleDuplicate: boolean;
   accountId: string | null;
+  destinationAccountId: string | null;
+  transferRole: CapturedTransferRole | null;
   bankReference: string | null;
   eventKey: string | null;
 }

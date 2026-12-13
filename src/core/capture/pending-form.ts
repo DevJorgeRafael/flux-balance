@@ -46,7 +46,7 @@ export function createReviewedState(
   if (!needsReview) return { amount: true, type: true, date: true };
   return {
     amount: values.amount.trim().length > 0,
-    type: values.type === 'INCOME' || values.type === 'EXPENSE',
+    type: values.type !== '',
     date: false,
   };
 }
@@ -69,7 +69,7 @@ export function canConfirmPending(
 ): boolean {
   const complete =
     values.amount.trim() !== '' &&
-    (values.type === 'INCOME' || values.type === 'EXPENSE') &&
+    values.type !== '' &&
     values.date.trim() !== '';
 
   if (!complete) return false;

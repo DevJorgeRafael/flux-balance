@@ -20,6 +20,16 @@ export interface OccurrenceQuery {
   description: string;
 }
 
+export interface TransferMergeInput {
+  pendingId: string;
+  eventKeys: readonly string[];
+  sourceAccountId: string;
+  destinationAccountId: string;
+  amount: number;
+  date: string;
+  description: string;
+}
+
 export interface ICapturedTransactionRepository {
   listPending(options?: PendingListOptions): Promise<CapturedMovement[]>;
   countPending(): Promise<number>;
@@ -27,6 +37,7 @@ export interface ICapturedTransactionRepository {
   getByEventKey(eventKey: string): Promise<CapturedMovement | null>;
   countOccurrences(query: OccurrenceQuery): Promise<number>;
   insertMany(drafts: readonly CapturedMovementDraft[]): Promise<PendingInsertResult>;
+  mergeTransferEvent(input: TransferMergeInput): Promise<CapturedMovement | null>;
   discard(id: string): Promise<CapturedMovement | null>;
   confirm(id: string, transaction: CreateTransactionDTO): Promise<Transaction>;
 }

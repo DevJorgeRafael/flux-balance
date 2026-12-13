@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { BASELINE_DDL } from '../database/migrations/001_baseline.ts';
 import { CAPTURE_DDL } from '../database/migrations/007_capture.ts';
 import { PENDING_REBUILD_DDL } from '../database/migrations/008_capture_rules.ts';
+import { PENDING_TRANSFERS_DDL } from '../database/migrations/010_pending_transfers.ts';
 import { SqliteTransactionRepository } from './SqliteTransactionRepository.ts';
 import { SqliteCapturedTransactionRepository } from './SqliteCapturedTransactionRepository.ts';
 
@@ -14,11 +15,18 @@ function createDatabase() {
   raw.exec(BASELINE_DDL);
   raw.exec(CAPTURE_DDL);
   raw.exec(PENDING_REBUILD_DDL);
+  raw.exec(PENDING_TRANSFERS_DDL);
 
   raw
     .prepare(
       `INSERT INTO accounts (id, name, type, balance, currency)
        VALUES ('acc_1', 'Cuenta', 'CHECKING', 100, 'USD')`
+    )
+     .run();
+  raw
+    .prepare(
+      `INSERT INTO accounts (id, name, type, balance, currency)
+       VALUES ('acc_2', 'Ahorros', 'FLEXIBLE_SAVINGS', 50, 'USD')`
     )
     .run();
   raw
@@ -77,6 +85,8 @@ function draft(overrides = {}) {
     possibleDuplicate: false,
     accountId: null,
     bankReference: null,
+    destinationAccountId: null,
+    transferRole: null,
     eventKey: null,
     ...overrides,
   };
@@ -220,12 +230,6 @@ test('confirmar crea un movimiento, cambia el saldo una vez y marca el pendiente
 
 test('la confirmación descuenta del cuenta asociada al pendiente', async () => {
   const { raw, pendingRepo } = createDatabase();
-  raw
-    .prepare(
-      `INSERT INTO accounts (id, name, type, balance, currency)
-       VALUES ('acc_2', 'Cuenta dos', 'CHECKING', 50, 'USD')`
-    )
-    .run();
   await pendingRepo.insertMany([draft({ accountId: 'acc_2' })]);
 
   await pendingRepo.confirm(
@@ -286,4 +290,68 @@ test('listar pendientes pagina en bloques de 20', async () => {
 
   assert.equal((await pendingRepo.listPending()).length, 20);
   assert.equal((await pendingRepo.listPending({ offset: 20 })).length, 5);
+});
+
+test('unir transferencia vincula ambos eventos y marca el pendiente como TRANSFER', async () => {
+  const { pendingRepo } = createDatabase();
+  await pendingRepo.insertMany([
+    draft({
+      id: 'cap_out',
+      dedupeKey: 'key-out',
+      type: 'EXPENSE',
+      description: 'Ahorros',
+      amount: 5,
+      accountId: 'acc_2',
+      transferRole: 'OUT',
+      eventKey: 'evt-out',
+    }),
+  ]);
+
+  const merged = await pendingRepo.mergeTransferEvent({
+    pendingId: 'cap_out',
+    eventKeys: ['evt-out', 'evt-in'],
+    sourceAccountId: 'acc_2',
+    destinationAccountId: 'acc_1',
+    amount: 5,
+    date: '2026-12-07',
+    description: 'Ahorros',
+  });
+
+  assert.equal(merged.type, 'TRANSFER');
+  assert.equal(merged.accountId, 'acc_2');
+  assert.equal(merged.destinationAccountId, 'acc_1');
+  assert.equal((await pendingRepo.getByEventKey('evt-in'))?.id, 'cap_out');
+});
+
+test('confirmar transferencia crea dos splits y conserva el saldo neto', async () => {
+  const { raw, pendingRepo } = createDatabase();
+  await pendingRepo.insertMany([
+    draft({
+      id: 'cap_transfer',
+      dedupeKey: 'key-transfer',
+      type: 'TRANSFER',
+      description: 'Ahorros',
+      amount: 5,
+      accountId: 'acc_2',
+      destinationAccountId: 'acc_1',
+    }),
+  ]);
+
+  await pendingRepo.confirm('cap_transfer', {
+    type: 'TRANSFER',
+    totalAmount: 5,
+    description: 'Ahorros',
+    date: '2026-12-07',
+    splits: [
+      { accountId: 'acc_2', categoryId: '', amount: 5 },
+      { accountId: 'acc_1', categoryId: '', amount: 5 },
+    ],
+  });
+
+  assert.equal(balance(raw, 'acc_1'), 105);
+  assert.equal(balance(raw, 'acc_2'), 45);
+  assert.equal(
+    raw.prepare('SELECT COUNT(*) AS count FROM transaction_splits').get().count,
+    2
+  );
 });
