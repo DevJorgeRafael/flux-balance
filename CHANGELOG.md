@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.0.1] - 2026-12-13
+
+### Corregido
+
+- Los movimientos pendientes detectados como transferencia se identifican con una etiqueta en la bandeja y muestran el importe sin signo de gasto.
+
 ## [3.0.0] - 2026-12-13
 
 ### Añadido
