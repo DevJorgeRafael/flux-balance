@@ -1,6 +1,7 @@
 export const transferTranslations = {
   es: {
     transfer: 'Transferencia',
+    transferShort: 'Transf.',
     registerTransfer: 'Registrar transferencia',
     sourceAccount: 'Cuenta origen',
     transferInvalidAccounts: 'Elige dos cuentas distintas para la transferencia.',
@@ -11,6 +12,7 @@ export const transferTranslations = {
   },
   en: {
     transfer: 'Transfer',
+    transferShort: 'Transfer',
     registerTransfer: 'Record transfer',
     sourceAccount: 'Source account',
     transferInvalidAccounts: 'Choose two different accounts for the transfer.',

@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.0.3] - 2026-12-13
+
+### Corregido
+
+- El selector de tipo mantiene su altura y expande solamente la opción de transferencia; las etiquetas usan Ingreso, Gasto y Transferencia en singular.
+- Cuenta origen, cuenta destino y categoría comparten la misma altura en el formulario, sin saltos al cambiar de tipo.
+- Se elimina el chip redundante «Confirmado en cuenta» del detalle del movimiento.
+
 ## [3.0.2] - 2026-12-13
 
 ### Corregido

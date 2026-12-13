@@ -2,18 +2,29 @@ import React from 'react';
 import {
   Pressable,
   StyleSheet,
-  Text,
   View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { radius, spacing, useColors } from '@/components/ui/theme';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+} from 'react-native-reanimated';
+import {
+  radius,
+  spacing,
+  useColors,
+  useReduceMotion,
+} from '@/components/ui/theme';
 
 export interface SegmentedTypeOption<T extends string> {
   value: T;
   label: string;
   color: string;
   textColor: string;
+  shortLabel?: string;
+  expandedLabel?: string;
 }
 
 interface SegmentedTypeControlProps<T extends string> {
@@ -21,6 +32,7 @@ interface SegmentedTypeControlProps<T extends string> {
   options: readonly SegmentedTypeOption<T>[];
   onChange: (value: T) => void;
   style?: StyleProp<ViewStyle>;
+  expandOnSelect?: boolean;
 }
 
 export function SegmentedTypeControl<T extends string>({
@@ -28,8 +40,10 @@ export function SegmentedTypeControl<T extends string>({
   options,
   onChange,
   style,
+  expandOnSelect = false,
 }: SegmentedTypeControlProps<T>) {
   const colors = useColors();
+  const reduceMotion = useReduceMotion();
 
   return (
     <View
@@ -42,31 +56,47 @@ export function SegmentedTypeControl<T extends string>({
     >
       {options.map((option) => {
         const selected = option.value === value;
+        const shortLabel = option.shortLabel ?? option.label;
+        const expandedLabel = option.expandedLabel ?? shortLabel;
+        const canExpand = expandOnSelect && expandedLabel !== shortLabel;
+        const expanded = canExpand && selected;
+        const visibleLabel = expanded ? expandedLabel : shortLabel;
 
         return (
-          <Pressable
+          <Animated.View
             key={option.value}
-            onPress={() => onChange(option.value)}
-            accessibilityRole="tab"
-            accessibilityLabel={option.label}
-            accessibilityState={{ selected }}
-            hitSlop={{ top: 2, bottom: 2 }}
-            style={({ pressed }) => [
+            layout={reduceMotion ? undefined : LinearTransition.duration(220)}
+            style={[
               styles.segment,
+              expanded && styles.segmentExpanded,
               selected && { backgroundColor: option.color },
-              pressed && styles.pressed,
             ]}
           >
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.label,
-                { color: selected ? option.textColor : colors.textLight },
-              ]}
+            <Pressable
+              onPress={() => onChange(option.value)}
+              accessibilityRole="tab"
+              accessibilityLabel={expandedLabel}
+              accessibilityState={{ selected }}
+              hitSlop={{ top: 2, bottom: 2 }}
+              style={({ pressed }) => [styles.segmentPressable, pressed && styles.pressed]}
             >
-              {option.label}
-            </Text>
-          </Pressable>
+              <View style={styles.labelSlot}>
+                <Animated.Text
+                  key={visibleLabel}
+                  entering={reduceMotion ? undefined : FadeIn.duration(160)}
+                  exiting={reduceMotion ? undefined : FadeOut.duration(120)}
+                  numberOfLines={1}
+                  style={[
+                    styles.label,
+                    styles.labelOverlay,
+                    { color: selected ? option.textColor : colors.textLight },
+                  ]}
+                >
+                  {visibleLabel}
+                </Animated.Text>
+              </View>
+            </Pressable>
+          </Animated.View>
         );
       })}
     </View>
@@ -88,10 +118,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.lg,
+    overflow: 'hidden',
+  },
+  segmentExpanded: {
+    flexGrow: 1.55,
+  },
+  segmentPressable: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  labelSlot: {
+    position: 'relative',
+    width: '100%',
+    minHeight: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   label: {
     fontSize: 14,
     fontWeight: '700',
+    textAlign: 'center',
+  },
+  labelOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
   },
   pressed: {
     opacity: 0.85,

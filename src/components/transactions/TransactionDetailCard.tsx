@@ -4,7 +4,6 @@ import Tag from 'lucide-react-native/icons/tag';
 import CreditCard from 'lucide-react-native/icons/credit-card';
 import Calendar from 'lucide-react-native/icons/calendar';
 import Clock from 'lucide-react-native/icons/clock';
-import CircleCheck from 'lucide-react-native/icons/circle-check';
 import FileText from 'lucide-react-native/icons/file-text';
 import Receipt from 'lucide-react-native/icons/receipt';
 import Plus from 'lucide-react-native/icons/plus';
@@ -114,13 +113,6 @@ export function TransactionDetailCard({
         <Text style={[styles.heroDescription, { color: colors.text }]}>
           {transaction.description || t(isIncome ? 'generalIncome' : 'generalExpense')}
         </Text>
-
-        <View style={[styles.statusChip, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}>
-          <CircleCheck size={14} color={colors.successText} strokeWidth={2.5} />
-          <Text style={[styles.statusChipText, { color: colors.textLight }]}>
-            {t('confirmedInAccount')}
-          </Text>
-        </View>
       </Card>
 
       {/* DETALLES DE LA OPERACIÓN */}
@@ -341,19 +333,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 4,
     marginBottom: 14,
-  },
-  statusChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  statusChipText: {
-    fontSize: 11,
-    fontWeight: '700',
   },
   sectionHeading: {
     fontSize: 15,

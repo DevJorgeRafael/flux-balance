@@ -359,10 +359,11 @@ export function ConfirmPendingSheet({
               </Text>
               <SegmentedTypeControl<CapturedMovementType | ''>
                 value={form.type}
+                expandOnSelect
                 options={[
                   {
                     value: 'INCOME',
-                    label: t('income'),
+                    label: t('addIncome'),
                     color: colors.successSoft,
                     textColor: colors.successText,
                   },
@@ -375,6 +376,8 @@ export function ConfirmPendingSheet({
                   {
                     value: 'TRANSFER',
                     label: t('transfer'),
+                    shortLabel: t('transferShort'),
+                    expandedLabel: t('transfer'),
                     color: colors.primarySoft,
                     textColor: colors.primaryText,
                   },

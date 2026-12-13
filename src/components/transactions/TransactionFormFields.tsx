@@ -63,10 +63,11 @@ export function TransactionFormFields({
       {!hideTypeControl ? (
         <SegmentedTypeControl
           value={values.type}
+          expandOnSelect
           options={[
             {
               value: 'INCOME',
-              label: t('income'),
+              label: t('addIncome'),
               color: colors.successSoft,
               textColor: colors.successText,
             },
@@ -79,6 +80,8 @@ export function TransactionFormFields({
             {
               value: 'TRANSFER' as const,
               label: t('transfer'),
+              shortLabel: t('transferShort'),
+              expandedLabel: t('transfer'),
               color: colors.primarySoft,
               textColor: colors.primaryText,
             },
@@ -153,6 +156,7 @@ export function TransactionFormFields({
           </View>
         ) : (
           <SelectField
+            compact
             label={values.type === 'TRANSFER' ? t('sourceAccount') : t('destinationAccount')}
             title={t('account')}
             emptyLabel={t('reminderNoAccount')}
@@ -166,63 +170,72 @@ export function TransactionFormFields({
           />
         ))}
 
-      {values.type === 'TRANSFER' && accounts.length > 0 &&
-        (useAccountChips ? (
-          <View style={styles.fieldLabel}>
-            <Text style={[styles.formLabel, { color: colors.textLight }]}>
-              {t('destinationAccount')}
-            </Text>
-            <OptionChips
-              options={accounts
-                .filter((account) => account.id !== selection.effectiveAccountId)
-                .map((account) => ({ id: account.id, label: account.name }))}
-              selectedId={values.destinationAccountId}
-              onSelect={(id) => onChange('destinationAccountId', id)}
+      <View style={styles.fieldReveal}>
+        {values.type === 'TRANSFER' && accounts.length > 0 ? (
+          <View>
+            {useAccountChips ? (
+              <View style={styles.fieldLabel}>
+                <Text style={[styles.formLabel, { color: colors.textLight }]}>
+                  {t('destinationAccount')}
+                </Text>
+                <OptionChips
+                  options={accounts
+                    .filter((account) => account.id !== selection.effectiveAccountId)
+                    .map((account) => ({ id: account.id, label: account.name }))}
+                  selectedId={values.destinationAccountId}
+                  onSelect={(id) => onChange('destinationAccountId', id)}
+                />
+              </View>
+            ) : (
+              <SelectField
+                compact
+                label={t('destinationAccount')}
+                title={t('account')}
+                emptyLabel={t('reminderNoAccount')}
+                accessibilityLabel={`${t('destinationAccount')}: ${
+                  accounts.find((account) => account.id === values.destinationAccountId)?.name ??
+                  t('reminderNoAccount')
+                }`}
+                options={accounts.filter(
+                  (account) => account.id !== selection.effectiveAccountId
+                )}
+                selectedId={values.destinationAccountId}
+                onSelect={(id) => onChange('destinationAccountId', id)}
+                allowEmpty={false}
+              />
+            )}
+          </View>
+        ) : null}
+
+        {values.type !== 'TRANSFER' && selection.typeCategories.length > 0 ? (
+          <View>
+            <CategorySelectField
+              compact
+              type={values.type}
+              label={t('category')}
+              title={t('category')}
+              emptyLabel={categoryEmptyLabel ?? t('reminderNoCategory')}
+              accessibilityLabel={`${t('category')}: ${
+                selection.selectedCategory?.name ??
+                categoryEmptyLabel ??
+                t('reminderNoCategory')
+              }`}
+              options={selection.typeCategories.map((category) => ({
+                id: category.id,
+                name: category.name,
+                color: category.color,
+              }))}
+              selectedId={selection.activeCategoryId}
+              onSelect={(id) => onChange('categoryId', id)}
+              allowEmpty={allowEmptyCategory}
+              showColor
+              searchable
+              searchPlaceholder={t('reminderSearch')}
+              noResultsLabel={t('reminderNoCategoriesFound')}
             />
           </View>
-        ) : (
-          <SelectField
-            label={t('destinationAccount')}
-            title={t('account')}
-            emptyLabel={t('reminderNoAccount')}
-            accessibilityLabel={`${t('destinationAccount')}: ${
-              accounts.find((account) => account.id === values.destinationAccountId)?.name ??
-              t('reminderNoAccount')
-            }`}
-            options={accounts.filter(
-              (account) => account.id !== selection.effectiveAccountId
-            )}
-            selectedId={values.destinationAccountId}
-            onSelect={(id) => onChange('destinationAccountId', id)}
-            allowEmpty={false}
-          />
-        ))}
-
-      {values.type === 'TRANSFER' ? null : selection.typeCategories.length > 0 && (
-        <CategorySelectField
-          type={values.type}
-          label={t('category')}
-          title={t('category')}
-          emptyLabel={categoryEmptyLabel ?? t('reminderNoCategory')}
-          accessibilityLabel={`${t('category')}: ${
-            selection.selectedCategory?.name ??
-            categoryEmptyLabel ??
-            t('reminderNoCategory')
-          }`}
-          options={selection.typeCategories.map((category) => ({
-            id: category.id,
-            name: category.name,
-            color: category.color,
-          }))}
-          selectedId={selection.activeCategoryId}
-          onSelect={(id) => onChange('categoryId', id)}
-          allowEmpty={allowEmptyCategory}
-          showColor
-          searchable
-          searchPlaceholder={t('reminderSearch')}
-          noResultsLabel={t('reminderNoCategoriesFound')}
-        />
-      )}
+        ) : null}
+      </View>
     </>
   );
 }
@@ -237,6 +250,9 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     marginTop: 18,
+  },
+  fieldReveal: {
+    overflow: 'hidden',
   },
   largeAmountInput: {
     borderWidth: 1,
