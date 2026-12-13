@@ -16,7 +16,7 @@ export const pendingTranslations = {
     pendingDateReviewHint:
       'La fecha no coincide con la notificación. Toca Fecha y elige la correcta; así se habilita Confirmar.',
     transferPairHint:
-      'Dos notificaciones se unieron en una transferencia entre tus cuentas. Revisa origen, destino y monto.',
+      'Revisa la cuenta origen, la cuenta destino y el monto de la transferencia.',
     pendingBackupNote:
       'Los pendientes no se incluyen en los respaldos y se eliminan al usar Reiniciar datos.',
     notificationCaptureTitle: 'Captura de notificaciones',
@@ -72,7 +72,7 @@ export const pendingTranslations = {
     pendingDateReviewHint:
       'The date does not match the notification. Tap Date and choose the correct one to enable Confirm.',
     transferPairHint:
-      'Two notifications were joined into a transfer between your accounts. Review source, destination and amount.',
+      'Review the source account, destination account and amount of the transfer.',
     pendingBackupNote:
       'Pending movements are not included in backups and are deleted when you use Reset data.',
     notificationCaptureTitle: 'Notification capture',

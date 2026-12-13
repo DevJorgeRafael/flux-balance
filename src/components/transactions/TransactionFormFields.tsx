@@ -34,7 +34,6 @@ interface TransactionFormFieldsProps {
   categoryEmptyLabel?: string;
   hideTypeControl?: boolean;
   hideDateField?: boolean;
-  hideTransferOption?: boolean;
 }
 
 export function TransactionFormFields({
@@ -50,7 +49,6 @@ export function TransactionFormFields({
   categoryEmptyLabel,
   hideTypeControl = false,
   hideDateField = false,
-  hideTransferOption = false,
 }: TransactionFormFieldsProps) {
   const colors = useColors();
   const { currency, format } = useCurrency();
@@ -78,16 +76,12 @@ export function TransactionFormFields({
               color: colors.errorSoft,
               textColor: colors.errorText,
             },
-            ...(hideTransferOption
-              ? []
-              : [
-                  {
-                    value: 'TRANSFER' as const,
-                    label: t('transfer'),
-                    color: colors.primarySoft,
-                    textColor: colors.primaryText,
-                  },
-                ]),
+            {
+              value: 'TRANSFER' as const,
+              label: t('transfer'),
+              color: colors.primarySoft,
+              textColor: colors.primaryText,
+            },
           ]}
           onChange={onTypeChange}
         />

@@ -15,7 +15,10 @@ import { getCurrencyDecimals } from '@/core/constants/currencies';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { getAmountInputErrorKey } from '@/core/i18n/validationMessages';
-import type { CapturedMovement } from '@/core/models/capturedMovement';
+import type {
+  CapturedMovement,
+  CapturedMovementType,
+} from '@/core/models/capturedMovement';
 import type { CreateTransactionDTO } from '@/core/models/transaction';
 import type { CategoryRule } from '@/core/services/category-rules';
 import { buildTransferDraft, validateTransferInput } from '@/core/services/transfer';
@@ -135,7 +138,7 @@ export function ConfirmPendingSheet({
     []
   );
 
-  const handleTypeChange = useCallback((type: 'INCOME' | 'EXPENSE') => {
+  const handleTypeChange = useCallback((type: CapturedMovementType) => {
     setForm((current) => (current ? { ...current, type, description: current.description } : current));
     setCategoryId('');
     setReviewed((state) => ({ ...state, type: true }));
@@ -354,8 +357,8 @@ export function ConfirmPendingSheet({
               <Text style={[styles.fieldLabel, { color: colors.textLight }]}>
                 {t('selectType')}
               </Text>
-              <SegmentedTypeControl<'INCOME' | 'EXPENSE' | ''>
-                value={form.type === 'TRANSFER' ? '' : form.type}
+              <SegmentedTypeControl<CapturedMovementType | ''>
+                value={form.type}
                 options={[
                   {
                     value: 'INCOME',
@@ -369,9 +372,15 @@ export function ConfirmPendingSheet({
                     color: colors.errorSoft,
                     textColor: colors.errorText,
                   },
+                  {
+                    value: 'TRANSFER',
+                    label: t('transfer'),
+                    color: colors.primarySoft,
+                    textColor: colors.primaryText,
+                  },
                 ]}
                 onChange={(value) => {
-                  if (value === 'INCOME' || value === 'EXPENSE') handleTypeChange(value);
+                  if (value !== '') handleTypeChange(value);
                 }}
               />
               <Text style={[styles.fieldLabel, { color: colors.textLight }]}>
@@ -419,15 +428,12 @@ export function ConfirmPendingSheet({
             values={formValues}
             onChange={updateField}
             onDateChange={(value) => updateField('date', value)}
-            onTypeChange={(type) => {
-              if (type === 'INCOME' || type === 'EXPENSE') handleTypeChange(type);
-            }}
+            onTypeChange={handleTypeChange}
             accounts={accounts.map((account) => ({ id: account.id, name: account.name }))}
             categories={categories}
             autoFocusAmount={false}
-            hideTypeControl={needsReview || form.type === 'TRANSFER'}
+            hideTypeControl={needsReview}
             hideDateField={needsReview}
-            hideTransferOption
           />
           <View style={styles.footer}>
             <Button

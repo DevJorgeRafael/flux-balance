@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.0.2] - 2026-12-13
+
+### Corregido
+
+- Cualquier movimiento pendiente puede confirmarse como transferencia: el formulario ofrece Ingreso, Gasto y Transferencia para filas nuevas y existentes, y solicita cuenta origen y destino.
+
 ## [3.0.1] - 2026-12-13
 
 ### Corregido
