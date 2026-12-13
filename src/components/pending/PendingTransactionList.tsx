@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Check from 'lucide-react-native/icons/check';
 import Trash from 'lucide-react-native/icons/trash';
 import { Button } from '@/components/ui/atoms/Button';
@@ -45,21 +45,32 @@ export function PendingTransactionList({
             {index > 0 ? (
               <View style={[styles.divider, { backgroundColor: colors.border }]} />
             ) : null}
-            <View style={styles.item}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${movement.description ?? t('pendingMovements')}: ${t('confirmPending')}`}
+              onPress={() => onConfirm(movement)}
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+            >
               <PendingTransactionRow movement={movement} />
               <View style={styles.actions}>
                 <IconButton
                   icon={<Check size={20} color={colors.successText} strokeWidth={2.4} />}
                   accessibilityLabel={t('confirmPending')}
-                  onPress={() => onConfirm(movement)}
+                  onPress={(event) => {
+                    event.stopPropagation();
+                    onConfirm(movement);
+                  }}
                 />
                 <IconButton
                   icon={<Trash size={20} color={colors.errorText} strokeWidth={2.4} />}
                   accessibilityLabel={t('discardPending')}
-                  onPress={() => onDiscard(movement)}
+                  onPress={(event) => {
+                    event.stopPropagation();
+                    onDiscard(movement);
+                  }}
                 />
               </View>
-            </View>
+            </Pressable>
           </View>
         ))}
       </Card>
@@ -80,12 +91,14 @@ const styles = StyleSheet.create({
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
+    gap: spacing.xxs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
   },
   divider: { height: StyleSheet.hairlineWidth },
-  actions: { flexDirection: 'row' },
+  actions: { flexDirection: 'row', gap: spacing.xxs },
+  pressed: { opacity: 0.7 },
   empty: { fontSize: 15, fontWeight: '700' },
-  hint: { fontSize: 13, marginTop: 6 },
+  hint: { fontSize: 13, marginTop: spacing.xs },
   loadMore: { marginBottom: spacing.lg },
 });

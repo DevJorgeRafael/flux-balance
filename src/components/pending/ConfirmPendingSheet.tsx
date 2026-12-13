@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import X from 'lucide-react-native/icons/x';
-import { appAlert } from '@/components/ui/alert/appAlert';
+import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
 import { SegmentedTypeControl } from '@/components/ui/SegmentedTypeControl';
@@ -24,6 +24,7 @@ import {
 import {
   canConfirmPending,
   createPendingFormValues,
+  createReviewedState,
   resolvePendingCategoryId,
   type PendingFormValues,
   type PendingReviewState,
@@ -49,7 +50,6 @@ interface ConfirmPendingSheetProps {
 
 const pendingRepo = new SqliteCapturedTransactionRepository();
 const categoryRuleRepo = new SqliteCategoryRuleRepository();
-const UNREVIEWED: PendingReviewState = { amount: false, type: false, date: false };
 const REVIEWED: PendingReviewState = { amount: true, type: true, date: true };
 
 export function ConfirmPendingSheet({
@@ -71,9 +71,13 @@ export function ConfirmPendingSheet({
         )
       : null
   );
-  const [reviewed, setReviewed] = useState<PendingReviewState>(() =>
-    pending?.needsReview ? UNREVIEWED : REVIEWED
-  );
+  const [reviewed, setReviewed] = useState<PendingReviewState>(() => {
+    if (!pending) return REVIEWED;
+    const values = createPendingFormValues(pending, (amount) =>
+      format(amount, { showCurrency: false })
+    );
+    return createReviewedState(values, pending.needsReview);
+  });
   const [accountId, setAccountId] = useState(() => pending?.accountId ?? '');
   const [categoryId, setCategoryId] = useState('');
   const [rules, setRules] = useState<CategoryRule[]>([]);
@@ -236,6 +240,36 @@ export function ConfirmPendingSheet({
     t,
   ]);
 
+  const handleDiscard = useCallback(async () => {
+    if (!pending || submitting) return;
+
+    const confirmed = await appConfirm({
+      title: t('discardPendingTitle'),
+      message: t('discardPendingMessage'),
+      confirmText: t('discardPending'),
+      cancelText: t('cancel'),
+      destructive: true,
+    });
+    if (!confirmed) return;
+
+    setSubmitting(true);
+    try {
+      await pendingRepo.discard(pending.id);
+      onConfirmed();
+      onClose();
+    } catch (error) {
+      console.error('Error al descartar pendiente:', error);
+      void appAlert({
+        type: 'error',
+        title: t('error'),
+        message: t('confirmPendingError'),
+        buttons: [{ text: t('accept') }],
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  }, [onClose, onConfirmed, pending, submitting, t]);
+
   const formValues = form
     ? {
         ...form,
@@ -330,14 +364,24 @@ export function ConfirmPendingSheet({
             autoFocusAmount={false}
             hideTypeControl={needsReview}
             hideDateField={needsReview}
+            hideTransferOption
           />
-          <Button
-            title={t('confirmPending')}
-            onPress={handleConfirm}
-            loading={submitting}
-            disabled={!canConfirm}
-            style={styles.confirm}
-          />
+          <View style={styles.footer}>
+            <Button
+              title={t('discardPending')}
+              variant="destructive"
+              onPress={handleDiscard}
+              disabled={submitting}
+              style={styles.footerButton}
+            />
+            <Button
+              title={t('confirmPending')}
+              onPress={handleConfirm}
+              loading={submitting}
+              disabled={!canConfirm}
+              style={styles.footerButton}
+            />
+          </View>
         </ScrollView>
       ) : null}
     </BottomSheetModal>
@@ -365,5 +409,11 @@ const styles = StyleSheet.create({
   dateText: { fontSize: 16, fontWeight: '600' },
   pickerWrap: { marginTop: spacing.sm, padding: spacing.sm, borderRadius: 16, borderWidth: 1 },
   pickerButton: { marginTop: spacing.sm },
-  confirm: { marginTop: spacing.lg },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.lg,
+  },
+  footerButton: { flex: 1 },
 });

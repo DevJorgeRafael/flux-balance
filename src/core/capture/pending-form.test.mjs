@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   canConfirmPending,
   createPendingFormValues,
+  createReviewedState,
   resolvePendingCategoryId,
 } from './pending-form.ts';
 
@@ -36,13 +37,17 @@ const parsed = {
 
 const format = (amount) => amount.toFixed(2);
 
-test('una fila ambigua no pre-llena tipo ni fecha y requiere revisión explícita', () => {
+test('una fila ambigua muestra el tipo y monto interpretados y exige revisar la fecha', () => {
   const values = createPendingFormValues(ambiguous, format);
-  assert.equal(values.amount, '');
-  assert.equal(values.type, '');
-  assert.equal(values.date, '');
+  assert.equal(values.amount, '12.50');
+  assert.equal(values.type, 'EXPENSE');
+  assert.equal(values.date, '2026-12-07');
   assert.equal(values.description, 'Comercio');
-  assert.equal(canConfirmPending(values, true, reviewed), false);
+
+  const initialReview = createReviewedState(values, true);
+  assert.deepEqual(initialReview, { amount: true, type: true, date: false });
+  assert.equal(canConfirmPending(values, true, initialReview), false);
+  assert.equal(canConfirmPending(values, true, reviewed), true);
 });
 
 test('la confirmación se habilita solo tras revisar monto, tipo y fecha', () => {
@@ -51,6 +56,10 @@ test('la confirmación se habilita solo tras revisar monto, tipo y fecha', () =>
   assert.equal(canConfirmPending(filled, true, { amount: true, type: true, date: false }), false);
   assert.equal(canConfirmPending(filled, true, reviewed), true);
   assert.equal(canConfirmPending({ ...filled, amount: '' }, true, reviewed), false);
+  assert.equal(
+    canConfirmPending({ ...filled, type: 'TRANSFER' }, false, reviewed),
+    false
+  );
 });
 
 test('la categoría sugerida se usa antes que la primera del tipo', () => {

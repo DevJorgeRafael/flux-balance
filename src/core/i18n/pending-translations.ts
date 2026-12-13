@@ -25,9 +25,11 @@ export const pendingTranslations = {
     notificationCaptureNoSms: 'Esta función no lee mensajes de texto.',
     pendingNotificationsToggle: 'Avisar cuando haya pendientes',
     pendingNotificationsHint: 'Notificación local opcional, desactivada por defecto.',
-    miuiHelpTitle: 'Si usas un Xiaomi',
-    miuiHelpBody:
-      'Si detienes la app a la fuerza o el sistema la cierra, la captura se pausa hasta que vuelves a abrirla. Para evitarlo, activa Autoinicio para Flux Balance y pon Batería en “Sin restricciones”. No funciona igual en todos los teléfonos.',
+    captureHelpTitle: 'Si la app se cierra',
+    captureHelpBody:
+      'Si detienes la app a la fuerza o el sistema la cierra, la captura se pausa hasta que vuelves a abrirla. En algunos teléfonos puedes evitarlo activando el inicio automático y quitando las restricciones de batería para Flux Balance. Puede variar según el equipo.',
+    pendingInstructions:
+      'Toca un movimiento para revisarlo. Confirma para sumarlo al balance o descártalo para no contarlo.',
     newPendingNotificationTitle: 'Tienes movimientos por revisar',
     newPendingNotificationBody: '{{count}} movimientos pendientes',
     confirmPending: 'Confirmar',
@@ -75,9 +77,11 @@ export const pendingTranslations = {
     notificationCaptureNoSms: 'This feature does not read text messages.',
     pendingNotificationsToggle: 'Notify me about pending movements',
     pendingNotificationsHint: 'Optional local notification, off by default.',
-    miuiHelpTitle: 'On Xiaomi devices',
-    miuiHelpBody:
-      'If you force-stop the app or the system closes it, capture pauses until you open the app again. To reduce this, enable Autostart for Flux Balance and set Battery to "No restrictions". It may differ across phones.',
+    captureHelpTitle: 'If the app closes',
+    captureHelpBody:
+      'If you force-stop the app or the system closes it, capture pauses until you open the app again. On some phones you can reduce this by enabling autostart and removing battery restrictions for Flux Balance. It may differ across devices.',
+    pendingInstructions:
+      'Tap a movement to review it. Confirm to add it to the balance or discard it.',
     newPendingNotificationTitle: 'Movements to review',
     newPendingNotificationBody: '{{count}} pending movements',
     confirmPending: 'Confirm',

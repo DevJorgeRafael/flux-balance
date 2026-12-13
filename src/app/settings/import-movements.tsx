@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { Button } from '@/components/ui/atoms/Button';
 import { Card } from '@/components/ui/Card';
 import { BottomFade } from '@/components/ui/BottomFade';
@@ -81,6 +82,29 @@ export default function ImportMovementsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <View style={styles.header}>
+        <Pressable
+          onPress={() => {
+            if (router.canGoBack()) router.back();
+            else router.replace('/');
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={t('goBack')}
+          hitSlop={8}
+          style={({ pressed }) => [
+            styles.roundButton,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+            pressed && styles.pressed,
+          ]}
+        >
+          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
+        </Pressable>
+        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
+          {t('importMovementsTitle')}
+        </Text>
+        <View style={styles.headerSpacer} />
+      </View>
+
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -92,9 +116,6 @@ export default function ImportMovementsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ResponsiveContent>
-          <Text style={[styles.title, { color: colors.text }]}>
-            {t('importMovementsTitle')}
-          </Text>
           <Card style={styles.card}>
             <Text style={[styles.hint, { color: colors.textLight }]}>
               {t('importMovementsHint')}
@@ -149,10 +170,32 @@ export default function ImportMovementsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
-  title: { fontSize: 26, fontWeight: '800', marginBottom: spacing.md },
-  card: { marginBottom: spacing.lg },
-  hint: { fontSize: 14, marginBottom: spacing.md },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  roundButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    flex: 1,
+    marginHorizontal: spacing.md,
+    fontSize: 17,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  headerSpacer: { width: 40 },
+  pressed: { opacity: 0.7 },
+  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  card: { marginBottom: spacing.lg, padding: spacing.lg },
+  hint: { fontSize: 14, marginBottom: spacing.sm, lineHeight: 20 },
   action: { marginTop: spacing.md },
   error: { fontSize: 13, marginTop: spacing.md },
   summary: { marginTop: spacing.md },

@@ -31,15 +31,23 @@ export function createPendingFormValues(
 ): PendingFormValues {
   const description = pending.description ?? '';
 
-  if (pending.needsReview) {
-    return { amount: '', type: '', date: '', description };
-  }
-
   return {
     amount: pending.amount == null ? '' : formatAmount(pending.amount),
     type: pending.type ?? '',
     date: pending.date ? toDateKey(pending.date) : '',
     description,
+  };
+}
+
+export function createReviewedState(
+  values: PendingFormValues,
+  needsReview: boolean
+): PendingReviewState {
+  if (!needsReview) return { amount: true, type: true, date: true };
+  return {
+    amount: values.amount.trim().length > 0,
+    type: values.type === 'INCOME' || values.type === 'EXPENSE',
+    date: false,
   };
 }
 

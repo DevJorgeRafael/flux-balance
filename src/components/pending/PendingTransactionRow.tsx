@@ -13,12 +13,12 @@ export function PendingTransactionRow({ movement }: PendingTransactionRowProps) 
   const colors = useColors();
   const { locale, format } = useCurrency();
   const { t } = useTranslation();
-  const amountColor = movement.type === 'INCOME' ? colors.successText : colors.errorText;
+  const isIncome = movement.type === 'INCOME';
+  const amountColor = isIncome ? colors.successText : colors.text;
   const date = movement.date
     ? new Date(`${movement.date}T00:00:00`).toLocaleDateString(locale, {
-        day: '2-digit',
+        day: 'numeric',
         month: 'short',
-        year: 'numeric',
       })
     : '—';
 
@@ -41,7 +41,10 @@ export function PendingTransactionRow({ movement }: PendingTransactionRowProps) 
       <Text style={[styles.amount, { color: amountColor }]}>
         {movement.amount == null
           ? '—'
-          : format(movement.amount, { showSign: true })}
+          : format(isIncome ? movement.amount : -movement.amount, {
+              showSign: isIncome,
+              showCurrency: false,
+            })}
       </Text>
     </View>
   );
@@ -52,7 +55,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.md,
+    gap: spacing.sm,
     minHeight: 64,
   },
   info: { flex: 1 },
