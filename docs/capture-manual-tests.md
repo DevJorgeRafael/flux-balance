@@ -99,7 +99,7 @@ adb shell "cmd notification post -S bigtext -t 'Banco Pichincha' fixture_revocad
 - **Qué hacer:** dejar la bandeja abierta, enviar una notificación desde adb y volver la app a primer plano sin salir de la pantalla.
 - **Debe pasar:** la lista y el texto “N pendientes” se actualizan solos, sin reiniciar la app.
 - **Estado en la app:** badge del Home y de Ajustes → Datos se actualizan con el mismo mecanismo (`pendingRevision`).
-- **Resultado:** cubierto por la prueba automática `el cambio de revisión fuerza el refresco de bandeja y contadores`; pendiente de repetir en dispositivo tras este commit.
+- **Resultado:** probado en Xiaomi M2101K7BL, Android 13 con el commit `25b50c1`. La bandeja pasó de `5 pending` a `6 pending` al volver a primer plano, sin reiniciar la app; también cubierto por la prueba automática `el cambio de revisión fuerza el refresco de bandeja y contadores`.
 
 ### Force-stop desde recientes (limitación conocida)
 
