@@ -1,8 +1,12 @@
 {
   "name": "flux-balance",
   "main": "expo-router/entry",
-  "version": "3.0.5",
+  "version": "3.1.0",
   "license": "MIT",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "dependencies": {
     "@expo/ui": "~58.0.30",
     "expo": "^58.0.19",
