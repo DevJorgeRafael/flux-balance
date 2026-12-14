@@ -1,9 +1,10 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
 import { isRunningInExpoGo } from 'expo';
 import { LogBox } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SystemUI from 'expo-system-ui';
+import * as DevClient from 'expo-dev-client';
 import * as SplashScreen from 'expo-splash-screen';
 
 import { StatusBar } from 'expo-status-bar';
@@ -45,6 +46,12 @@ const STARTUP_TIMEOUT_MS = 8000;
 const ReminderNotificationsProvider = lazy(() =>
   import('@/context/ReminderNotificationsProvider').then((module) => ({
     default: module.ReminderNotificationsProvider,
+  }))
+);
+
+const BankCaptureProvider = lazy(() =>
+  import('@/context/BankCaptureProvider').then((module) => ({
+    default: module.BankCaptureProvider,
   }))
 );
 
@@ -238,22 +245,24 @@ function RootWithTheme({ startupReady }: { startupReady: boolean }) {
             <AppLockGate startupReady={startupReady}>
               <Suspense fallback={null}>
                 <ReminderNotificationsProvider>
-                  <SafeAreaView
-                    edges={['left', 'right']}
-                    style={{ flex: 1, backgroundColor: colors.background }}
-                  >
-                    <CategoryCreationNavigator />
-                    <Stack
-                      screenOptions={{
-                        headerShown: false,
-                        animation: 'slide_from_right',
-                        gestureEnabled: true,
-                        contentStyle: { backgroundColor: colors.background },
-                      }}
+                  <BankCaptureProvider>
+                    <SafeAreaView
+                      edges={['left', 'right']}
+                      style={{ flex: 1, backgroundColor: colors.background }}
                     >
-                      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                    </Stack>
-                  </SafeAreaView>
+                      <CategoryCreationNavigator />
+                      <Stack
+                        screenOptions={{
+                          headerShown: false,
+                          animation: 'slide_from_right',
+                          gestureEnabled: true,
+                          contentStyle: { backgroundColor: colors.background },
+                        }}
+                      >
+                        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                      </Stack>
+                    </SafeAreaView>
+                  </BankCaptureProvider>
                 </ReminderNotificationsProvider>
               </Suspense>
             </AppLockGate>
@@ -269,6 +278,19 @@ function RootLayoutContent() {
   const [startupError, setStartupError] = useState<Error | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [retrying, setRetrying] = useState(false);
+
+  useEffect(() => {
+    if (!__DEV__) return;
+    const timer = setTimeout(() => router.replace('/'), 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (__DEV__ && !isRunningInExpoGo()) {
+      DevClient.setToolsButtonVisible(false);
+      DevClient.hideMenu();
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;

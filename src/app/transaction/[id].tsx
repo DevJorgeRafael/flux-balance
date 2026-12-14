@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import Trash from 'lucide-react-native/icons/trash';
+import Pencil from 'lucide-react-native/icons/pencil';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -146,26 +146,31 @@ export default function TransactionDetailScreen() {
 
         <Text style={[styles.headerTitle, { color: colors.text }]}>{t('movementDetail')}</Text>
 
-        <Pressable
-          style={({ pressed }) => [
-            styles.roundIconButton,
-            { backgroundColor: colors.errorSoft, borderColor: colors.border },
-            pressed && styles.pressed,
-            isDeleting && styles.disabled,
-          ]}
-          onPress={handleDelete}
-          accessibilityRole="button"
-          accessibilityLabel={t('delete')}
-          accessibilityState={{ disabled: isDeleting, busy: isDeleting }}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          disabled={isDeleting}
-        >
-          {isDeleting ? (
-            <ActivityIndicator size="small" color={colors.errorText} />
-          ) : (
-            <Trash size={18} color={colors.errorText} strokeWidth={2} />
-          )}
-        </Pressable>
+        {canEditTransaction(transaction) ? (
+          <Pressable
+            style={({ pressed }) => [
+              styles.roundIconButton,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              pressed && styles.pressed,
+              isDeleting && styles.disabled,
+            ]}
+            onPress={() =>
+              router.push({
+                pathname: '/transaction/edit',
+                params: { id: transaction.id },
+              })
+            }
+            accessibilityRole="button"
+            accessibilityLabel={t('editMovement')}
+            accessibilityState={{ disabled: isDeleting }}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            disabled={isDeleting}
+          >
+            <Pencil size={18} color={colors.primaryText} strokeWidth={2.2} />
+          </Pressable>
+        ) : (
+          <View style={styles.headerSpacer} />
+        )}
       </View>
 
       <ScrollView
@@ -175,14 +180,7 @@ export default function TransactionDetailScreen() {
         <TransactionDetailCard
           transaction={transaction}
           isDeleting={isDeleting}
-          canEdit={canEditTransaction(transaction)}
           onDelete={handleDelete}
-          onEdit={() =>
-            router.push({
-              pathname: '/transaction/edit',
-              params: { id: transaction.id },
-            })
-          }
         />
       </ScrollView>
     </View>
@@ -215,9 +213,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   headerTitle: {
+    flex: 1,
+    marginHorizontal: 16,
     fontSize: 17,
     fontWeight: '800',
     letterSpacing: -0.3,
+    textAlign: 'center',
+  },
+  headerSpacer: {
+    width: 40,
   },
   scrollContent: {
     paddingHorizontal: 24,

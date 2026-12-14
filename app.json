@@ -2,7 +2,7 @@
   "expo": {
     "name": "Flux Balance",
     "slug": "flux-balance",
-    "version": "2.6.3",
+    "version": "3.0.5",
     "orientation": "default",
     "icon": "./assets/images/logos-app/icon-1024.png",
     "scheme": "fluxbalance",
@@ -70,9 +70,16 @@
           "faceIDPermission": "Permite a $(PRODUCT_NAME) usar Face ID para desbloquear la app."
         }
       ],
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      [
+        "./plugins/withBankNotificationListener",
+        {
+          "enabled": false
+        }
+      ]
     ],
     "extra": {
+      "bankCaptureEnabled": false,
       "eas": {
         "projectId": "4026deb6-47ca-4bd5-90a2-864716268936"
       }

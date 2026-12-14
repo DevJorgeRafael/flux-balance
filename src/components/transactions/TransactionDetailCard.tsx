@@ -1,18 +1,17 @@
 import React from 'react';
-import { StyleSheet, View, Text, Pressable } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import Tag from 'lucide-react-native/icons/tag';
 import CreditCard from 'lucide-react-native/icons/credit-card';
 import Calendar from 'lucide-react-native/icons/calendar';
 import Clock from 'lucide-react-native/icons/clock';
-import CircleCheck from 'lucide-react-native/icons/circle-check';
 import FileText from 'lucide-react-native/icons/file-text';
 import Receipt from 'lucide-react-native/icons/receipt';
 import Plus from 'lucide-react-native/icons/plus';
 import Minus from 'lucide-react-native/icons/minus';
 import Trash from 'lucide-react-native/icons/trash';
-import Pencil from 'lucide-react-native/icons/pencil';
 import { Transaction } from '@/core/models/transaction';
-import { useColors } from '@/components/ui/theme';
+import { Button } from '@/components/ui/atoms/Button';
+import { spacing, useColors } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -20,17 +19,13 @@ import { useTranslation } from '@/core/i18n/useTranslation';
 interface TransactionDetailCardProps {
   transaction: Transaction;
   isDeleting: boolean;
-  canEdit?: boolean;
   onDelete: () => void;
-  onEdit?: () => void;
 }
 
 export function TransactionDetailCard({
   transaction,
   isDeleting,
-  canEdit = false,
   onDelete,
-  onEdit,
 }: TransactionDetailCardProps) {
   const colors = useColors();
   const { format, locale } = useCurrency();
@@ -114,13 +109,6 @@ export function TransactionDetailCard({
         <Text style={[styles.heroDescription, { color: colors.text }]}>
           {transaction.description || t(isIncome ? 'generalIncome' : 'generalExpense')}
         </Text>
-
-        <View style={[styles.statusChip, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}>
-          <CircleCheck size={14} color={colors.successText} strokeWidth={2.5} />
-          <Text style={[styles.statusChipText, { color: colors.textLight }]}>
-            {t('confirmedInAccount')}
-          </Text>
-        </View>
       </Card>
 
       {/* DETALLES DE LA OPERACIÓN */}
@@ -259,52 +247,21 @@ export function TransactionDetailCard({
         </View>
       )}
 
-      {canEdit && onEdit ? (
-        <Pressable
-          style={({ pressed }) => [
-            styles.editActionButton,
-            { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-            pressed && styles.pressed,
-          ]}
-          onPress={onEdit}
-          disabled={isDeleting}
-          accessibilityRole="button"
-          accessibilityLabel={t('editMovement')}
-        >
-          <Pencil size={18} color={colors.primaryText} strokeWidth={2.5} />
-          <Text
-            style={[
-              styles.editActionButtonText,
-              { color: colors.primaryText },
-            ]}
-          >
-            {t('editMovement')}
-          </Text>
-        </Pressable>
-      ) : null}
-
-      {/* Botón Eliminar Destacado */}
-      <Pressable
-        style={({ pressed }) => [
-          styles.deleteActionButton,
-          {
-            backgroundColor: colors.errorSoft,
-            borderColor: colors.error,
-            marginTop: canEdit ? 12 : 32,
-          },
-          pressed && styles.pressed,
-        ]}
+      <Button
+        title={isDeleting ? t('deleting') : t('deleteThisMovement')}
         onPress={onDelete}
+        variant="ghost"
+        size="sm"
+        leftIcon={
+          <View style={styles.deleteIcon}>
+            <Trash size={17} color={colors.errorText} strokeWidth={2.2} />
+          </View>
+        }
+        textStyle={{ color: colors.errorText, fontSize: 14 }}
+        style={styles.deleteAction}
         disabled={isDeleting}
-        accessibilityRole="button"
-        accessibilityLabel={isDeleting ? t('deleting') : t('deleteThisMovement')}
-        accessibilityState={{ disabled: isDeleting, busy: isDeleting }}
-      >
-        <Trash size={18} color={colors.errorText} strokeWidth={2.5} />
-        <Text style={[styles.deleteActionButtonText, { color: colors.errorText }]}>
-          {isDeleting ? t('deleting') : t('deleteThisMovement')}
-        </Text>
-      </Pressable>
+        loading={isDeleting}
+      />
     </>
   );
 }
@@ -341,19 +298,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 4,
     marginBottom: 14,
-  },
-  statusChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  statusChipText: {
-    fontSize: 11,
-    fontWeight: '700',
   },
   sectionHeading: {
     fontSize: 15,
@@ -423,35 +367,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
   },
-  editActionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    height: 52,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    marginTop: 32,
+  deleteAction: {
+    alignSelf: 'center',
+    marginTop: spacing.xl,
   },
-  editActionButtonText: {
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  deleteActionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    height: 52,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    marginTop: 32,
-  },
-  deleteActionButtonText: {
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  pressed: {
-    opacity: 0.85,
+  deleteIcon: {
+    marginRight: spacing.sm,
   },
 });

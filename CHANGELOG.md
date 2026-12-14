@@ -2,6 +2,61 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.0.5] - 2026-12-13
+
+### Cambiado
+
+- La captura de notificaciones queda desactivada por defecto en compilaciones publicadas y solo se habilita de forma explícita en desarrollo o con la variable `FLUX_BANK_CAPTURE_ENABLED=1`.
+- Los eventos capturados se conservan hasta que SQLite confirma su inserción; los fallos se reintentan hasta tres veces con un límite de 24 horas.
+- Las notificaciones bancarias recibidas con la app en primer plano se procesan sin esperar a cambiar de pantalla.
+- El aviso opcional de pendientes solicita el permiso de notificaciones antes de activarse y usa un canal propio.
+
+## [3.0.4] - 2026-12-13
+
+### Cambiado
+
+- El detalle del movimiento coloca Editar en el header y Eliminar como acción secundaria centrada al final, sin duplicar la acción destructiva.
+
+## [3.0.3] - 2026-12-13
+
+### Corregido
+
+- El selector de tipo mantiene su altura y expande solamente la opción de transferencia; las etiquetas usan Ingreso, Gasto y Transferencia en singular.
+- Cuenta origen, cuenta destino y categoría comparten la misma altura en el formulario, sin saltos al cambiar de tipo.
+- Se elimina el chip redundante «Confirmado en cuenta» del detalle del movimiento.
+
+## [3.0.2] - 2026-12-13
+
+### Corregido
+
+- Cualquier movimiento pendiente puede confirmarse como transferencia: el formulario ofrece Ingreso, Gasto y Transferencia para filas nuevas y existentes, y solicita cuenta origen y destino.
+
+## [3.0.1] - 2026-12-13
+
+### Corregido
+
+- Los movimientos pendientes detectados como transferencia se identifican con una etiqueta en la bandeja y muestran el importe sin signo de gasto.
+
+## [3.0.0] - 2026-12-13
+
+### Añadido
+
+- Bandeja de movimientos pendientes con importación desde CSV/Excel, confirmación o descarte atómico, deduplicación, detección de posibles duplicados y asignación de cuenta y categoría.
+- Captura local de movimientos desde notificaciones de Banco Pichincha y De Una, con reglas configurables por preset, pantalla de permiso y procesamiento sin envío a servidores.
+- Transferencias entre cuentas propias a partir de notificaciones de entrada y salida del mismo importe; la confirmación pide cuenta origen y destino y mantiene el saldo neto.
+- Aviso local opcional de movimientos pendientes y ayuda sobre la pausa de la captura cuando el sistema cierra la app.
+
+### Cambiado
+
+- El formulario de confirmación y la bandeja siguen el patrón visual del resto de pantallas; las acciones destructivas quedan como opciones secundarias.
+- Los movimientos pendientes viven en SQLite local, no entran en los respaldos y solo cambian el saldo cuando el usuario los confirma.
+
+### Corregido
+
+- La bandeja y los contadores se refrescan en vivo al llegar nuevos pendientes.
+- La cola privada conserva eventos recientes, evita duplicados y descarta texto innecesario.
+- Las fechas ambiguas quedan en revisión y el arranque entre Expo Go y development build queda diferenciado.
+
 ## [2.6.3] - 2026-12-01
 
 ### Añadido

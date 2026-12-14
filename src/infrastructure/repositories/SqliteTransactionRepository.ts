@@ -29,6 +29,9 @@ type TransactionReadDatabase = Pick<
   'getFirstAsync' | 'getAllAsync'
 >;
 
+export type TransactionWriteDatabase = Pick<SQLiteDatabase, 'runAsync'> &
+  TransactionReadDatabase;
+
 interface TransactionRow {
   id: string;
   type: TransactionType;
@@ -211,93 +214,102 @@ export class SqliteTransactionRepository implements ITransactionRepository {
 
   async createWithSplits(data: CreateTransactionDTO): Promise<Transaction> {
     const db = await this.getDb();
+    let created: Transaction | null = null;
+
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      created = await this.createWithSplitsInTransaction(txn, data);
+    });
+
+    return created!;
+  }
+
+  async createWithSplitsInTransaction(
+    txn: TransactionWriteDatabase,
+    data: CreateTransactionDTO
+  ): Promise<Transaction> {
     const txId = `tx_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const now = new Date().toISOString();
     const splits = data.splits.map((split) => ({
       ...split,
       categoryId: split.categoryId?.trim() ?? '',
     }));
-    let created: Transaction | null = null;
 
-    await db.withExclusiveTransactionAsync(async (txn) => {
-      if (data.type === 'TRANSFER' && !isTransferDraftValid(data)) {
-        throw new Error('La transferencia requiere dos cuentas distintas y el mismo importe.');
-      }
+    if (data.type === 'TRANSFER' && !isTransferDraftValid(data)) {
+      throw new Error('La transferencia requiere dos cuentas distintas y el mismo importe.');
+    }
 
-      if (data.type === 'INCOME' || data.type === 'EXPENSE') {
-        const table = categoryTableForType(data.type);
-
-        for (const split of splits) {
-          if (!split.categoryId) continue;
-
-          const category = await txn.getFirstAsync<{ id: string }>(
-            `SELECT id FROM ${table} WHERE id = ?`,
-            [split.categoryId]
-          );
-
-          if (!category) {
-            throw new Error(
-              `La categoría ${split.categoryId} no existe para movimientos ${data.type}.`
-            );
-          }
-        }
-      }
+    if (data.type === 'INCOME' || data.type === 'EXPENSE') {
+      const table = categoryTableForType(data.type);
 
       for (const split of splits) {
-        const account = await txn.getFirstAsync<{ id: string }>(
-          'SELECT id FROM accounts WHERE id = ?',
-          [split.accountId]
+        if (!split.categoryId) continue;
+
+        const category = await txn.getFirstAsync<{ id: string }>(
+          `SELECT id FROM ${table} WHERE id = ?`,
+          [split.categoryId]
         );
 
-        if (!account) {
-          throw new Error(`La cuenta ${split.accountId} no existe.`);
+        if (!category) {
+          throw new Error(
+            `La categoría ${split.categoryId} no existe para movimientos ${data.type}.`
+          );
         }
       }
+    }
 
-      // 1. Insertar transacción principal
-      if (data.description) {
+    for (const split of splits) {
+      const account = await txn.getFirstAsync<{ id: string }>(
+        'SELECT id FROM accounts WHERE id = ?',
+        [split.accountId]
+      );
+
+      if (!account) {
+        throw new Error(`La cuenta ${split.accountId} no existe.`);
+      }
+    }
+
+    if (data.description) {
+      await txn.runAsync(
+        `INSERT INTO transactions (id, type, total_amount, description, date, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [txId, data.type, data.totalAmount, data.description, data.date, now]
+      );
+    } else {
+      await txn.runAsync(
+        `INSERT INTO transactions (id, type, total_amount, date, created_at)
+         VALUES (?, ?, ?, ?, ?)`,
+        [txId, data.type, data.totalAmount, data.date, now]
+      );
+    }
+
+    for (const [index, split] of splits.entries()) {
+      const splitId = `sp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+      if (split.notes) {
         await txn.runAsync(
-          `INSERT INTO transactions (id, type, total_amount, description, date, created_at)
+          `INSERT INTO transaction_splits (id, transaction_id, account_id, category_id, amount, notes)
            VALUES (?, ?, ?, ?, ?, ?)`,
-          [txId, data.type, data.totalAmount, data.description, data.date, now]
+          [splitId, txId, split.accountId, split.categoryId, split.amount, split.notes]
         );
       } else {
         await txn.runAsync(
-          `INSERT INTO transactions (id, type, total_amount, date, created_at)
+          `INSERT INTO transaction_splits (id, transaction_id, account_id, category_id, amount)
            VALUES (?, ?, ?, ?, ?)`,
-          [txId, data.type, data.totalAmount, data.date, now]
+          [splitId, txId, split.accountId, split.categoryId, split.amount]
         );
       }
 
-      // 2. Insertar cada división (split) y actualizar saldo de la cuenta correspondiente
-      for (const [index, split] of splits.entries()) {
-        const splitId = `sp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-        if (split.notes) {
-          await txn.runAsync(
-            `INSERT INTO transaction_splits (id, transaction_id, account_id, category_id, amount, notes)
-             VALUES (?, ?, ?, ?, ?, ?)`,
-            [splitId, txId, split.accountId, split.categoryId, split.amount, split.notes]
-          );
-        } else {
-          await txn.runAsync(
-            `INSERT INTO transaction_splits (id, transaction_id, account_id, category_id, amount)
-             VALUES (?, ?, ?, ?, ?)`,
-            [splitId, txId, split.accountId, split.categoryId, split.amount]
-          );
-        }
+      const balanceDelta = getSplitBalanceDelta(data.type, index, split.amount);
+      await txn.runAsync(
+        'UPDATE accounts SET balance = balance + ?, updated_at = ? WHERE id = ?',
+        [balanceDelta, now, split.accountId]
+      );
+    }
 
-        // Los ingresos suman, los gastos restan y la transferencia mueve entre cuentas
-        const balanceDelta = getSplitBalanceDelta(data.type, index, split.amount);
-        await txn.runAsync(
-          'UPDATE accounts SET balance = balance + ?, updated_at = ? WHERE id = ?',
-          [balanceDelta, now, split.accountId]
-        );
-      }
-
-      created = await this.getByIdWithDb(txn, txId);
-    });
-
-    return created!;
+    const created = await this.getByIdWithDb(txn, txId);
+    if (!created) {
+      throw new Error('El movimiento no se pudo crear.');
+    }
+    return created;
   }
 
   async updateWithSplits(

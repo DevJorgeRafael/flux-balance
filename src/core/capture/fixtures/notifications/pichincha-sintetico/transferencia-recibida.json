@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "bankId": "pichincha",
+  "event": {
+    "packageName": "com.android.shell",
+    "title": "Banco Pichincha",
+    "text": "Abono recibido por USD 450,00 de NOMINA EMPRESA el 06/12 ref REF-002",
+    "postedAt": 1796515200000,
+    "key": "fixture_pichincha_abono"
+  },
+  "expected": {
+    "ruleId": "pichincha_transferencia_recibida_sintetica",
+    "amount": 450,
+    "type": "INCOME",
+    "description": "nomina empresa",
+    "date": "2026-12-06",
+    "bankReference": "ref-002",
+    "needsReview": false,
+    "discarded": false
+  }
+}

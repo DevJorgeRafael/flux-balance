@@ -38,6 +38,7 @@ interface SelectFieldProps {
   noResultsLabel?: string;
   footer?: (close: () => void) => React.ReactElement;
   openSignal?: number;
+  compact?: boolean;
 }
 
 const SEARCH_THRESHOLD = 8;
@@ -57,6 +58,7 @@ export function SelectField({
   noResultsLabel,
   footer,
   openSignal,
+  compact = false,
 }: SelectFieldProps) {
   const colors = useColors();
   const { t } = useTranslation();
@@ -117,6 +119,7 @@ export function SelectField({
         accessibilityState={{ expanded: isOpen }}
         style={({ pressed }) => [
           styles.selectRow,
+          compact && styles.selectRowCompact,
           { backgroundColor: colors.inputBackground },
           pressed && styles.pressed,
         ]}
@@ -262,6 +265,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+  },
+  selectRowCompact: {
+    minHeight: 44,
+    paddingVertical: 8,
   },
   selectText: {
     flex: 1,

@@ -1,0 +1,50 @@
+apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
+
+group = 'expo.modules.fluxbankcapture'
+version = '0.1.0'
+
+def bankCaptureEnabled = rootProject.findProperty('fluxBankCaptureEnabled')?.toString()?.toBoolean() ?: false
+
+buildscript {
+  repositories {
+    google()
+    mavenCentral()
+  }
+  dependencies {
+    classpath 'com.android.tools.build:gradle:8.7.3'
+  }
+}
+
+repositories {
+  google()
+  mavenCentral()
+}
+
+android {
+  namespace 'expo.modules.fluxbankcapture'
+  compileSdkVersion rootProject.ext.compileSdkVersion
+
+  defaultConfig {
+    minSdkVersion rootProject.ext.minSdkVersion
+    targetSdkVersion rootProject.ext.targetSdkVersion
+    buildConfigField 'boolean', 'BANK_CAPTURE_ENABLED', bankCaptureEnabled.toString()
+  }
+
+  buildFeatures {
+    buildConfig = true
+  }
+
+  buildTypes {
+    debug {
+      buildConfigField 'boolean', 'DEBUG', 'true'
+    }
+    release {
+      buildConfigField 'boolean', 'DEBUG', 'false'
+    }
+  }
+}
+
+dependencies {
+  implementation project(':expo-modules-core')
+}

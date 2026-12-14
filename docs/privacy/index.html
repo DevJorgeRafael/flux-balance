@@ -116,15 +116,6 @@
         font-size: 0.92em;
       }
 
-      .eyebrow {
-        margin: 0;
-        color: var(--accent);
-        font-size: 0.8rem;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-
       .updated {
         margin: 0;
         color: var(--muted);
@@ -177,10 +168,9 @@
   </head>
   <body>
     <header>
-      <p class="eyebrow">Flux Balance</p>
       <h1>Política de privacidad · Privacy Policy</h1>
       <p class="updated">
-        Última actualización: 7 de diciembre de 2026 · Last updated: December 7,
+        Última actualización: 8 de diciembre de 2026 · Last updated: December 8,
         2026
       </p>
       <nav class="language-nav" aria-label="Idioma / Language">
@@ -223,6 +213,34 @@
           se guardan y se procesan solo en tu dispositivo. Si compartes un
           respaldo o un informe técnico, lo haces tú mediante el diálogo del
           sistema.
+        </p>
+
+        <h3>Captura de notificaciones bancarias (en desarrollo)</h3>
+        <p>
+          Esta funcionalidad está en desarrollo y <strong>no está publicada</strong>.
+          El gate de compilación (<code>bankCaptureEnabled: false</code> en la
+          configuración y el plugin de Android con <code>enabled: false</code>)
+          mantiene el servicio fuera de las compilaciones release: hoy la captura
+          solo está disponible en compilaciones de desarrollo y preview. Si el
+          gate se habilitara, una compilación release sí incluiría el servicio y
+          te pediría acceso a notificaciones; aun así, el servicio leería
+          únicamente los paquetes de bancos configurados en la app. No existe un
+          modo que lea todas las apps. No lee SMS ni mensajes de texto.
+        </p>
+        <p>
+          El procesamiento ocurre solo en tu dispositivo. No se guarda el texto
+          original de la notificación: solo se conservan los campos parseados del
+          movimiento, la referencia del banco cuando existe y una huella para
+          evitar duplicados. El evento se mantiene en una cola local hasta que la
+          base de datos confirma el pendiente, con un número limitado de
+          reintentos. Nada de esto se envía a servidores de Flux Balance ni de
+          terceros. Si el permiso no se concede, la importación y la entrada
+          manual siguen funcionando.
+        </p>
+        <p>
+          <code>POST_NOTIFICATIONS</code> no se usa para leer notificaciones:
+          dentro de esta función solo permite el aviso local opcional de
+          movimientos pendientes.
         </p>
 
         <h3>Respaldos, hojas de cálculo e informes</h3>
@@ -274,8 +292,19 @@
             <code>RECEIVE_BOOT_COMPLETED</code>, <code>WAKE_LOCK</code> y permisos
             de Firebase Cloud Messaging): permiten crear y restaurar las
             notificaciones locales de recordatorios después de reiniciar el
-            dispositivo. Las notificaciones remotas están desactivadas y la app
-            no solicita tokens push.
+            dispositivo y el aviso local opcional de movimientos pendientes. Las
+            notificaciones remotas están desactivadas y la app no solicita tokens
+            push.
+          </li>
+          <li>
+            <strong>Acceso a notificaciones</strong>
+            (<code>BIND_NOTIFICATION_LISTENER_SERVICE</code>): permiso del
+            servicio, no solicitud en tiempo de ejecución. Con el gate actual el
+            servicio no se incluye en release: solo en compilaciones de
+            desarrollo y preview, y si tú lo activas en Ajustes del sistema,
+            permite leer notificaciones de los paquetes de bancos configurados.
+            Si el gate se habilitara, las compilaciones release también lo
+            incluirían y pedirían acceso. No lee SMS.
           </li>
           <li>
             <strong>Detección de capturas</strong>
@@ -291,8 +320,12 @@
           </li>
         </ul>
         <p>
-          La app no solicita SMS, acceso a notificaciones de otras apps,
-          ubicación, cámara, micrófono ni contactos. La configuración bloquea
+          La app no solicita SMS, ubicación, cámara, micrófono ni contactos. Con
+          el gate actual, la versión publicada no incluye el servicio ni solicita
+          acceso a notificaciones; solo en compilaciones de desarrollo y preview
+          se usa para los paquetes de bancos configurados. Si el gate se
+          habilitara, las compilaciones release sí lo solicitarían. La
+          configuración bloquea
           explícitamente <code>READ_EXTERNAL_STORAGE</code>,
           <code>WRITE_EXTERNAL_STORAGE</code>, <code>READ_MEDIA_IMAGES</code>,
           <code>SYSTEM_ALERT_WINDOW</code> y <code>VIBRATE</code>, por lo que no
@@ -362,6 +395,32 @@
           through the system share sheet.
         </p>
 
+        <h3>Bank notification capture (under development)</h3>
+        <p>
+          This feature is under development and <strong>not published</strong>.
+          The build gate (<code>bankCaptureEnabled: false</code> in the config and
+          the Android plugin with <code>enabled: false</code>) keeps the service
+          out of release builds: capture is currently available only in dev and
+          preview builds. If the gate were enabled, a release build would include
+          the service and ask you for notification access; even then, the service
+          would read only the bank packages configured in the app. There is no
+          mode that reads all apps. It never reads SMS or text messages.
+        </p>
+        <p>
+          Processing happens only on your device. The original notification text
+          is not stored: only parsed movement fields, the bank reference when
+          available, and a fingerprint to avoid duplicates are kept. The event
+          stays in a local queue until the database confirms the pending item,
+          with a capped number of retries. Nothing is sent to Flux Balance or
+          third-party servers. If access is not granted, importing and manual
+          entry still work.
+        </p>
+        <p>
+          <code>POST_NOTIFICATIONS</code> is not used to read notifications:
+          within this feature it only enables the optional local alert for
+          pending movements.
+        </p>
+
         <h3>Backups, spreadsheets, and reports</h3>
         <p>
           The app disables Android automatic backup. JSON backups and Excel
@@ -410,8 +469,19 @@
             <strong>Notifications</strong> (<code>POST_NOTIFICATIONS</code>,
             <code>RECEIVE_BOOT_COMPLETED</code>, <code>WAKE_LOCK</code>, and
             Firebase Cloud Messaging permissions): create and restore local
-            reminder notifications after the device restarts. Remote
-            notifications are disabled and the app does not request push tokens.
+            reminder notifications after the device restarts and the optional
+            local alert for pending movements. Remote notifications are disabled
+            and the app does not request push tokens.
+          </li>
+          <li>
+            <strong>Notification access</strong>
+            (<code>BIND_NOTIFICATION_LISTENER_SERVICE</code>): a permission on the
+            service, not a runtime request. With the current gate the service is
+            not included in release builds: only in dev and preview builds, and
+            only if you enable it in system settings, it allows reading
+            notifications from the configured bank packages. If the gate were
+            enabled, release builds would include it and request access too. It
+            never reads SMS.
           </li>
           <li>
             <strong>Screen-capture detection</strong>
@@ -427,8 +497,12 @@
           </li>
         </ul>
         <p>
-          The app does not request SMS, access to other apps' notifications,
-          location, camera, microphone, or contacts. The configuration explicitly
+          The app does not request SMS, location, camera, microphone, or
+          contacts. With the current gate, the published version does not
+          include the service or request notification access; dev and preview
+          builds use it only for configured bank packages. If the gate were
+          enabled, release builds would request it too. The configuration
+          explicitly
           blocks <code>READ_EXTERNAL_STORAGE</code>,
           <code>WRITE_EXTERNAL_STORAGE</code>, <code>READ_MEDIA_IMAGES</code>,
           <code>SYSTEM_ALERT_WINDOW</code>, and <code>VIBRATE</code>, so they do
