@@ -1,8 +1,12 @@
 # Pruebas manuales de captura de notificaciones
 
-Estas pruebas se hacen en el celular secundario o en un AVD con un development build. No se instalan apps de bancos. La funcionalidad depende de `BuildConfig.DEBUG`/`__DEV__` para aceptar notificaciones de `com.android.shell`; en release esa ruta no existe.
+Estas pruebas se hacen en el celular secundario o en un AVD con un development build. No se instalan apps de bancos. Con `expo.extra.bankCaptureEnabled: false` y el plugin `./plugins/withBankNotificationListener` con `enabled: false`, el servicio no se inyecta en release: la captura queda limitada a compilaciones de desarrollo y preview. Si se habilita (`enabled: true` o `FLUX_BANK_CAPTURE_ENABLED=1`), una compilación release sí incluiría el servicio y pediría acceso a notificaciones. Además, `BuildConfig.DEBUG`/`__DEV__` controla la aceptación de notificaciones de `com.android.shell`.
 
 Estado de ejecución: **probado en Xiaomi M2101K7BL, Android 13** o **no probado** se indica en cada caso.
+
+## Cola local y confirmación
+
+El evento se conserva en la cola privada hasta que la base de datos confirma el movimiento pendiente. Si el drenaje no puede confirmarlo, se reintenta un número limitado de veces; agotados esos reintentos el evento se descarta sin guardar el texto de la notificación. `POST_NOTIFICATIONS` no participa en la captura: dentro de esta función solo habilita el aviso local opcional de movimientos pendientes.
 
 ## Preparación
 

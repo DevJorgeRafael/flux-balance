@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import { appConfirm } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
 import { Card } from '@/components/ui/Card';
 import { BottomFade } from '@/components/ui/BottomFade';
@@ -12,10 +13,17 @@ import {
   CAPTURE_HELP_DISMISSED_KEY,
   isCaptureHelpDismissed,
 } from '@/core/preferences/captureHelpPreferences';
+import { isCaptureEnabledInBuild } from '@/core/capture/bankCaptureAvailability';
 import { useTranslation } from '@/core/i18n/useTranslation';
+import { decidePendingNotificationToggle } from '@/core/notifications/pending-notification-toggle';
 import { bankCaptureModule } from '@/infrastructure/capture/BankCaptureModule';
 import { getAppSetting, setAppSetting } from '@/infrastructure/database/appSettings';
+import { SqliteCaptureRuleRepository } from '@/infrastructure/repositories';
+import { ExpoPendingNotificationGateway } from '@/infrastructure/notifications/ExpoPendingNotificationGateway';
 import { useBankCaptureStore } from '@/store/bankCaptureStore';
+
+const pendingNotificationGateway = new ExpoPendingNotificationGateway();
+const captureRuleRepo = new SqliteCaptureRuleRepository();
 
 export default function NotificationCaptureScreen() {
   const colors = useColors();
@@ -32,9 +40,10 @@ export default function NotificationCaptureScreen() {
       let active = true;
       void useBankCaptureStore.getState().load();
       Promise.all([
-        Promise.resolve().then(() => ({
+        Promise.resolve().then(async () => ({
           isAvailable: bankCaptureModule.isAvailable(),
           isGranted: bankCaptureModule.isAccessGranted(),
+          rules: await captureRuleRepo.getAll(),
         })),
         getAppSetting(CAPTURE_HELP_DISMISSED_KEY)
           .then(isCaptureHelpDismissed)
@@ -42,7 +51,14 @@ export default function NotificationCaptureScreen() {
       ])
         .then(([status, dismissed]) => {
           if (!active) return;
-          setAvailable(status.isAvailable);
+          setAvailable(
+            isCaptureEnabledInBuild({
+              rules: status.rules,
+              isDebug: Boolean(__DEV__),
+              nativeAvailable: status.isAvailable,
+              accessGranted: true,
+            })
+          );
           setGranted(status.isGranted);
           setHelpDismissed(dismissed);
         })
@@ -64,6 +80,28 @@ export default function NotificationCaptureScreen() {
       console.error('Error al guardar aviso de captura:', error);
     }
   }, []);
+
+  const handleToggle = useCallback(async () => {
+    const result = await decidePendingNotificationToggle(
+      !notificationsEnabled,
+      pendingNotificationGateway,
+      t('pendingNotificationChannelName')
+    );
+    if (result !== 'denied') {
+      await useBankCaptureStore
+        .getState()
+        .setNotificationsEnabled(result === 'enabled');
+      return;
+    }
+
+    const confirmed = await appConfirm({
+      title: t('pendingNotificationPermissionTitle'),
+      message: t('pendingNotificationPermissionMessage'),
+      confirmText: t('openSettings'),
+      cancelText: t('cancel'),
+    });
+    if (confirmed) void Linking.openSettings();
+  }, [notificationsEnabled, t]);
 
   const offTrackColor = isDark ? colors.surfaceMuted : colors.controlTrack;
   const offThumbColor = isDark ? colors.text : colors.surface;
@@ -115,14 +153,13 @@ export default function NotificationCaptureScreen() {
           <Card style={styles.card}>
             <Text style={[styles.status, { color: colors.text }]}>{t(statusKey)}</Text>
             <Pressable
-              onPress={() =>
-                void useBankCaptureStore
-                  .getState()
-                  .setNotificationsEnabled(!notificationsEnabled)
-              }
+              onPress={() => {
+                void handleToggle();
+              }}
               accessibilityRole="switch"
-              accessibilityState={{ checked: notificationsEnabled }}
+              accessibilityState={{ checked: notificationsEnabled, disabled: !available }}
               accessibilityLabel={t('pendingNotificationsToggle')}
+              disabled={!available}
               style={[styles.toggleRow, { borderTopColor: colors.border }]}
             >
               <View style={styles.toggleText}>

@@ -11,7 +11,9 @@ internal data class QueuedNotification(
   val title: String,
   val text: String,
   val postedAt: Long,
-  val key: String
+  val key: String,
+  val id: String = "",
+  val attempts: Int = 0
 )
 
 internal object CaptureStore {
@@ -19,6 +21,8 @@ internal object CaptureStore {
   private const val KEY_ALLOWED = "allowed_packages"
   private const val QUEUE_DIR = "notification_events"
   private const val TTL_MS = 10 * 60 * 1000L
+  private const val MAX_AGE_MS = 24 * 60 * 60 * 1000L
+  private const val MAX_ATTEMPTS = 3
   private const val MAX_EVENTS = 50
   private const val MAX_PATTERNS = 50
   private const val MAX_TEXT_LENGTH = 2000
@@ -28,6 +32,9 @@ internal object CaptureStore {
     context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
   private fun queueDir(context: Context) = File(context.getDir(QUEUE_DIR, Context.MODE_PRIVATE), "events")
+
+  private fun eventFiles(directory: File): List<File> =
+    directory.listFiles()?.filter { !it.name.endsWith(".tmp") } ?: emptyList()
 
   fun setAllowedPackages(context: Context, patterns: List<String>) {
     val array = JSONArray()
@@ -53,47 +60,115 @@ internal object CaptureStore {
   fun cap(value: String?): String =
     (value ?: "").take(MAX_TEXT_LENGTH)
 
-  fun enqueue(context: Context, event: QueuedNotification) {
+  fun enqueue(context: Context, event: QueuedNotification): Boolean {
     cleanup(context)
     val directory = queueDir(context)
-    if (!directory.exists() && !directory.mkdirs()) return
+    if (!directory.exists() && !directory.mkdirs()) return false
 
+    val id = UUID.randomUUID().toString()
     val json = JSONObject()
+      .put("id", id)
       .put("packageName", event.packageName)
       .put("title", event.title)
       .put("text", event.text)
       .put("postedAt", event.postedAt)
       .put("key", event.key)
+      .put("attempts", 0)
       .toString()
 
-    File(directory, "${event.postedAt}-${UUID.randomUUID()}.json").writeText(json)
+    return try {
+      File(directory, "${event.postedAt}-$id.json").writeText(json)
+      true
+    } catch (_: Exception) {
+      false
+    }
   }
 
-  fun drainEvents(context: Context): List<QueuedNotification> {
+  fun peekEvents(context: Context): List<QueuedNotification> {
     cleanup(context)
     val directory = queueDir(context)
     if (!directory.exists()) return emptyList()
 
     val result = mutableListOf<QueuedNotification>()
-    directory.listFiles()?.sortedBy { it.name }?.forEach { file ->
-      try {
-        val json = JSONObject(file.readText())
-        result.add(
-          QueuedNotification(
-            packageName = json.getString("packageName"),
-            title = json.getString("title"),
-            text = json.getString("text"),
-            postedAt = json.getLong("postedAt"),
-            key = json.getString("key")
-          )
-        )
-      } catch (_: Exception) {
-        // Descarta archivos corruptos sin registrar contenido.
-      } finally {
-        file.delete()
-      }
+    eventFiles(directory).sortedBy { it.name }.forEach { file ->
+      val event = parseEvent(file)
+      if (event == null) file.delete() else result.add(event)
     }
     return result
+  }
+
+  fun ackEvents(context: Context, ids: Collection<String>) {
+    if (ids.isEmpty()) return
+    val directory = queueDir(context)
+    if (!directory.exists()) return
+    val safeParent = directory.canonicalFile
+
+    eventFiles(directory).forEach { file ->
+      val safeFile = file.canonicalFile
+      if (safeFile.parentFile != safeParent) return@forEach
+      val id = parseEvent(file)?.id ?: file.nameWithoutExtension
+      if (id in ids) file.delete()
+    }
+  }
+
+  fun recordFailedAttempts(context: Context, ids: Collection<String>) {
+    if (ids.isEmpty()) return
+    val directory = queueDir(context)
+    if (!directory.exists()) return
+    val safeParent = directory.canonicalFile
+
+    eventFiles(directory).forEach { file ->
+      val safeFile = file.canonicalFile
+      if (safeFile.parentFile != safeParent) return@forEach
+      val event = parseEvent(file) ?: return@forEach
+      if (event.id !in ids) return@forEach
+      val json = JSONObject()
+        .put("id", event.id)
+        .put("packageName", event.packageName)
+        .put("title", event.title)
+        .put("text", event.text)
+        .put("postedAt", event.postedAt)
+        .put("key", event.key)
+        .put("attempts", event.attempts + 1)
+        .toString()
+      writeAtomically(file, json)
+    }
+  }
+
+  fun countEvents(context: Context): Int {
+    cleanup(context)
+    return eventFiles(queueDir(context)).size
+  }
+
+  private fun parseEvent(file: File): QueuedNotification? = try {
+    val json = JSONObject(file.readText())
+    QueuedNotification(
+      id = json.optString("id").ifBlank { file.nameWithoutExtension },
+      packageName = json.getString("packageName"),
+      title = json.getString("title"),
+      text = json.getString("text"),
+      postedAt = json.getLong("postedAt"),
+      key = json.getString("key"),
+      attempts = json.optInt("attempts", 0)
+    )
+  } catch (_: Exception) {
+    null
+  }
+
+  private fun writeAtomically(file: File, json: String): Boolean {
+    val temp = File(file.parentFile, "${file.name}.tmp")
+    return try {
+      temp.writeText(json)
+      if (temp.renameTo(file)) true
+      else {
+        file.writeText(json)
+        temp.delete()
+        true
+      }
+    } catch (_: Exception) {
+      temp.delete()
+      false
+    }
   }
 
   private fun cleanup(context: Context) {
@@ -101,12 +176,15 @@ internal object CaptureStore {
     if (!directory.exists()) return
 
     val now = System.currentTimeMillis()
-    val files = directory.listFiles()?.sortedBy { it.lastModified() } ?: return
+    val files = eventFiles(directory).sortedBy { it.lastModified() }
     files.forEachIndexed { index, file ->
+      val event = parseEvent(file)
+      val age = now - (event?.postedAt ?: file.lastModified())
       val exceedsLimit = files.size > MAX_EVENTS && index < files.size - MAX_EVENTS
-      if (file.lastModified() < now - TTL_MS || exceedsLimit) {
-        file.delete()
-      }
+      val expired = age > MAX_AGE_MS ||
+        (event != null && event.attempts >= MAX_ATTEMPTS) ||
+        (event != null && event.attempts == 0 && age > TTL_MS)
+      if (expired || exceedsLimit) file.delete()
     }
   }
 }

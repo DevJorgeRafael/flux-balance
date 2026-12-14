@@ -29,6 +29,10 @@ export const pendingTranslations = {
     notificationCaptureNoSms: 'Esta función no lee mensajes de texto.',
     pendingNotificationsToggle: 'Avisar cuando haya pendientes',
     pendingNotificationsHint: 'Notificación local opcional, desactivada por defecto.',
+    pendingNotificationChannelName: 'Movimientos pendientes',
+    pendingNotificationPermissionTitle: 'Notificaciones desactivadas',
+    pendingNotificationPermissionMessage:
+      'Activa las notificaciones en los ajustes para recibir avisos cuando haya movimientos pendientes.',
     captureHelpTitle: 'Si la app se cierra',
     captureHelpBody:
       'Si detienes la app a la fuerza o el sistema la cierra, la captura se pausa hasta que vuelves a abrirla. En algunos teléfonos puedes evitarlo activando el inicio automático y quitando las restricciones de batería para Flux Balance. Puede variar según el equipo.',
@@ -85,6 +89,10 @@ export const pendingTranslations = {
     notificationCaptureNoSms: 'This feature does not read text messages.',
     pendingNotificationsToggle: 'Notify me about pending movements',
     pendingNotificationsHint: 'Optional local notification, off by default.',
+    pendingNotificationChannelName: 'Pending movements',
+    pendingNotificationPermissionTitle: 'Notifications disabled',
+    pendingNotificationPermissionMessage:
+      'Enable notifications in settings to get alerts when there are pending movements.',
     captureHelpTitle: 'If the app closes',
     captureHelpBody:
       'If you force-stop the app or the system closes it, capture pauses until you open the app again. On some phones you can reduce this by enabling autostart and removing battery restrictions for Flux Balance. It may differ across devices.',

@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.0.5] - 2026-12-13
+
+### Cambiado
+
+- La captura de notificaciones queda desactivada por defecto en compilaciones publicadas y solo se habilita de forma explícita en desarrollo o con la variable `FLUX_BANK_CAPTURE_ENABLED=1`.
+- Los eventos capturados se conservan hasta que SQLite confirma su inserción; los fallos se reintentan hasta tres veces con un límite de 24 horas.
+- Las notificaciones bancarias recibidas con la app en primer plano se procesan sin esperar a cambiar de pantalla.
+- El aviso opcional de pendientes solicita el permiso de notificaciones antes de activarse y usa un canal propio.
+
 ## [3.0.4] - 2026-12-13
 
 ### Cambiado

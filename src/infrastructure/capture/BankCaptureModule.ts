@@ -7,6 +7,8 @@ export interface BankNotificationEvent {
   text: string;
   postedAt: number;
   key: string;
+  id: string;
+  attempts: number;
 }
 
 interface NativeCaptureModule {
@@ -14,7 +16,13 @@ interface NativeCaptureModule {
   isAccessGranted(): boolean;
   openAccessSettings(): void;
   setAllowedPackages(patterns: string[]): void;
-  drainEvents(): BankNotificationEvent[];
+  peekEvents(): BankNotificationEvent[];
+  ackEvents(ids: string[]): void;
+  recordFailedAttempts(ids: string[]): void;
+  addListener(
+    eventName: 'onBankCaptureQueued',
+    listener: (event: { count: number }) => void
+  ): { remove(): void };
 }
 
 let cached: NativeCaptureModule | null = null;
@@ -42,8 +50,27 @@ export const bankCaptureModule = {
   setAllowedPackages(patterns: string[]): void {
     getNative()?.setAllowedPackages(patterns);
   },
+  peekEvents(): BankNotificationEvent[] {
+    return getNative()?.peekEvents() ?? [];
+  },
+  ackEvents(ids: string[]): void {
+    getNative()?.ackEvents(ids);
+  },
+  recordFailedAttempts(ids: string[]): void {
+    getNative()?.recordFailedAttempts(ids);
+  },
+  addCaptureQueuedListener(listener: (count: number) => void): () => void {
+    const native = getNative();
+    if (native === null) return () => {};
+    const subscription = native.addListener('onBankCaptureQueued', (event) => {
+      listener(event.count);
+    });
+    return () => subscription.remove();
+  },
   drainEvents(): BankNotificationEvent[] {
-    return getNative()?.drainEvents() ?? [];
+    const events = this.peekEvents();
+    this.ackEvents(events.map((event) => event.id));
+    return events;
   },
 };
 

@@ -18,7 +18,7 @@ class BankNotificationListenerService : NotificationListenerService() {
     )
     if (title.isEmpty() && text.isEmpty()) return
 
-    CaptureStore.enqueue(
+    val queued = CaptureStore.enqueue(
       this,
       QueuedNotification(
         packageName = sbn.packageName,
@@ -28,5 +28,8 @@ class BankNotificationListenerService : NotificationListenerService() {
         key = sbn.key ?: ""
       )
     )
+    if (queued) {
+      FluxBankCaptureModule.notifyQueueCount(CaptureStore.countEvents(this))
+    }
   }
 }
