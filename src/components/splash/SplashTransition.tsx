@@ -10,14 +10,13 @@ import type { SplashPigMode } from './SplashPig';
 import {
   HOME_REVEAL_DELAY_MS,
   NATIVE_HANDOFF_MS,
-  SPLASH_FADE_DURATION_MS,
   SPLASH_INTRO_MS,
   SPLASH_REDUCED_EXIT_MS,
   SPLASH_STORY_DURATION_MS,
 } from './splashTiming';
 
-const LOGO_READY_TIMEOUT_MS = 75;
-const MAX_HOLD_MS = 2500;
+const LOGO_READY_TIMEOUT_MS = 16;
+const SPLASH_HOLD_PROGRESS = 0.75;
 
 type Phase = 'hold' | 'exit' | 'done';
 
@@ -35,7 +34,7 @@ export function SplashTransition({ children, startupReady }: SplashTransitionPro
   const [nativeHidden, setNativeHidden] = useState(false);
   const [handoffReady, setHandoffReady] = useState(false);
   const [introReady, setIntroReady] = useState(false);
-  const [forceReveal, setForceReveal] = useState(false);
+  const [animationHeld, setAnimationHeld] = useState(false);
   const hideRequested = useRef(false);
   const progress = useSharedValue(0);
   const isRevealing = phase !== 'hold';
@@ -53,7 +52,11 @@ export function SplashTransition({ children, startupReady }: SplashTransitionPro
     });
   }, [isRevealing, isSplashHidden, revealDelay, phase]);
 
-  const finish = useCallback(() => {
+  const holdAnimation = useCallback(() => {
+    setAnimationHeld(true);
+  }, []);
+
+  const finishAnimation = useCallback(() => {
     setPhase('done');
   }, []);
 
@@ -89,13 +92,6 @@ export function SplashTransition({ children, startupReady }: SplashTransitionPro
   }, [nativeHidden]);
 
   useEffect(() => {
-    if (!nativeHidden || phase !== 'hold') return;
-
-    const timer = setTimeout(() => setForceReveal(true), MAX_HOLD_MS);
-    return () => clearTimeout(timer);
-  }, [nativeHidden, phase]);
-
-  useEffect(() => {
     if (!handoffReady || phase !== 'hold' || reduceMotion) return;
 
     const timer = setTimeout(() => setIntroReady(true), SPLASH_INTRO_MS);
@@ -106,45 +102,53 @@ export function SplashTransition({ children, startupReady }: SplashTransitionPro
     if (
       !handoffReady ||
       phase !== 'hold' ||
-      (!introReady && !forceReveal && !reduceMotion) ||
-      (!startupReady && !forceReveal)
+      (!introReady && !reduceMotion)
     ) {
       return;
     }
 
     const frame = requestAnimationFrame(() => {
-      const mode: SplashPigMode = reduceMotion
-        ? 'reduced'
-        : forceReveal
-          ? 'fade'
-          : 'story';
+      const mode: SplashPigMode = reduceMotion ? 'reduced' : 'story';
       const duration =
-        mode === 'story'
-          ? SPLASH_STORY_DURATION_MS
-          : mode === 'fade'
-            ? SPLASH_FADE_DURATION_MS
-            : SPLASH_REDUCED_EXIT_MS;
+        mode === 'story' ? SPLASH_STORY_DURATION_MS : SPLASH_REDUCED_EXIT_MS;
 
       setExitMode(mode);
       setPhase('exit');
       progress.set(
-        withTiming(1, { duration, easing: Easing.linear }, (finished) => {
-          if (finished) scheduleOnRN(finish);
-        })
+        withTiming(
+          SPLASH_HOLD_PROGRESS,
+          { duration: duration * SPLASH_HOLD_PROGRESS, easing: Easing.linear },
+          (finished) => {
+            if (finished) scheduleOnRN(holdAnimation);
+          }
+        )
       );
     });
 
     return () => cancelAnimationFrame(frame);
   }, [
-    finish,
-    forceReveal,
     handoffReady,
+    holdAnimation,
     introReady,
     phase,
     progress,
     reduceMotion,
-    startupReady,
   ]);
+
+  useEffect(() => {
+    if (!animationHeld || !startupReady || phase !== 'exit') return;
+
+    const duration =
+      exitMode === 'story'
+        ? SPLASH_STORY_DURATION_MS * (1 - SPLASH_HOLD_PROGRESS)
+        : SPLASH_REDUCED_EXIT_MS * (1 - SPLASH_HOLD_PROGRESS);
+
+    progress.set(
+      withTiming(1, { duration, easing: Easing.linear }, (finished) => {
+        if (finished) scheduleOnRN(finishAnimation);
+      })
+    );
+  }, [animationHeld, exitMode, finishAnimation, phase, progress, startupReady]);
 
   return (
     <View
