@@ -180,7 +180,12 @@ export function BankCaptureProvider({ children }: { children: React.ReactNode })
           await Notifications.scheduleNotificationAsync({
             content: {
               title: t('newPendingNotificationTitle'),
-              body: t('newPendingNotificationBody', { count: inserted + linked }),
+              body: t(
+                inserted + linked === 1
+                  ? 'newPendingNotificationBodyOne'
+                  : 'newPendingNotificationBody',
+                { count: inserted + linked }
+              ),
             },
             trigger: { channelId: 'pending' },
           }).catch(() => {});

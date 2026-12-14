@@ -1,6 +1,6 @@
 # Flux Balance
 
-Versión actual: **v2.5.7**.
+Versión actual: **v3.1.0**.
 
 Offline-first personal finance app built with Expo, React Native, and local SQLite.
 
@@ -24,8 +24,8 @@ Click any screenshot to see it at full size.
 
 ## Requirements
 
-- Node.js 22 or newer.
-- npm 10 or newer. The project uses `package-lock.json`; do not use pnpm.
+- Node.js 22.13 or newer.
+- pnpm 12 or newer. The project uses `pnpm-lock.yaml`; do not use npm or yarn.
 - Android Studio, a development build, or Expo Go for manual testing.
 
 ## Get started
@@ -33,13 +33,13 @@ Click any screenshot to see it at full size.
 1. Install dependencies
 
    ```bash
-   npm install
+   pnpm install
    ```
 
 2. Start the app
 
    ```bash
-   npm start
+   pnpm start
    ```
 
 In the output, you'll find options to open the app in a
@@ -53,16 +53,18 @@ You can start developing by editing the files inside the **src/app** directory. 
 
 ## Useful commands
 
-- `npm start`: Start the Expo dev server.
-- `npm run android`: Start on Android.
-- `npm run ios`: Start on iOS.
-- `npm run web`: Start on Web.
-- `npm exec expo install <package>`: Install SDK-compatible packages.
-- `npm run lint`: Lint code with Expo lint.
-- `npx tsc --noEmit`: Run the TypeScript check.
-- `npm test`: Run the `node:test` suite.
-- `npm run licenses:generate`: Regenerate the third-party license catalog.
-- `npm run icons:generate`: Regenerate the app icon set.
+- `pnpm start`: Start the Expo dev server.
+- `pnpm run android`: Start on Android.
+- `pnpm run ios`: Start on iOS.
+- `pnpm run web`: Start on Web.
+- `pnpm expo install <package>`: Install SDK-compatible packages.
+- `pnpm run lint`: Lint code with Expo lint.
+- `pnpm exec tsc --noEmit`: Run the TypeScript check.
+- `pnpm test`: Run the `node:test` suite.
+- `pnpm run licenses:generate`: Regenerate the third-party license catalog.
+- `pnpm run icons:generate`: Regenerate the app icon set.
+- `pnpm run aab:local`: Generate a local release AAB.
+- `pnpm run apk:local`: Generate a local release APK.
 
 ## Reminder notifications
 
@@ -82,13 +84,13 @@ Manual smoke test on a release APK:
 4. Revoke notification permission and confirm pending alerts are cancelled.
 5. Test a `ONCE` reminder and a monthly reminder that starts on the 31st.
 
-Generate a local Android release APK with `npm run apk:local`.
+Generate a local Android release APK with `pnpm run apk:local`.
 
 ## Tests
 
 The project uses Node's built-in test runner, not Jest. Test files are colocated with the code they cover and end in `.test.mjs`. Add every new test file to the `test` script in `package.json`.
 
-On Windows PowerShell, use `npm.cmd` and `npx.cmd` if script execution is restricted.
+On Windows PowerShell, use `pnpm.cmd` if script execution is restricted.
 
 ## Learn more
 

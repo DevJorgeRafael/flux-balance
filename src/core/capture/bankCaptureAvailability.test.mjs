@@ -25,10 +25,10 @@ function rule(overrides = {}) {
   };
 }
 
-test('en debug una regla sintética habilitada habilita la captura', () => {
+test('en debug una regla sintética habilitada habilita la captura sin packagePattern', () => {
   assert.equal(
     isCaptureEnabledInBuild({
-      rules: [rule({ synthetic: true })],
+      rules: [rule({ synthetic: true, packagePattern: '' })],
       isDebug: true,
       nativeAvailable: true,
       accessGranted: true,

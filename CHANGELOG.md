@@ -2,6 +2,20 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.1.0] - 2026-12-13
+
+### Cambiado
+
+- El proyecto usa pnpm con `pnpm-lock.yaml`, `nodeLinker: hoisted` y `packageManager` fijado; los scripts locales de AAB y APK se ejecutan con `pnpm run aab:local` y `pnpm run apk:local`.
+- El generador de licencias lee el lockfile de pnpm y la documentación de instalación usa pnpm.
+
+### Corregido
+
+- La captura vuelve a habilitarse con las reglas sintéticas de debug aunque no tengan `packagePattern`.
+- El aviso local de movimientos pendientes usa el singular cuando solo hay uno.
+- El splash nativo de Android usa el degradado como fondo de la ventana y oculta el logo y el fade nativos; el color obligatorio del splash del sistema se iguala al primer tono del degradado para reducir el destello inicial.
+- La animación del splash arranca en el primer frame de JS y solo espera a que estén listos los datos para revelar el home.
+
 ## [3.0.5] - 2026-12-13
 
 ### Cambiado

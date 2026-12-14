@@ -39,6 +39,7 @@ export const pendingTranslations = {
     pendingInstructions:
       'Toca un movimiento para revisarlo. Confirma para sumarlo al balance o descártalo para no contarlo.',
     newPendingNotificationTitle: 'Tienes movimientos por revisar',
+    newPendingNotificationBodyOne: '1 movimiento pendiente',
     newPendingNotificationBody: '{{count}} movimientos pendientes',
     confirmPending: 'Confirmar',
     discardPending: 'Descartar',
@@ -99,6 +100,7 @@ export const pendingTranslations = {
     pendingInstructions:
       'Tap a movement to review it. Confirm to add it to the balance or discard it.',
     newPendingNotificationTitle: 'Movements to review',
+    newPendingNotificationBodyOne: '1 pending movement',
     newPendingNotificationBody: '{{count}} pending movements',
     confirmPending: 'Confirm',
     discardPending: 'Discard',

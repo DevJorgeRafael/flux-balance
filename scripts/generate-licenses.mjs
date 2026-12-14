@@ -1,16 +1,14 @@
+import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const lockPath = join(root, 'package-lock.json');
 const vendoredPath = join(root, 'src', 'constants', 'vendoredLicenses.json');
 const outputPath = join(root, 'src', 'constants', 'thirdPartyLicenses.json');
 const LICENSE_FILE_PATTERN = /^(licen[cs]e|copying)([.-].*)?$/i;
 const COMBINED_LICENSE_PATTERN = /\b(?:AND|OR)\b|[()]/;
-const NODE_MODULES_SEGMENT = 'node_modules/';
 
-const lock = JSON.parse(readFileSync(lockPath, 'utf8'));
 const packageMap = new Map();
 
 function normalizeLicense(value) {
@@ -26,38 +24,68 @@ function normalizeLicense(value) {
 
 function readDeclaredLicense(location) {
   try {
-    const pkg = JSON.parse(readFileSync(join(root, location, 'package.json'), 'utf8'));
+    const pkg = JSON.parse(readFileSync(join(resolve(root, location), 'package.json'), 'utf8'));
     return normalizeLicense(pkg.license) || normalizeLicense(pkg.licenses);
   } catch {
     return '';
   }
 }
 
-for (const [location, entry] of Object.entries(lock.packages ?? {})) {
-  if (!location || entry.dev || entry.link || !entry.version) continue;
+const pnpmCommand =
+  process.platform === 'win32' ? 'pnpm.cmd list' : 'pnpm list';
+const installed = JSON.parse(
+  execSync(`${pnpmCommand} --prod --json --depth Infinity`, {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  })
+);
+const visited = new Set();
 
-  const markerIndex = location.lastIndexOf(NODE_MODULES_SEGMENT);
-  if (markerIndex < 0) continue;
+function addPackage(name, entry) {
+  if (!entry || typeof entry !== 'object') return;
 
-  const name = entry.name ?? location.slice(markerIndex + NODE_MODULES_SEGMENT.length);
-  if (!name) continue;
+  const version = entry.version;
+  const location = entry.path;
+  if (version && location) {
+    const visitKey = `${name}\u0000${version}\u0000${location}`;
+    if (!visited.has(visitKey)) {
+      visited.add(visitKey);
 
-  const license = normalizeLicense(entry.license) || readDeclaredLicense(location);
-  if (!license) continue;
+      const license = readDeclaredLicense(location);
+      if (license) {
+        const key = `${name}\u0000${version}\u0000${license}`;
+        const existing = packageMap.get(key);
 
-  const key = `${name}\u0000${entry.version}\u0000${license}`;
-  const existing = packageMap.get(key);
-  const packagePath = join(root, location);
+        if (existing) {
+          if (!existing.paths.includes(location)) existing.paths.push(location);
+        } else {
+          packageMap.set(key, { name, version, license, paths: [location] });
+        }
+      }
+    }
+  }
 
-  if (existing) {
-    if (!existing.paths.includes(packagePath)) existing.paths.push(packagePath);
-  } else {
-    packageMap.set(key, {
-      name,
-      version: entry.version,
-      license,
-      paths: [packagePath],
-    });
+  for (const [dependencyName, dependency] of Object.entries(
+    entry.dependencies ?? {}
+  )) {
+    addPackage(dependencyName, dependency);
+  }
+  for (const [dependencyName, dependency] of Object.entries(
+    entry.optionalDependencies ?? {}
+  )) {
+    addPackage(dependencyName, dependency);
+  }
+}
+
+for (const rootPackage of installed) {
+  for (const [name, dependency] of Object.entries(rootPackage.dependencies ?? {})) {
+    addPackage(name, dependency);
+  }
+  for (const [name, dependency] of Object.entries(
+    rootPackage.optionalDependencies ?? {}
+  )) {
+    addPackage(name, dependency);
   }
 }
 

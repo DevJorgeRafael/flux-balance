@@ -11,6 +11,7 @@ expo-env.d.ts
 
 # Native
 .kotlin/
+modules/*/android/build/
 *.orig.*
 *.jks
 *.keystore
@@ -25,6 +26,7 @@ credentials.json
 
 # debug
 npm-debug.*
+pnpm-debug.*
 yarn-debug.*
 yarn-error.*
 

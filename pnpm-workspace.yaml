@@ -1,0 +1,5 @@
+nodeLinker: hoisted
+
+permissions:
+  expo-sqlite:
+    skills: false

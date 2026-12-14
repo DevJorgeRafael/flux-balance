@@ -4,6 +4,14 @@ Estas pruebas se hacen en el celular secundario o en un AVD con un development b
 
 Estado de ejecución: **probado en Xiaomi M2101K7BL, Android 13** o **no probado** se indica en cada caso.
 
+Ejecución del 14/12/2026 con development build y `FLUX_BANK_CAPTURE_ENABLED=1`:
+
+- Se corrigió el gate de disponibilidad: una regla sintética de debug sin `packagePattern` vuelve a habilitar la captura.
+- El permiso de notificaciones se concedió por adb, pero MIUI bloqueó el enlace del listener hasta activar **Autoinicio** para Flux Balance. En ese equipo, sin autoinicio, `NotificationListenerService` no se conecta aunque el permiso aparezca concedido.
+- Se verificaron: compra sintética en primer plano, doble drenaje tras reinicio, notificación no reconocida, revocación de acceso, evento recibido con la app cerrada, aviso local con el interruptor activo y singular del texto del aviso.
+- No se crearon movimientos ni cambió el saldo: la tabla `transactions` se mantuvo en 29 filas durante todas las pruebas.
+- Quedan sin probar en dispositivo: reinicio del celular, notificación real de un banco y TTL de 10 minutos.
+
 ## Cola local y confirmación
 
 El evento se conserva en la cola privada hasta que la base de datos confirma el movimiento pendiente. Si el drenaje no puede confirmarlo, se reintenta un número limitado de veces; agotados esos reintentos el evento se descarta sin guardar el texto de la notificación. `POST_NOTIFICATIONS` no participa en la captura: dentro de esta función solo habilita el aviso local opcional de movimientos pendientes.
@@ -109,8 +117,8 @@ adb shell "cmd notification post -S bigtext -t 'Banco Pichincha' fixture_revocad
 
 - **Qué hacer:** forzar la detención de la app desde Ajustes del sistema o “recientes”, enviar una notificación y abrir la app.
 - **Debe pasar (diseño):** el evento debería quedar en la cola privada y drenarse al abrir.
-- **Resultado observado:** en Xiaomi M2101K7BL, Android 13, el listener aparecía enlazado pero el evento **no llegó a la cola**; no se creó pendiente. Para mitigarlo: Ajustes → Aplicaciones → Flux Balance → Autoinicio activado y Batería en “Sin restricciones”. No se promete que funcione en todos los equipos.
-- **Estado:** limitación conocida, no probado con éxito.
+- **Resultado observado:** en Xiaomi M2101K7BL, Android 13, el listener aparecía autorizado pero MIUI rechazaba el enlace (`AutStartManagerService: Reject service`) hasta activar Ajustes → Aplicaciones → Flux Balance → Autoinicio. Con autoinicio activado, el evento se guardó en `app_notification_events/events` y se transformó en pendiente al abrir la app.
+- **Estado:** probado con éxito en Xiaomi M2101K7BL, Android 13 con autoinicio activado. No se promete que funcione en todos los equipos; batería sin restricciones sigue siendo recomendable.
 
 ### Doble drenaje
 
@@ -130,7 +138,7 @@ adb shell "cmd notification post -S bigtext -t 'Banco Pichincha' fixture_revocad
 - **Qué hacer:** entrar a Ajustes → Captura de notificaciones; dejar el interruptor apagado, enviar una notificación y comprobar que no aparece el aviso “Tienes movimientos por revisar”. Encenderlo y repetir.
 - **Debe pasar:** con el interruptor apagado no hay notificación local; con él encendido aparece al crear pendientes.
 - **Estado en la app:** el interruptor arranca apagado y se conserva.
-- **Resultado:** probado en Xiaomi M2101K7BL, Android 13. Con el interruptor apagado no apareció el aviso; `app_settings` no tenía la clave `pendingNotificationEnabled`.
+- **Resultado:** probado en Xiaomi M2101K7BL, Android 13. Con el interruptor apagado no apareció el aviso; al activarlo, el switch quedó `checked=true` y apareció la notificación local en el canal `pending` con título “Tienes movimientos por revisar” y cuerpo en singular. `POST_NOTIFICATIONS` se concedió por adb para esta prueba.
 
 ### Pichincha sintético solo en debug
 

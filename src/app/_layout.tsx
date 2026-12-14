@@ -62,7 +62,7 @@ function cleanupExportCacheInBackground() {
 }
 
 if (!isRunningInExpoGo()) {
-  SplashScreen.setOptions({ duration: SPLASH_NATIVE_FADE_MS, fade: true });
+  SplashScreen.setOptions({ duration: SPLASH_NATIVE_FADE_MS, fade: false });
 }
 SplashScreen.preventAutoHideAsync();
 
@@ -141,7 +141,7 @@ function RootNavigator({
   preferences,
   startupReady,
 }: {
-  preferences: StartupPreferences;
+  preferences: StartupPreferences | null;
   startupReady: boolean;
 }) {
   const insets = useSafeAreaInsets();
@@ -153,29 +153,34 @@ function RootNavigator({
   const setCurrencyCode = useCurrencyStore((state) => state.setCode);
 
   useEffect(() => {
+    if (!preferences) return;
     setThemePreference(preferences.themePreference);
-  }, [preferences.themePreference, setThemePreference]);
+  }, [preferences, setThemePreference]);
 
   useEffect(() => {
+    if (!preferences) return;
     setLanguagePreference(preferences.languagePreference);
-  }, [preferences.languagePreference, setLanguagePreference]);
+  }, [preferences, setLanguagePreference]);
 
   useEffect(() => {
+    if (!preferences) return;
     setCurrencyCode(preferences.currency);
-  }, [preferences.currency, setCurrencyCode]);
+  }, [preferences, setCurrencyCode]);
 
   useEffect(() => {
+    if (!preferences) return;
     useHomeCardsStore.getState().hydrate(preferences.homeCardVisibility);
-  }, [preferences.homeCardVisibility]);
+  }, [preferences]);
 
   useEffect(() => {
+    if (!preferences) return;
     useLockStore
       .getState()
       .hydrate(
         preferences.securityLockEnabled,
         preferences.screenCaptureProtectionEnabled
       );
-  }, [preferences.securityLockEnabled, preferences.screenCaptureProtectionEnabled]);
+  }, [preferences]);
 
   useEffect(() => {
     let previous = useHomeCardsStore.getState().visibility;
@@ -208,12 +213,18 @@ function RootNavigator({
       mode={themePreference}
       onModeChange={handleModeChange}
     >
-      <RootWithTheme startupReady={startupReady} />
+      <RootWithTheme preferences={preferences} startupReady={startupReady} />
     </LocalizedUIProvider>
   );
 }
 
-function RootWithTheme({ startupReady }: { startupReady: boolean }) {
+function RootWithTheme({
+  preferences,
+  startupReady,
+}: {
+  preferences: StartupPreferences | null;
+  startupReady: boolean;
+}) {
   const { isDark } = useThemeMode();
   const colors = useColors();
 
@@ -242,30 +253,32 @@ function RootWithTheme({ startupReady }: { startupReady: boolean }) {
       <ThemeProvider value={navigationTheme}>
         <DashboardProvider>
           <SplashTransition startupReady={startupReady}>
-            <AppLockGate startupReady={startupReady}>
-              <Suspense fallback={null}>
-                <ReminderNotificationsProvider>
-                  <BankCaptureProvider>
-                    <SafeAreaView
-                      edges={['left', 'right']}
-                      style={{ flex: 1, backgroundColor: colors.background }}
-                    >
-                      <CategoryCreationNavigator />
-                      <Stack
-                        screenOptions={{
-                          headerShown: false,
-                          animation: 'slide_from_right',
-                          gestureEnabled: true,
-                          contentStyle: { backgroundColor: colors.background },
-                        }}
+            {preferences ? (
+              <AppLockGate startupReady={startupReady}>
+                <Suspense fallback={null}>
+                  <ReminderNotificationsProvider>
+                    <BankCaptureProvider>
+                      <SafeAreaView
+                        edges={['left', 'right']}
+                        style={{ flex: 1, backgroundColor: colors.background }}
                       >
-                        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                      </Stack>
-                    </SafeAreaView>
-                  </BankCaptureProvider>
-                </ReminderNotificationsProvider>
-              </Suspense>
-            </AppLockGate>
+                        <CategoryCreationNavigator />
+                        <Stack
+                          screenOptions={{
+                            headerShown: false,
+                            animation: 'slide_from_right',
+                            gestureEnabled: true,
+                            contentStyle: { backgroundColor: colors.background },
+                          }}
+                        >
+                          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                        </Stack>
+                      </SafeAreaView>
+                    </BankCaptureProvider>
+                  </ReminderNotificationsProvider>
+                </Suspense>
+              </AppLockGate>
+            ) : null}
           </SplashTransition>
         </DashboardProvider>
       </ThemeProvider>
@@ -357,13 +370,12 @@ function RootLayoutContent() {
     );
   }
 
-  if (preferences === null) {
-    return <SafeAreaProvider />;
-  }
-
   return (
     <SafeAreaProvider>
-      <RootNavigator preferences={preferences} startupReady />
+      <RootNavigator
+        preferences={preferences}
+        startupReady={preferences !== null && !startupError}
+      />
     </SafeAreaProvider>
   );
 }
