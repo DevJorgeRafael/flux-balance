@@ -1,4 +1,4 @@
-export const SPLASH_NATIVE_FADE_MS = 60;
+export const SPLASH_NATIVE_FADE_MS = 0;
 export const NATIVE_HANDOFF_MS = 0;
 export const SPLASH_INTRO_MS = 80;
 export const SPLASH_STORY_DURATION_MS = 2600;

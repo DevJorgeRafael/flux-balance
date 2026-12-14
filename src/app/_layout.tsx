@@ -62,7 +62,7 @@ function cleanupExportCacheInBackground() {
 }
 
 if (!isRunningInExpoGo()) {
-  SplashScreen.setOptions({ duration: SPLASH_NATIVE_FADE_MS, fade: true });
+  SplashScreen.setOptions({ duration: SPLASH_NATIVE_FADE_MS, fade: false });
 }
 SplashScreen.preventAutoHideAsync();
 

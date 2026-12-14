@@ -38,6 +38,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/withSplashGradient.js",
       [
         "expo-splash-screen",
         {
