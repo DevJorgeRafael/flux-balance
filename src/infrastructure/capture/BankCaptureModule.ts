@@ -39,7 +39,7 @@ function getNative(): NativeCaptureModule | null {
 
 export const bankCaptureModule = {
   isAvailable(): boolean {
-    return getNative() !== null;
+    return getNative()?.isAvailable() ?? false;
   },
   isAccessGranted(): boolean {
     return getNative()?.isAccessGranted() ?? false;
