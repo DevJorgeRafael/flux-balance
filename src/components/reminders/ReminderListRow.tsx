@@ -64,12 +64,12 @@ export function ReminderListRow({
       <View
         style={[
           styles.iconCircle,
-          { backgroundColor: isIncome ? colors.successSoft : colors.errorSoft },
+          { backgroundColor: isIncome ? colors.successSoft : colors.expenseSoft },
         ]}
       >
         <Icon
           size={18}
-          color={isIncome ? colors.successText : colors.errorText}
+          color={isIncome ? colors.successText : colors.expenseText}
           strokeWidth={2.4}
         />
       </View>

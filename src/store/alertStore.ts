@@ -79,7 +79,7 @@ export const useAlertStore = create<AlertState>((set, get) => ({
           },
           {
             text: options.confirmText ?? 'OK',
-            variant: options.destructive ? 'destructive' : 'primary',
+            variant: 'primary',
             style: options.destructive ? 'destructive' : 'default',
             onPress: () => get().resolve(true),
           },

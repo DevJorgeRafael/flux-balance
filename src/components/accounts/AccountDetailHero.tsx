@@ -100,12 +100,12 @@ export function AccountDetailHero({ account, totalIn, totalOut }: AccountDetailH
           <View style={[styles.flowDivider, { backgroundColor: colors.border }]} />
 
           <View style={styles.flowItem}>
-            <View style={[styles.flowIconDot, { backgroundColor: colors.errorSoft }]}>
-              <Minus size={12} color={colors.errorText} strokeWidth={3} />
+            <View style={[styles.flowIconDot, { backgroundColor: colors.expenseSoft }]}>
+              <Minus size={12} color={colors.expenseText} strokeWidth={3} />
             </View>
             <View>
               <Text style={[styles.flowLabel, { color: colors.textLight }]}>{t('totalSpent')}</Text>
-              <Text style={[styles.flowValue, { color: colors.errorText }]}>
+              <Text style={[styles.flowValue, { color: colors.expenseText }]}>
                 {format(totalOut)}
               </Text>
             </View>

@@ -66,7 +66,7 @@ function SummaryRow({ label, value, hint }: SummaryRowProps) {
 interface DialogButtonProps {
   label: string;
   onPress: () => void;
-  variant: 'secondary' | 'destructive';
+  variant: 'secondary' | 'primary';
   disabled?: boolean;
   loading?: boolean;
 }
@@ -79,10 +79,8 @@ function DialogButton({
   loading = false,
 }: DialogButtonProps) {
   const colors = useColors();
-  const backgroundColor =
-    variant === 'destructive' ? colors.error : colors.surfaceMuted;
-  const textColor =
-    variant === 'destructive' ? colors.onError : colors.text;
+  const backgroundColor = variant === 'primary' ? colors.primary : 'transparent';
+  const textColor = variant === 'primary' ? colors.onPrimary : colors.text;
 
   return (
     <Pressable
@@ -175,24 +173,28 @@ export function ImportBackupModal({
             showsVerticalScrollIndicator={false}
           >
             <Card style={styles.dialog}>
-              <View
-                style={[
-                  styles.iconCircle,
-                  { backgroundColor: hasErrors ? colors.errorSoft : colors.primarySoft },
-                ]}
-              >
-                {hasErrors ? (
-                  <CircleAlert size={22} color={colors.errorText} strokeWidth={2.2} />
-                ) : (
-                  <TriangleAlert size={22} color={colors.primaryText} strokeWidth={2.2} />
-                )}
+              <View style={styles.header}>
+                <View
+                  style={[
+                    styles.iconCircle,
+                    { backgroundColor: hasErrors ? colors.errorSoft : colors.primarySoft },
+                  ]}
+                >
+                  {hasErrors ? (
+                    <CircleAlert size={22} color={colors.errorText} strokeWidth={2.2} />
+                  ) : (
+                    <TriangleAlert size={22} color={colors.primaryText} strokeWidth={2.2} />
+                  )}
+                </View>
+                <Text style={[styles.title, { color: colors.text }]}>
+                  {hasErrors
+                    ? t('backupImportErrorsTitle')
+                    : t('backupImportSummaryTitle')}
+                </Text>
               </View>
 
               {hasErrors ? (
                 <>
-                  <Text style={[styles.title, { color: colors.text }]}>
-                    {t('backupImportErrorsTitle')}
-                  </Text>
                   <Text style={[styles.message, { color: colors.textLight }]}>
                     {t('backupImportErrorsMessage')}
                   </Text>
@@ -233,9 +235,6 @@ export function ImportBackupModal({
                 </>
               ) : (
                 <>
-                  <Text style={[styles.title, { color: colors.text }]}>
-                    {t('backupImportSummaryTitle')}
-                  </Text>
                   <Text style={[styles.message, { color: colors.textLight }]}>
                     {t('backupImportSummaryMessage')}
                   </Text>
@@ -289,17 +288,17 @@ export function ImportBackupModal({
 
                   <View style={styles.actions}>
                     <DialogButton
+                      label={t('backupImportReplace')}
+                      onPress={onConfirm}
+                      variant="primary"
+                      disabled={isImporting}
+                      loading={isImporting}
+                    />
+                    <DialogButton
                       label={t('cancel')}
                       onPress={handleClose}
                       variant="secondary"
                       disabled={isImporting}
-                    />
-                    <DialogButton
-                      label={t('backupImportReplace')}
-                      onPress={onConfirm}
-                      variant="destructive"
-                      disabled={isImporting}
-                      loading={isImporting}
                     />
                   </View>
                 </>
@@ -337,19 +336,25 @@ const styles = StyleSheet.create({
   dialog: {
     padding: spacing.xxl,
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
   iconCircle: {
     width: 44,
     height: 44,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.lg,
   },
   title: {
+    flex: 1,
     fontSize: fontSize.xl,
     fontWeight: '800',
     letterSpacing: -0.3,
-    marginBottom: spacing.sm,
+    textAlign: 'left',
   },
   message: {
     fontSize: fontSize.md,
@@ -406,12 +411,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   actions: {
-    flexDirection: 'row',
     gap: spacing.md,
-    marginTop: spacing.xxl,
+    marginTop: spacing.lg,
   },
   button: {
-    flex: 1,
+    width: '100%',
     minHeight: 48,
     borderRadius: radius.xl,
     alignItems: 'center',

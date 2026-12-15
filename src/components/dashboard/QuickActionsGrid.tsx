@@ -48,7 +48,7 @@ export function QuickActionsGrid({ onOpenTransactionModal }: QuickActionsGridPro
 
       {/* Botón Gasto */}
       <AnimatedPressable
-        style={[styles.primaryActionBtn, { backgroundColor: colors.error }, expenseStyle]}
+        style={[styles.primaryActionBtn, { backgroundColor: colors.expense }, expenseStyle]}
         onPressIn={() => expenseScale.set(withTiming(0.96, { duration: 100 }))}
         onPressOut={() => expenseScale.set(withTiming(1, { duration: 100 }))}
         onPress={() => onOpenTransactionModal('EXPENSE')}
@@ -56,9 +56,9 @@ export function QuickActionsGrid({ onOpenTransactionModal }: QuickActionsGridPro
         accessibilityLabel={t('addExpense')}
       >
         <View style={[styles.actionIconCircle, { backgroundColor: colors.onAccentMuted }]}>
-          <Minus size={20} color={colors.onError} strokeWidth={2.5} />
+          <Minus size={20} color={colors.onExpense} strokeWidth={2.5} />
         </View>
-        <Text style={[styles.primaryActionText, { color: colors.onError }]}>{t('addExpense')}</Text>
+        <Text style={[styles.primaryActionText, { color: colors.onExpense }]}>{t('addExpense')}</Text>
       </AnimatedPressable>
     </View>
   );

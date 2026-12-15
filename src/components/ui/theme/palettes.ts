@@ -27,6 +27,11 @@ export interface ThemeColors {
   successSoft: string;
   successText: string;
 
+  expense: string;
+  onExpense: string;
+  expenseSoft: string;
+  expenseText: string;
+
   error: string;
   onError: string;
   errorSoft: string;
@@ -114,10 +119,15 @@ export const lightPalette: ThemeColors = {
   successSoft: '#ecfdf5',
   successText: '#065f46',
 
-  error: '#be123c',
+  expense: '#dc2626',
+  onExpense: '#ffffff',
+  expenseSoft: '#fee2e2',
+  expenseText: '#b91c1c',
+
+  error: '#9f1d1d',
   onError: '#ffffff',
-  errorSoft: '#fff1f2',
-  errorText: '#9f1239',
+  errorSoft: '#fee2e2',
+  errorText: '#b91c1c',
 
   warning: '#f59e0b',
   onWarning: '#451a03',
@@ -168,11 +178,15 @@ export const darkPalette: ThemeColors = {
   successSoft: 'rgba(16, 185, 129, 0.16)',
   successText: '#34d399',
 
-  // Rojo coral vibrante
-  error: '#be123c',
-  onError: '#fff1f2',
-  errorSoft: 'rgba(244, 63, 94, 0.16)',
-  errorText: '#fb7185',
+  expense: '#dc2626',
+  onExpense: '#ffffff',
+  expenseSoft: 'rgba(248, 113, 113, 0.16)',
+  expenseText: '#fca5a5',
+
+  error: '#9f1d1d',
+  onError: '#ffffff',
+  errorSoft: 'rgba(248, 113, 113, 0.16)',
+  errorText: '#fca5a5',
 
   warning: '#fbbf24',
   onWarning: '#451a03',
