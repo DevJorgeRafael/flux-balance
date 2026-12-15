@@ -1,10 +1,9 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Check from 'lucide-react-native/icons/check';
-import { IconButton } from '@/components/ui/atoms/IconButton';
-import { spacing, useColors, useInsets } from '@/components/ui/theme';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
+import { fontWeight, spacing, useColors, useInsets } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { CURRENCIES } from '@/core/constants/currencies';
 import { useCurrency } from '@/core/currency/useCurrency';
@@ -23,19 +22,7 @@ export default function CurrencySelectorScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <View style={styles.topHeader}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => router.back()}
-        />
-
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('currency')}
-        </Text>
-
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={t('currency')} />
 
       <ScrollView
         contentContainerStyle={styles.content}
@@ -82,25 +69,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 14,
-  },
-  headerTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    marginHorizontal: 12,
-  },
-  headerSpacer: {
-    width: 40,
-  },
   content: {
     paddingHorizontal: 24,
     paddingBottom: 32,
@@ -122,7 +90,7 @@ const styles = StyleSheet.create({
   code: {
     width: 52,
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: fontWeight.extraBold,
     letterSpacing: -0.2,
   },
   name: {

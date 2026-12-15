@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import { Button } from '@/components/ui/atoms/Button';
-import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { spacing, useColors, useInsets } from '@/components/ui/theme';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
 import { useCurrency } from '@/core/currency/useCurrency';
@@ -56,17 +54,7 @@ export default function SimulatorScreen() {
         { backgroundColor: colors.background, paddingTop: insets.top },
       ]}
     >
-      <View style={styles.header}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => router.back()}
-        />
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('simulator')}
-        </Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={t('simulator')} />
 
       <ScrollView
         contentContainerStyle={[
@@ -172,20 +160,6 @@ function ResultRow({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: spacing.md,
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  headerSpacer: { width: 40 },
   content: { padding: spacing.lg, gap: spacing.md },
   intro: { fontSize: 13 },
   fieldGroup: { gap: spacing.sm },

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { radius, spacing, useColors } from '@/components/ui/theme';
+import { fontSize, fontWeight, radius, spacing, useColors } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { useCurrency } from '@/core/currency/useCurrency';
@@ -106,21 +106,21 @@ const styles = StyleSheet.create({
   },
   option: {
     flex: 1,
-    minHeight: 58,
+    minHeight: spacing.xxxl + spacing.xxl + spacing.xxs,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xxs,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.xxl,
+    borderRadius: radius.lg,
   },
   optionLabel: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.bold,
   },
   optionAmount: {
     maxWidth: '100%',
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.extraBold,
     letterSpacing: -0.2,
   },
   pressed: {

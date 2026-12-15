@@ -11,7 +11,14 @@ import X from 'lucide-react-native/icons/x';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { AccountType } from '@/core/models/account';
-import { useColors, useThemeMode } from '@/components/ui/theme';
+import {
+  fontSize,
+  fontWeight,
+  radius,
+  spacing,
+  useColors,
+  useThemeMode,
+} from '@/components/ui/theme';
 import { Button } from '@/components/ui/atoms/Button';
 import { HelpButton } from '@/components/ui/HelpButton';
 import { SqliteAccountRepository } from '@/infrastructure/repositories';
@@ -220,7 +227,7 @@ export function CreateAccountModal({
             <TextInput
               style={[
                 styles.formTextInput,
-                { backgroundColor: colors.inputBackground, color: colors.text, borderColor: colors.border },
+                { backgroundColor: colors.inputBackground, color: colors.text },
               ]}
               placeholder={t('accountNamePlaceholder')}
               placeholderTextColor={colors.textLight}
@@ -238,7 +245,7 @@ export function CreateAccountModal({
             <TextInput
               style={[
                 styles.formTextInput,
-                { backgroundColor: colors.inputBackground, color: colors.text, borderColor: colors.border },
+                { backgroundColor: colors.inputBackground, color: colors.text },
               ]}
               placeholder="0.00"
               placeholderTextColor={colors.textLight}
@@ -262,7 +269,7 @@ export function CreateAccountModal({
                 <TextInput
                   style={[
                     styles.formTextInput,
-                    { backgroundColor: colors.inputBackground, color: colors.text, borderColor: colors.border },
+                    { backgroundColor: colors.inputBackground, color: colors.text },
                   ]}
                   placeholder={
                     accType === 'FLEXIBLE_SAVINGS'
@@ -364,13 +371,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   formTextInput: {
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 15,
-    fontWeight: '600',
-    marginTop: 4,
+    minHeight: 52,
+    borderRadius: radius.xl,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+    marginTop: spacing.xs,
   },
   termMonthsRow: {
     flexDirection: 'row',

@@ -3,10 +3,9 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Bell from 'lucide-react-native/icons/bell';
 import FileSpreadsheet from 'lucide-react-native/icons/file-spreadsheet';
 import Info from 'lucide-react-native/icons/info';
-import X from 'lucide-react-native/icons/x';
-import { IconButton } from '@/components/ui/atoms/IconButton';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
 import { Card } from '@/components/ui/Card';
+import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
 import { SettingsRow } from '@/components/settings/SettingsRow';
 import { spacing, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -35,19 +34,7 @@ export function PendingOptionsSheet({
       maxHeight="80%"
       bottomPaddingExtra={16}
     >
-      <View style={styles.header}>
-        <Text
-          style={[styles.title, { color: colors.text }]}
-          numberOfLines={2}
-        >
-          {t('pendingOptions')}
-        </Text>
-        <IconButton
-          icon={<X size={20} color={colors.textLight} strokeWidth={2} />}
-          accessibilityLabel={t('close')}
-          onPress={onClose}
-        />
-      </View>
+      <SheetHeader title={t('pendingOptions')} onClose={onClose} />
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <Card style={styles.card}>
@@ -93,20 +80,6 @@ export function PendingOptionsSheet({
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    marginBottom: spacing.md,
-  },
-  title: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 20,
-    fontWeight: '800',
-    lineHeight: 25,
-  },
   card: {
     paddingHorizontal: 0,
     paddingVertical: 0,

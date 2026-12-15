@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -12,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import { Button } from '@/components/ui/atoms/Button';
 import { Card } from '@/components/ui/Card';
 import {
   fontSize,
@@ -33,49 +33,6 @@ interface AccountDeleteModalProps {
   summary: AccountDeletionSummary | null;
   onClose: () => void;
   onConfirm: () => Promise<void>;
-}
-
-interface DialogButtonProps {
-  label: string;
-  onPress: () => void;
-  variant: 'secondary' | 'primary';
-  disabled?: boolean;
-  loading?: boolean;
-}
-
-function DialogButton({
-  label,
-  onPress,
-  variant,
-  disabled = false,
-  loading = false,
-}: DialogButtonProps) {
-  const colors = useColors();
-  const backgroundColor = variant === 'primary' ? colors.primary : 'transparent';
-  const textColor = variant === 'primary' ? colors.onPrimary : colors.text;
-
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor },
-        variant === 'secondary' && { borderWidth: 1, borderColor: colors.border },
-        disabled && !loading && styles.buttonDisabled,
-        pressed && !disabled && styles.buttonPressed,
-      ]}
-    >
-      {loading ? (
-        <ActivityIndicator color={textColor} />
-      ) : (
-        <Text style={[styles.buttonLabel, { color: textColor }]}>{label}</Text>
-      )}
-    </Pressable>
-  );
 }
 
 export function AccountDeleteModal({
@@ -187,16 +144,20 @@ export function AccountDeleteModal({
                   </Text>
 
                   <View style={styles.actions}>
-                    <DialogButton
-                      label={t('resetDataContinue')}
+                    <Button
+                      title={t('resetDataContinue')}
                       onPress={() => setStep('confirm')}
                       variant="primary"
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
-                    <DialogButton
-                      label={t('cancel')}
+                    <Button
+                      title={t('cancel')}
                       onPress={handleClose}
-                      variant="secondary"
+                      variant="surfaceOutline"
                       disabled={isDeleting}
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
                   </View>
                 </>
@@ -237,18 +198,22 @@ export function AccountDeleteModal({
                   />
 
                   <View style={styles.actions}>
-                    <DialogButton
-                      label={t('deleteAccount')}
+                    <Button
+                      title={t('deleteAccount')}
                       onPress={() => void handleConfirm()}
                       variant="primary"
                       disabled={!canDelete}
                       loading={isDeleting}
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
-                    <DialogButton
-                      label={t('goBack')}
+                    <Button
+                      title={t('goBack')}
                       onPress={handleBackToWarning}
-                      variant="secondary"
+                      variant="surfaceOutline"
                       disabled={isDeleting}
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
                   </View>
                 </>
@@ -328,20 +293,5 @@ const styles = StyleSheet.create({
   },
   button: {
     width: '100%',
-    minHeight: 48,
-    borderRadius: radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-  },
-  buttonDisabled: {
-    opacity: 0.45,
-  },
-  buttonPressed: {
-    opacity: 0.75,
-  },
-  buttonLabel: {
-    fontSize: fontSize.md,
-    fontWeight: '800',
   },
 });

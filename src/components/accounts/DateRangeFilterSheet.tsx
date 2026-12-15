@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import X from 'lucide-react-native/icons/x';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/atoms/Button';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
 import { DatePicker, type DateRange } from '@/components/ui/organisms/DatePicker';
+import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
 import { spacing, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
@@ -32,17 +32,7 @@ export function DateRangeFilterSheet({
       maxHeight="90%"
       bottomPaddingExtra={16}
     >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>{t('dateRangeTitle')}</Text>
-        <Pressable
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t('close')}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-        >
-          <X size={22} color={colors.textLight} strokeWidth={2} />
-        </Pressable>
-      </View>
+      <SheetHeader title={t('dateRangeTitle')} onClose={onClose} />
 
       <ScrollView
         bounces={false}
@@ -77,16 +67,6 @@ export function DateRangeFilterSheet({
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.sm,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '800',
-  },
   content: {
     paddingBottom: spacing.xl,
   },

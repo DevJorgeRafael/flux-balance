@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import X from 'lucide-react-native/icons/x';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
-import { useColors } from '@/components/ui/theme';
+import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
+import { spacing } from '@/components/ui/theme';
 import { TransactionFormFields } from '@/components/transactions/TransactionFormFields';
 import { resolveTransactionFormSelection } from '@/components/transactions/transactionFormState';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
@@ -67,7 +67,6 @@ export function CreateTransactionModal({
   onTransactionCreated,
   blurTarget,
 }: CreateTransactionModalProps) {
-  const colors = useColors();
   const { currency, format, locale } = useCurrency();
   const { t } = useTranslation();
   const submittingRef = useRef(false);
@@ -407,31 +406,24 @@ export function CreateTransactionModal({
       onClose={onClose}
       blurTarget={blurTarget}
       maxHeight="92%"
+      bottomPaddingExtra={16}
     >
-      <View style={styles.modalTopBar}>
-        <Text style={[styles.modalHeading, { color: colors.text }]}>
-          {formValues.type === 'INCOME'
+      <SheetHeader
+        title={
+          formValues.type === 'INCOME'
             ? t('registerIncome')
             : formValues.type === 'TRANSFER'
               ? t('registerTransfer')
-              : t('registerExpense')}
-        </Text>
-        <Pressable
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t('close')}
-          hitSlop={14}
-          style={({ pressed }) => pressed && styles.pressed}
-        >
-          <X size={22} color={colors.textLight} strokeWidth={2} />
-        </Pressable>
-      </View>
+              : t('registerExpense')
+        }
+        onClose={onClose}
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         style={{ flexGrow: 0 }}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={styles.form}
       >
         <TransactionFormFields
           values={formValues}
@@ -463,20 +455,10 @@ export function CreateTransactionModal({
 }
 
 const styles = StyleSheet.create({
-  modalTopBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  modalHeading: {
-    fontSize: 20,
-    fontWeight: '800',
+  form: {
+    paddingBottom: spacing.xl,
   },
   submitTransactionButton: {
-    marginTop: 20,
-  },
-  pressed: {
-    opacity: 0.85,
+    marginTop: spacing.xl,
   },
 });

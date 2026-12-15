@@ -8,11 +8,10 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Pencil from 'lucide-react-native/icons/pencil';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
-import { IconButton } from '@/components/ui/atoms/IconButton';
-import { useColors, useInsets } from '@/components/ui/theme';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
+import { fontWeight, useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { canEditTransaction } from '@/core/services/transaction-edit';
 import { useDashboard } from '@/context/DashboardContext';
@@ -129,41 +128,33 @@ export default function TransactionDetailScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      {/* Top Header */}
-      <View style={styles.topHeader}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => router.back()}
-        />
-
-        <Text style={[styles.headerTitle, { color: colors.text }]}>{t('movementDetail')}</Text>
-
-        {canEditTransaction(transaction) ? (
-          <Pressable
-            style={({ pressed }) => [
-              styles.iconAction,
-              pressed && styles.pressed,
-              isDeleting && styles.disabled,
-            ]}
-            onPress={() =>
-              router.push({
-                pathname: '/transaction/edit',
-                params: { id: transaction.id },
-              })
-            }
-            accessibilityRole="button"
-            accessibilityLabel={t('editMovement')}
-            accessibilityState={{ disabled: isDeleting }}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            disabled={isDeleting}
-          >
-            <Pencil size={18} color={colors.text} strokeWidth={2.2} />
-          </Pressable>
-        ) : (
-          <View style={styles.headerSpacer} />
-        )}
-      </View>
+      <ScreenHeader
+        title={t('movementDetail')}
+        right={
+          canEditTransaction(transaction) ? (
+            <Pressable
+              style={({ pressed }) => [
+                styles.iconAction,
+                pressed && styles.pressed,
+                isDeleting && styles.disabled,
+              ]}
+              onPress={() =>
+                router.push({
+                  pathname: '/transaction/edit',
+                  params: { id: transaction.id },
+                })
+              }
+              accessibilityRole="button"
+              accessibilityLabel={t('editMovement')}
+              accessibilityState={{ disabled: isDeleting }}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              disabled={isDeleting}
+            >
+              <Pencil size={18} color={colors.text} strokeWidth={2.2} />
+            </Pressable>
+          ) : undefined
+        }
+      />
 
       <ScrollView
         contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 40 }]}
@@ -188,29 +179,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 14,
-  },
   iconAction: {
     padding: 8,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: 16,
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    textAlign: 'center',
-  },
-  headerSpacer: {
-    width: 40,
   },
   scrollContent: {
     paddingHorizontal: 24,
@@ -218,7 +190,7 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: fontWeight.extraBold,
     marginBottom: 16,
   },
   backButtonPrompt: {

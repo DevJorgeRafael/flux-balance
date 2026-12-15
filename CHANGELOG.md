@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.2.2] - 2026-12-15
+
+### Cambiado
+
+- Se consolidaron `ScreenHeader`, `SheetHeader`, `EmptyState` y la variante `surfaceOutline` de `Button` para compartir diseño y reducir código.
+- Los formularios usan inputs sin borde, radio 16 y altura 52; el placeholder de Meta ya no repite la etiqueta.
+- Se alinearon segmentados, avisos de color y `radius.full`; `fontWeight.extraBold` sustituye los pesos 800 sueltos.
+
 ## [3.2.1] - 2026-12-15
 
 ### Cambiado

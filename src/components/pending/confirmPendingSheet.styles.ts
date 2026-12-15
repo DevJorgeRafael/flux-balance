@@ -3,13 +3,6 @@ import { StyleSheet } from 'react-native';
 import { radius, spacing } from '@/components/ui/theme';
 
 export const styles = StyleSheet.create({
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.md,
-  },
-  heading: { fontSize: 18, fontWeight: '800' },
   form: { paddingBottom: spacing.xl },
   reviewHint: { fontSize: 13, fontWeight: '700', marginBottom: spacing.sm },
   customFields: { marginBottom: spacing.sm },

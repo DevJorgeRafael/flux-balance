@@ -1,11 +1,10 @@
 import React, { useCallback, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import { appConfirm } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
-import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { BottomFade } from '@/components/ui/BottomFade';
 import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
 import { spacing, useColors, useInsets, useThemeMode } from '@/components/ui/theme';
@@ -113,20 +112,13 @@ export default function NotificationCaptureScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => {
-            if (router.canGoBack()) router.back();
-            else router.replace('/');
-          }}
-        />
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('notificationCaptureTitle')}
-        </Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader
+        title={t('notificationCaptureTitle')}
+        onBack={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace('/');
+        }}
+      />
 
       <ScrollView
         contentContainerStyle={[
@@ -228,20 +220,6 @@ export default function NotificationCaptureScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: spacing.md,
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  headerSpacer: { width: 40 },
   pressed: { opacity: 0.7 },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   intro: { fontSize: 14, marginBottom: spacing.md, lineHeight: 20 },

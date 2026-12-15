@@ -21,6 +21,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CONTENT_MAX_WIDTH,
+  radius,
   useColors,
   useResponsiveLayout,
   useThemeMode,
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
   bar: {
     flex: 1,
     height: TAB_BAR_HEIGHT,
-    borderRadius: 999,
+    borderRadius: radius.full,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -260,7 +261,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 44,
     paddingHorizontal: 10,
-    borderRadius: 999,
+    borderRadius: radius.full,
   },
   tabPill: {
     position: 'absolute',
@@ -268,7 +269,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    borderRadius: 999,
+    borderRadius: radius.full,
   },
   tabPressed: {
     opacity: 0.7,

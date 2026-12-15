@@ -6,15 +6,13 @@ import {
   Text,
   View,
 } from 'react-native';
-import { router } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Bell from 'lucide-react-native/icons/bell';
 import Inbox from 'lucide-react-native/icons/inbox';
 import Target from 'lucide-react-native/icons/target';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import type { LucideIcon } from 'lucide-react-native';
-import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { spacing, useColors, useInsets, useThemeMode } from '@/components/ui/theme';
 import { useHomeCards } from '@/store/homeCardsStore';
 import type { TranslationKey } from '@/core/i18n/translations';
@@ -71,17 +69,7 @@ export default function HomeCustomizationScreen() {
         { backgroundColor: colors.background, paddingTop: insets.top },
       ]}
     >
-      <View style={styles.header}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => router.back()}
-        />
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('customizeHome')}
-        </Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={t('customizeHome')} />
 
       <ScrollView
         contentContainerStyle={[
@@ -164,20 +152,6 @@ export default function HomeCustomizationScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: spacing.md,
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  headerSpacer: { width: 40 },
   pressed: { opacity: 0.7 },
   content: { padding: spacing.lg, gap: spacing.md },
   intro: { fontSize: 13 },

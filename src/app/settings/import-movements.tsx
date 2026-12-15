@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import { Button } from '@/components/ui/atoms/Button';
-import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { BottomFade } from '@/components/ui/BottomFade';
 import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
 import { useColors, useInsets, spacing } from '@/components/ui/theme';
@@ -83,20 +82,13 @@ export default function ImportMovementsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => {
-            if (router.canGoBack()) router.back();
-            else router.replace('/');
-          }}
-        />
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('importMovementsTitle')}
-        </Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader
+        title={t('importMovementsTitle')}
+        onBack={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace('/');
+        }}
+      />
 
       <ScrollView
         contentContainerStyle={[
@@ -163,20 +155,6 @@ export default function ImportMovementsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: spacing.md,
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  headerSpacer: { width: 40 },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   card: { marginTop: spacing.sm, marginBottom: spacing.lg, padding: spacing.lg },
   hint: { fontSize: 13, marginBottom: spacing.xs, lineHeight: 19 },

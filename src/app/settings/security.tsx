@@ -1,13 +1,12 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import { useFocusEffect } from 'expo-router';
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import type { LucideIcon } from 'lucide-react-native';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
-import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { spacing, useColors, useInsets, useThemeMode } from '@/components/ui/theme';
 import type { TranslationKey } from '@/core/i18n/translations';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -178,17 +177,7 @@ export default function SecuritySettingsScreen() {
         { backgroundColor: colors.background, paddingTop: insets.top },
       ]}
     >
-      <View style={styles.header}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => router.back()}
-        />
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('security')}
-        </Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={t('security')} />
 
       <ScrollView
         contentContainerStyle={[
@@ -233,20 +222,6 @@ export default function SecuritySettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: spacing.md,
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  headerSpacer: { width: 40 },
   pressed: { opacity: 0.7 },
   content: { padding: spacing.lg, gap: spacing.md },
   intro: { fontSize: 13, lineHeight: 19 },

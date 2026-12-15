@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Settings from 'lucide-react-native/icons/settings';
 import { appConfirm } from '@/components/ui/alert/appAlert';
 import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
 import { BottomFade } from '@/components/ui/BottomFade';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
-import { useColors, useInsets, spacing } from '@/components/ui/theme';
+import { fontWeight, useColors, useInsets, spacing } from '@/components/ui/theme';
 import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
 import { ConfirmPendingSheet } from '@/components/pending/ConfirmPendingSheet';
 import { PendingEmptyState } from '@/components/pending/PendingEmptyState';
@@ -90,24 +90,20 @@ export default function PendingScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => {
-            if (router.canGoBack()) router.back();
-            else router.replace('/');
-          }}
-        />
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('pendingMovements')}
-        </Text>
-        <IconButton
-          icon={<Settings size={20} color={colors.text} strokeWidth={2.5} />}
-          accessibilityLabel={t('notificationCaptureTitle')}
-          onPress={() => router.push('/settings/notification-capture')}
-        />
-      </View>
+      <ScreenHeader
+        title={t('pendingMovements')}
+        onBack={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace('/');
+        }}
+        right={
+          <IconButton
+            icon={<Settings size={20} color={colors.text} strokeWidth={2.5} />}
+            accessibilityLabel={t('notificationCaptureTitle')}
+            onPress={() => router.push('/settings/notification-capture')}
+          />
+        }
+      />
 
       <ScrollView
         contentContainerStyle={[
@@ -176,22 +172,9 @@ export default function PendingScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: spacing.md,
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   intro: { fontSize: 14, lineHeight: 20, marginBottom: spacing.md },
   summary: { marginBottom: spacing.sm, padding: spacing.lg },
-  summaryText: { fontSize: 15, fontWeight: '800' },
+  summaryText: { fontSize: 15, fontWeight: fontWeight.extraBold },
   noteBelow: { fontSize: 13, textAlign: 'center', marginBottom: spacing.lg },
 });

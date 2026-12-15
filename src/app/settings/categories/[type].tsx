@@ -8,12 +8,11 @@ import {
   View,
 } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Plus from 'lucide-react-native/icons/plus';
 import { appAlert } from '@/components/ui/alert/appAlert';
-import { IconButton } from '@/components/ui/atoms/IconButton';
 import { CategoryListRow } from '@/components/categories/CategoryListRow';
-import { bestTextColor, useColors, useInsets } from '@/components/ui/theme';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
+import { bestTextColor, fontWeight, useColors, useInsets } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import {
   CATEGORY_TYPE_ACCENTS,
@@ -77,19 +76,7 @@ export default function CategoryListScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <View style={styles.topHeader}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => router.back()}
-        />
-
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {type ? title : t('categories')}
-        </Text>
-
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={type ? title : t('categories')} />
 
       {!type ? (
         <View style={styles.centered}>
@@ -176,25 +163,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 14,
-  },
-  headerTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    marginHorizontal: 12,
-  },
-  headerSpacer: {
-    width: 40,
-  },
   centered: {
     flex: 1,
     alignItems: 'center',
@@ -231,7 +199,7 @@ const styles = StyleSheet.create({
   },
   actionButtonText: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: fontWeight.extraBold,
     letterSpacing: -0.2,
   },
   pressed: {
