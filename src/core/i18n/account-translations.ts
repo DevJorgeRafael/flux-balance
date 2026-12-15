@@ -1,0 +1,28 @@
+export const accountTranslations = {
+  es: {
+    newAccount: 'Nueva cuenta',
+    noAccounts: 'Sin cuentas registradas',
+    noAccountsHint: 'Crea tu primera cuenta para empezar a organizar tus saldos.',
+    createFirstAccount: 'Crear mi primera cuenta',
+    createAccountToContinue: 'Crear cuenta para continuar',
+    transferSecondAccountHint: 'Agrega una segunda cuenta para completar la transferencia.',
+    accountsGroupChecking: 'Corrientes',
+    accountsGroupFlexible: 'Ahorro flexible',
+    accountsGroupFixed: 'Plazo fijo',
+    accountCountOne: '1 cuenta',
+    accountCountMany: '{{count}} cuentas',
+  },
+  en: {
+    newAccount: 'New account',
+    noAccounts: 'No accounts registered',
+    noAccountsHint: 'Create your first account to start organizing your balances.',
+    createFirstAccount: 'Create my first account',
+    createAccountToContinue: 'Create account to continue',
+    transferSecondAccountHint: 'Add a second account to complete the transfer.',
+    accountsGroupChecking: 'Checking',
+    accountsGroupFlexible: 'Flexible savings',
+    accountsGroupFixed: 'Fixed term',
+    accountCountOne: '1 account',
+    accountCountMany: '{{count}} accounts',
+  },
+} as const;

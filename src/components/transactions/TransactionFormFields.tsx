@@ -1,7 +1,11 @@
 import React from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import CreditCard from 'lucide-react-native/icons/credit-card';
+import Plus from 'lucide-react-native/icons/plus';
 import { OptionChips } from '@/components/ui/OptionChips';
 import { SelectField } from '@/components/ui/SelectField';
+import { startAccountCreationFromTransaction } from '@/components/dashboard/accountCreationHandoff';
+import { AccountSelectField } from '@/components/transactions/AccountSelectField';
 import { CategorySelectField } from '@/components/transactions/CategorySelectField';
 import { TransactionDateField } from '@/components/transactions/TransactionDateField';
 import { SegmentedTypeControl } from '@/components/ui/SegmentedTypeControl';
@@ -34,6 +38,7 @@ interface TransactionFormFieldsProps {
   categoryEmptyLabel?: string;
   hideTypeControl?: boolean;
   hideDateField?: boolean;
+  allowAccountCreation?: boolean;
 }
 
 export function TransactionFormFields({
@@ -49,6 +54,7 @@ export function TransactionFormFields({
   categoryEmptyLabel,
   hideTypeControl = false,
   hideDateField = false,
+  allowAccountCreation = false,
 }: TransactionFormFieldsProps) {
   const colors = useColors();
   const { currency, format } = useCurrency();
@@ -133,6 +139,36 @@ export function TransactionFormFields({
         maxLength={MAX_TRANSACTION_DESCRIPTION_LENGTH}
       />
 
+      {accounts.length === 0 && allowAccountCreation ? (
+        <View style={[styles.accountEmpty, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
+          <View style={[styles.accountEmptyIcon, { backgroundColor: colors.primarySoft }]}>
+            <CreditCard size={20} color={colors.primaryText} strokeWidth={2} />
+          </View>
+          <View style={styles.accountEmptyText}>
+            <Text style={[styles.accountEmptyTitle, { color: colors.text }]}>
+              {t('noAccounts')}
+            </Text>
+            <Text style={[styles.accountEmptyHint, { color: colors.textLight }]}>
+              {t('noAccountsHint')}
+            </Text>
+          </View>
+          <Pressable
+            onPress={() => startAccountCreationFromTransaction('first')}
+            accessibilityRole="button"
+            accessibilityLabel={t('createFirstAccount')}
+            style={({ pressed }) => [
+              styles.accountEmptyAction,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Plus size={17} color={colors.primaryText} strokeWidth={2.4} />
+            <Text style={[styles.accountEmptyActionText, { color: colors.primaryText }]}>
+              {t('createFirstAccount')}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
+
       {accounts.length > 0 &&
         (useAccountChips ? (
           <View>
@@ -154,6 +190,21 @@ export function TransactionFormFields({
               onSelect={(id) => onChange('accountId', id)}
             />
           </View>
+        ) : allowAccountCreation ? (
+          <AccountSelectField
+            compact
+            target="source"
+            label={values.type === 'TRANSFER' ? t('sourceAccount') : t('destinationAccount')}
+            title={t('account')}
+            emptyLabel={t('reminderNoAccount')}
+            accessibilityLabel={`${t('account')}: ${
+              selection.selectedAccount?.name ?? t('reminderNoAccount')
+            }`}
+            options={accounts}
+            selectedId={selection.effectiveAccountId}
+            onSelect={(id) => onChange('accountId', id)}
+            allowEmpty={false}
+          />
         ) : (
           <SelectField
             compact
@@ -178,14 +229,55 @@ export function TransactionFormFields({
                 <Text style={[styles.formLabel, { color: colors.textLight }]}>
                   {t('destinationAccount')}
                 </Text>
-                <OptionChips
-                  options={accounts
-                    .filter((account) => account.id !== selection.effectiveAccountId)
-                    .map((account) => ({ id: account.id, label: account.name }))}
-                  selectedId={values.destinationAccountId}
-                  onSelect={(id) => onChange('destinationAccountId', id)}
-                />
+                {accounts.length < 2 && allowAccountCreation ? (
+                  <View style={styles.destinationAction}>
+                    <Text style={[styles.destinationHint, { color: colors.textLight }]}>
+                      {t('transferSecondAccountHint')}
+                    </Text>
+                    <Pressable
+                      onPress={() => startAccountCreationFromTransaction('destination')}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('newAccount')}
+                      style={({ pressed }) => [
+                        styles.destinationActionButton,
+                        { backgroundColor: colors.inputBackground, borderColor: colors.border },
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Plus size={18} color={colors.primaryText} strokeWidth={2.4} />
+                      <Text style={[styles.destinationActionText, { color: colors.primaryText }]}>
+                        {t('newAccount')}
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <OptionChips
+                    options={accounts
+                      .filter((account) => account.id !== selection.effectiveAccountId)
+                      .map((account) => ({ id: account.id, label: account.name }))}
+                    selectedId={values.destinationAccountId}
+                    onSelect={(id) => onChange('destinationAccountId', id)}
+                  />
+                )}
               </View>
+            ) : allowAccountCreation ? (
+              <AccountSelectField
+                compact
+                target="destination"
+                label={t('destinationAccount')}
+                title={t('account')}
+                emptyLabel={t('reminderNoAccount')}
+                accessibilityLabel={`${t('destinationAccount')}: ${
+                  accounts.find((account) => account.id === values.destinationAccountId)?.name ??
+                  t('reminderNoAccount')
+                }`}
+                options={accounts.filter(
+                  (account) => account.id !== selection.effectiveAccountId
+                )}
+                selectedId={values.destinationAccountId}
+                onSelect={(id) => onChange('destinationAccountId', id)}
+                allowEmpty={false}
+              />
             ) : (
               <SelectField
                 compact
@@ -270,5 +362,64 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 15,
     fontWeight: '500',
+  },
+  accountEmpty: {
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 16,
+    marginTop: 18,
+    gap: 12,
+  },
+  accountEmptyIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accountEmptyText: {
+    gap: 4,
+  },
+  accountEmptyTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  accountEmptyHint: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  accountEmptyAction: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  accountEmptyActionText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  destinationAction: {
+    gap: 8,
+  },
+  destinationHint: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  destinationActionButton: {
+    minHeight: 44,
+    borderWidth: 1,
+    borderRadius: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  destinationActionText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  pressed: {
+    opacity: 0.7,
   },
 });
