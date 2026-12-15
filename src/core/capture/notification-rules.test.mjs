@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 import {
   isPackageAllowed,
-  isRuleAvailableInBuild,
   matchRule,
   normalizeText,
   validateRulePattern,
@@ -50,17 +49,7 @@ test('valida patrones y rechaza patrones con riesgo de ReDoS', () => {
   assert.equal(validateRulePattern({ ...rules[0], pattern: '\\1' }), false);
 });
 
-test('una regla sintética solo se carga en debug', () => {
-  const synthetic = pichinchaRules()[0];
-  assert.equal(isRuleAvailableInBuild(synthetic, true), true);
-  assert.equal(isRuleAvailableInBuild(synthetic, false), false);
-  assert.equal(
-    isRuleAvailableInBuild({ ...synthetic, synthetic: false }, false),
-    true
-  );
-});
-
-test('la lista blanca solo acepta paquetes configurados y el fixture en debug', () => {
+test('el fixture se acepta siempre que el usuario haya concedido acceso', () => {
   const rules = pichinchaRules();
   assert.equal(isPackageAllowed('com.android.shell', rules, false), false);
   assert.equal(isPackageAllowed('com.android.shell', rules, true), true);

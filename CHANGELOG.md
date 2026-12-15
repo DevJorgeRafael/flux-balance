@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.1.1] - 2026-12-14
+
+### Corregido
+
+- La captura de notificaciones ya no depende de una variable de compilación: el servicio está disponible en release y solo se activa cuando el usuario concede acceso a notificaciones.
+
 ## [3.1.0] - 2026-12-13
 
 ### Cambiado

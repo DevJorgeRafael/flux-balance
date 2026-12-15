@@ -54,7 +54,6 @@ export default function NotificationCaptureScreen() {
           setAvailable(
             isCaptureEnabledInBuild({
               rules: status.rules,
-              isDebug: Boolean(__DEV__),
               nativeAvailable: status.isAvailable,
               accessGranted: true,
             })

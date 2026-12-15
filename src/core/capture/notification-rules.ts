@@ -38,13 +38,6 @@ export function normalizeText(value: string): string {
     .toLowerCase();
 }
 
-export function isRuleAvailableInBuild(
-  rule: NotificationRule,
-  isDebug: boolean
-): boolean {
-  return !rule.synthetic || isDebug;
-}
-
 export function validateRulePattern(rule: NotificationRule): boolean {
   if (rule.pattern.length === 0 || rule.pattern.length > MAX_PATTERN_LENGTH) return false;
   if (!ALLOWED_FLAGS.test(rule.flags)) return false;

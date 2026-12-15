@@ -17,7 +17,6 @@ import {
   SqliteCaptureRuleRepository,
   SqliteTransactionRepository,
 } from '@/infrastructure/repositories';
-import { isRuleAvailableInBuild } from '@/core/capture/notification-rules';
 import {
   createEventKey,
   runNotificationPipeline,
@@ -49,13 +48,9 @@ export function BankCaptureProvider({ children }: { children: React.ReactNode })
       processing.current = true;
       try {
         await useBankCaptureStore.getState().load();
-        const allRules = await ruleRepo.getAll();
-        const rules = allRules.filter((rule) =>
-          isRuleAvailableInBuild(rule, Boolean(__DEV__))
-        );
+        const rules = await ruleRepo.getAll();
         const captureEnabled = isCaptureEnabledInBuild({
           rules,
-          isDebug: Boolean(__DEV__),
           nativeAvailable: bankCaptureModule.isAvailable(),
           accessGranted: bankCaptureModule.isAccessGranted(),
         });

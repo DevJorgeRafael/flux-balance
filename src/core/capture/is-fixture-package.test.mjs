@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 
 import { isFixturePackage } from './is-fixture-package.ts';
 
-test('el paquete fixture solo se acepta en debug', () => {
-  assert.equal(isFixturePackage('com.android.shell', true), true);
-  assert.equal(isFixturePackage('com.android.shell', false), false);
-  assert.equal(isFixturePackage('com.banco.pichincha', true), false);
+test('el paquete fixture se acepta siempre, pero solo responde al permiso del usuario', () => {
+  assert.equal(isFixturePackage('com.android.shell'), true);
+  assert.equal(isFixturePackage('com.banco.pichincha'), false);
 });

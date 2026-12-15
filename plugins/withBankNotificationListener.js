@@ -8,10 +8,6 @@ const {
 const SERVICE_NAME = 'expo.modules.fluxbankcapture.BankNotificationListenerService';
 const GRADLE_PROPERTY = 'fluxBankCaptureEnabled';
 
-function resolveEnabled(props, env = process.env) {
-  return props?.enabled === true || env?.FLUX_BANK_CAPTURE_ENABLED === '1';
-}
-
 function createBankCaptureService() {
   return {
     $: {
@@ -35,52 +31,39 @@ function createBankCaptureService() {
   };
 }
 
-function applyBankCaptureService(manifest, enabled) {
+function applyBankCaptureService(manifest) {
   const application = AndroidConfig.Manifest.getMainApplicationOrThrow(manifest);
   const services = application.service || [];
   const present = services.some(
     (service) => service?.$?.['android:name'] === SERVICE_NAME
   );
 
-  if (enabled) {
-    if (!present) services.push(createBankCaptureService());
-    application.service = services;
-  } else {
-    application.service = services.filter(
-      (service) => service?.$?.['android:name'] !== SERVICE_NAME
-    );
-  }
-
+  if (!present) services.push(createBankCaptureService());
+  application.service = services;
   return manifest;
 }
 
-function applyBankCaptureGradleProperty(properties, enabled) {
+function applyBankCaptureGradleProperty(properties) {
   const result = (properties || []).filter(
     (item) => !(item?.type === 'property' && item.key === GRADLE_PROPERTY)
   );
   result.push({
     type: 'property',
     key: GRADLE_PROPERTY,
-    value: enabled ? 'true' : 'false',
+    value: 'true',
   });
   return result;
 }
 
-function withBankNotificationListener(config, props) {
-  const enabled = resolveEnabled(props);
-
+function withBankNotificationListener(config) {
   const withManifest = withAndroidManifest(config, (manifestConfig) => {
-    manifestConfig.modResults = applyBankCaptureService(
-      manifestConfig.modResults,
-      enabled
-    );
+    manifestConfig.modResults = applyBankCaptureService(manifestConfig.modResults);
     return manifestConfig;
   });
 
   return withGradleProperties(withManifest, (gradleConfig) => {
     gradleConfig.modResults = applyBankCaptureGradleProperty(
-      gradleConfig.modResults,
-      enabled
+      gradleConfig.modResults
     );
     return gradleConfig;
   });
@@ -89,12 +72,11 @@ function withBankNotificationListener(config, props) {
 module.exports = createRunOncePlugin(
   withBankNotificationListener,
   'with-bank-notification-listener',
-  '1.1.0'
+  '2.0.0'
 );
+module.exports.withBankNotificationListener = withBankNotificationListener;
 module.exports.SERVICE_NAME = SERVICE_NAME;
 module.exports.GRADLE_PROPERTY = GRADLE_PROPERTY;
-module.exports.resolveEnabled = resolveEnabled;
 module.exports.createBankCaptureService = createBankCaptureService;
 module.exports.applyBankCaptureService = applyBankCaptureService;
 module.exports.applyBankCaptureGradleProperty = applyBankCaptureGradleProperty;
-module.exports.withBankNotificationListener = withBankNotificationListener;

@@ -44,7 +44,7 @@ internal object CaptureStore {
 
   fun isPackageAllowed(context: Context, packageName: String): Boolean {
     if (packageName == context.packageName) return false
-    if (BuildConfig.DEBUG && packageName == SHELL_PACKAGE) return true
+    if (packageName == SHELL_PACKAGE) return true
 
     val raw = prefs(context).getString(KEY_ALLOWED, "[]") ?: "[]"
     return try {

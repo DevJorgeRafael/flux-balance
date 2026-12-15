@@ -215,16 +215,16 @@
           sistema.
         </p>
 
-        <h3>Captura de notificaciones bancarias (en desarrollo)</h3>
+        <h3>Captura de notificaciones bancarias (opcional)</h3>
         <p>
-          Esta funcionalidad está en desarrollo y <strong>no está publicada</strong>.
-          El gate de compilación (<code>bankCaptureEnabled: false</code> en la
-          configuración y el plugin de Android con <code>enabled: false</code>)
-          mantiene el servicio fuera de las compilaciones release: hoy la captura
-          solo está disponible en compilaciones de desarrollo y preview. Si el
-          gate se habilitara, una compilación release sí incluiría el servicio y
-          te pediría acceso a notificaciones; aun así, el servicio leería
-          únicamente los paquetes de bancos configurados en la app. No existe un
+          La captura es opcional y depende de tu decisión. La app declara el
+          servicio de lectura de notificaciones, pero no puede activarlo por su
+          cuenta: solo procesa notificaciones si tú concedes acceso a
+          notificaciones desde los ajustes de Android. Si prefieres mantener tu
+          privacidad, no concedas el permiso; la importación y la entrada manual
+          siguen funcionando. El servicio solo conserva notificaciones de los
+          paquetes y patrones configurados en la app, más el paquete de prueba
+          <code>com.android.shell</code> usado con <code>adb</code>. No existe un
           modo que lea todas las apps. No lee SMS ni mensajes de texto.
         </p>
         <p>
@@ -395,16 +395,17 @@
           through the system share sheet.
         </p>
 
-        <h3>Bank notification capture (under development)</h3>
+        <h3>Optional bank notification capture</h3>
         <p>
-          This feature is under development and <strong>not published</strong>.
-          The build gate (<code>bankCaptureEnabled: false</code> in the config and
-          the Android plugin with <code>enabled: false</code>) keeps the service
-          out of release builds: capture is currently available only in dev and
-          preview builds. If the gate were enabled, a release build would include
-          the service and ask you for notification access; even then, the service
-          would read only the bank packages configured in the app. There is no
-          mode that reads all apps. It never reads SMS or text messages.
+          Capture is optional and controlled by you. The app declares the
+          notification listener service, but it cannot enable itself: it only
+          processes notifications if you grant notification access from Android
+          settings. If you prefer to keep your privacy, do not grant the
+          permission; importing and manual entry still work. The service only
+          keeps notifications from the packages and patterns configured in the
+          app, plus the <code>com.android.shell</code> test package used with
+          <code>adb</code>. There is no mode that reads all apps. It never reads
+          SMS or text messages.
         </p>
         <p>
           Processing happens only on your device. The original notification text
