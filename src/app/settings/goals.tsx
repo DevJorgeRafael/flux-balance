@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Settings from 'lucide-react-native/icons/settings';
@@ -151,7 +151,7 @@ export default function GoalsScreen() {
     >
       <View style={styles.header}>
         <IconButton
-          icon={<ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />}
+          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
           accessibilityLabel={t('goBack')}
           onPress={() => router.back()}
         />

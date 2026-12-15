@@ -70,25 +70,14 @@ export function DashboardHeader({
         <View style={styles.topHeaderSpacer} />
         <View style={styles.topHeaderActions}>
           <Pressable
-            style={({ pressed }) => [
-              styles.gearMainBtn,
-              {
-                backgroundColor: isSettingsOpen ? colors.primarySoft : colors.surface,
-                borderColor: isSettingsOpen ? colors.primary : colors.border,
-              },
-              pressed && styles.pressed,
-            ]}
+            style={({ pressed }) => [styles.gearButton, pressed && styles.pressed]}
             onPress={toggleSettings}
             accessibilityRole="button"
             accessibilityLabel={t('settings')}
             accessibilityState={{ expanded: isSettingsOpen }}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Settings
-              size={20}
-              color={isSettingsOpen ? colors.primaryText : colors.text}
-              strokeWidth={2}
-            />
+            <Settings size={20} color={colors.text} strokeWidth={2} />
           </Pressable>
 
           <Animated.View
@@ -268,13 +257,10 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
   },
-  gearMainBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  gearButton: {
+    padding: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
   },
   pressed: {
     opacity: 0.85,

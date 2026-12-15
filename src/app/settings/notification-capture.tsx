@@ -1,9 +1,10 @@
 import React, { useCallback, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import { appConfirm } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
+import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
 import { BottomFade } from '@/components/ui/BottomFade';
 import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
@@ -113,22 +114,14 @@ export default function NotificationCaptureScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <Pressable
+        <IconButton
+          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
+          accessibilityLabel={t('goBack')}
           onPress={() => {
             if (router.canGoBack()) router.back();
             else router.replace('/');
           }}
-          accessibilityRole="button"
-          accessibilityLabel={t('goBack')}
-          hitSlop={8}
-          style={({ pressed }) => [
-            styles.roundButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
+        />
         <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
           {t('notificationCaptureTitle')}
         </Text>
@@ -210,7 +203,7 @@ export default function NotificationCaptureScreen() {
             {t('notificationCaptureNoSms')}
           </Text>
           {helpDismissed === false ? (
-            <Card style={styles.card}>
+            <View style={styles.helpBlock}>
               <Text style={[styles.toggleTitle, { color: colors.text }]}>
                 {t('captureHelpTitle')}
               </Text>
@@ -224,7 +217,7 @@ export default function NotificationCaptureScreen() {
                 size="sm"
                 style={styles.helpButton}
               />
-            </Card>
+            </View>
           ) : null}
         </ResponsiveContent>
       </ScrollView>
@@ -240,14 +233,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-  },
-  roundButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   headerTitle: {
     flex: 1,
@@ -284,5 +269,6 @@ const styles = StyleSheet.create({
   },
   switchThumb: { width: 22, height: 22, borderRadius: 11, borderWidth: 1 },
   action: { marginTop: spacing.md },
+  helpBlock: { marginBottom: spacing.md },
   helpButton: { alignSelf: 'flex-start', marginTop: spacing.sm },
 });

@@ -135,11 +135,9 @@ export function LicenseGroupList({
         </View>
       )}
       ListHeaderComponent={
-        <Card style={styles.noticeCard}>
-          <Text style={[styles.notice, { color: colors.textLight }]}>
-            {t('thirdPartyNotice', { app: appName })}
-          </Text>
-        </Card>
+        <Text style={[styles.notice, { color: colors.textLight }]}>
+          {t('thirdPartyNotice', { app: appName })}
+        </Text>
       }
       ListEmptyComponent={
         <View style={styles.emptyState}>
@@ -172,13 +170,9 @@ const styles = StyleSheet.create({
   emptyContent: {
     flexGrow: 1,
   },
-  noticeCard: {
-    padding: spacing.lg,
-  },
   notice: {
-    fontSize: fontSize.sm,
-    fontWeight: '600',
-    lineHeight: 18,
+    fontSize: 13,
+    lineHeight: 19,
   },
   groupCard: {
     marginTop: spacing.md,

@@ -1,14 +1,10 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import { IconButton } from '@/components/ui/atoms/IconButton';
 import { LicenseCatalog } from '@/components/settings/LicenseCatalog';
-import {
-  radius,
-  spacing,
-  useColors,
-  useInsets,
-} from '@/components/ui/theme';
+import { spacing, useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
 export default function ThirdPartyLicensesScreen() {
@@ -24,19 +20,11 @@ export default function ThirdPartyLicensesScreen() {
       ]}
     >
       <View style={styles.topHeader}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.roundIconButton,
-            { backgroundColor: colors.surface },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => router.back()}
-          accessibilityRole="button"
+        <IconButton
+          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
           accessibilityLabel={t('goBack')}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
+          onPress={() => router.back()}
+        />
 
         <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
           {t('thirdPartyLicenses')}
@@ -62,13 +50,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: 14,
   },
-  roundIconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   headerTitle: {
     flex: 1,
     textAlign: 'center',
@@ -79,8 +60,5 @@ const styles = StyleSheet.create({
   },
   headerSpacer: {
     width: 40,
-  },
-  pressed: {
-    opacity: 0.7,
   },
 });

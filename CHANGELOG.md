@@ -2,6 +2,20 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.1.5] - 2026-12-14
+
+### Cambiado
+
+- Las indicaciones e informaciones de moneda, licencias, importación y exportación se muestran como texto plano, sin Card, con el mismo patrón que Seguridad.
+- Los avisos y ayudas contextuales de captura, recordatorios e importación de movimientos dejan de usar Cards cuando solo contienen texto.
+
+## [3.1.4] - 2026-12-14
+
+### Cambiado
+
+- La navegación hacia atrás usa la flecha chevron de iOS en toda la app.
+- Las acciones superiores ya no usan fondos circulares: back, ajustes y crear registro mantienen el mismo estilo plano.
+
 ## [3.1.3] - 2026-12-14
 
 ### Añadido

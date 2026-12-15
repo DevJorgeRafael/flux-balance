@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import { Button } from '@/components/ui/atoms/Button';
 import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
@@ -58,7 +58,7 @@ export default function SimulatorScreen() {
     >
       <View style={styles.header}>
         <IconButton
-          icon={<ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />}
+          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
           accessibilityLabel={t('goBack')}
           onPress={() => router.back()}
         />
