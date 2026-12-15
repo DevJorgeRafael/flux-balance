@@ -1,11 +1,12 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import type { LucideIcon } from 'lucide-react-native';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
+import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
 import { spacing, useColors, useInsets, useThemeMode } from '@/components/ui/theme';
 import type { TranslationKey } from '@/core/i18n/translations';
@@ -178,19 +179,11 @@ export default function SecuritySettingsScreen() {
       ]}
     >
       <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
+        <IconButton
+          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
           accessibilityLabel={t('goBack')}
-          hitSlop={8}
-          style={({ pressed }) => [
-            styles.roundButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
+          onPress={() => router.back()}
+        />
         <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
           {t('security')}
         </Text>
@@ -245,14 +238,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-  },
-  roundButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   headerTitle: {
     flex: 1,

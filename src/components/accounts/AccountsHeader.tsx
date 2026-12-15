@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Plus from 'lucide-react-native/icons/plus';
-import { useColors, useThemeMode } from '@/components/ui/theme';
+import { useColors } from '@/components/ui/theme';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
@@ -19,7 +19,6 @@ export function AccountsHeader({
   onPressNewAccount,
 }: AccountsHeaderProps) {
   const colors = useColors();
-  const { isDark } = useThemeMode();
   const { format } = useCurrency();
   const { t } = useTranslation();
 
@@ -39,12 +38,11 @@ export function AccountsHeader({
           accessibilityLabel={t('newAccount')}
           style={({ pressed }) => [
             styles.newAccountChip,
-            { backgroundColor: isDark ? colors.cardRaised : colors.primarySoft },
             pressed && styles.pressed,
           ]}
         >
-          <Plus size={15} color={colors.primaryText} strokeWidth={2.6} />
-          <Text style={[styles.newAccountChipText, { color: colors.primaryText }]}>
+          <Plus size={20} color={colors.text} strokeWidth={2.2} />
+          <Text style={[styles.newAccountChipText, { color: colors.text }]}>
             {t('newAccount')}
           </Text>
         </Pressable>
@@ -88,9 +86,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: 44,
     gap: 6,
-    paddingHorizontal: 13,
+    paddingHorizontal: 4,
     paddingVertical: 9,
-    borderRadius: 999,
   },
   newAccountChipText: {
     fontSize: 12,

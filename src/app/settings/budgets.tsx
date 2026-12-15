@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Settings from 'lucide-react-native/icons/settings';
 import Trash from 'lucide-react-native/icons/trash';
@@ -123,35 +123,19 @@ export default function BudgetsScreen() {
       ]}
     >
       <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
+        <IconButton
+          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
           accessibilityLabel={t('goBack')}
-          hitSlop={8}
-          style={({ pressed }) => [
-            styles.backButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
+          onPress={() => router.back()}
+        />
         <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
           {t('budgets')}
         </Text>
-        <Pressable
-          onPress={() => router.push('/settings/home')}
-          accessibilityRole="button"
+        <IconButton
+          icon={<Settings size={20} color={colors.text} strokeWidth={2.5} />}
           accessibilityLabel={t('customizeHome')}
-          hitSlop={8}
-          style={({ pressed }) => [
-            styles.backButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Settings size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
+          onPress={() => router.push('/settings/home')}
+        />
       </View>
 
       <ScrollView
@@ -291,14 +275,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
   headerTitle: {
     flex: 1,
     marginHorizontal: spacing.md,
@@ -306,7 +282,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     textAlign: 'center',
   },
-  pressed: { opacity: 0.7 },
   content: { padding: spacing.lg, gap: spacing.md },
   title: { fontSize: 22, fontWeight: '800' },
   intro: { fontSize: 13, flex: 1 },

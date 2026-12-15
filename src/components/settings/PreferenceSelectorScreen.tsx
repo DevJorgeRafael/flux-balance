@@ -1,8 +1,9 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Check from 'lucide-react-native/icons/check';
+import { IconButton } from '@/components/ui/atoms/IconButton';
 import { useColors, useInsets } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -33,19 +34,11 @@ export function PreferenceSelectorScreen<T extends string>({
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <View style={styles.topHeader}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.roundIconButton,
-            { backgroundColor: colors.surface },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => router.back()}
-          accessibilityRole="button"
+        <IconButton
+          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
           accessibilityLabel={t('goBack')}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
+          onPress={() => router.back()}
+        />
 
         <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
           {title}
@@ -110,13 +103,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 12,
     paddingBottom: 14,
-  },
-  roundIconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   headerTitle: {
     flex: 1,

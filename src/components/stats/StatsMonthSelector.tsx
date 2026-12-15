@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import { IconButton } from '@/components/ui/atoms/IconButton';
 import { useColors } from '@/components/ui/theme';
 
 interface StatsMonthSelectorProps {
@@ -25,19 +26,11 @@ export function StatsMonthSelector({
 
   return (
     <View style={styles.container}>
-      <Pressable
-        onPress={onPrevious}
-        accessibilityRole="button"
+      <IconButton
+        icon={<ChevronLeft size={20} color={colors.text} strokeWidth={2.4} />}
         accessibilityLabel={previousLabel}
-        hitSlop={2}
-        style={({ pressed }) => [
-          styles.arrow,
-          { backgroundColor: colors.surface },
-          pressed && styles.pressed,
-        ]}
-      >
-        <ChevronLeft size={20} color={colors.text} strokeWidth={2.4} />
-      </Pressable>
+        onPress={onPrevious}
+      />
 
       <Text
         accessibilityRole="header"
@@ -47,26 +40,18 @@ export function StatsMonthSelector({
         {monthLabel}
       </Text>
 
-      <Pressable
+      <IconButton
+        icon={
+          <ChevronRight
+            size={20}
+            color={nextDisabled ? colors.textLight : colors.text}
+            strokeWidth={2.4}
+          />
+        }
+        accessibilityLabel={nextLabel}
         onPress={onNext}
         disabled={nextDisabled}
-        accessibilityRole="button"
-        accessibilityLabel={nextLabel}
-        accessibilityState={{ disabled: nextDisabled }}
-        hitSlop={2}
-        style={({ pressed }) => [
-          styles.arrow,
-          { backgroundColor: colors.surface },
-          nextDisabled && styles.disabled,
-          pressed && !nextDisabled && styles.pressed,
-        ]}
-      >
-        <ChevronRight
-          size={20}
-          color={nextDisabled ? colors.textLight : colors.text}
-          strokeWidth={2.4}
-        />
-      </Pressable>
+      />
     </View>
   );
 }
@@ -78,24 +63,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 20,
   },
-  arrow: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   label: {
     flex: 1,
     textAlign: 'center',
     fontSize: 18,
     fontWeight: '800',
     letterSpacing: -0.4,
-  },
-  pressed: {
-    opacity: 0.68,
-  },
-  disabled: {
-    opacity: 0.38,
   },
 });

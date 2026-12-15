@@ -8,9 +8,10 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Pencil from 'lucide-react-native/icons/pencil';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
+import { IconButton } from '@/components/ui/atoms/IconButton';
 import { useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { canEditTransaction } from '@/core/services/transaction-edit';
@@ -130,27 +131,18 @@ export default function TransactionDetailScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       {/* Top Header */}
       <View style={styles.topHeader}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.roundIconButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => router.back()}
-          accessibilityRole="button"
+        <IconButton
+          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
           accessibilityLabel={t('goBack')}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
+          onPress={() => router.back()}
+        />
 
         <Text style={[styles.headerTitle, { color: colors.text }]}>{t('movementDetail')}</Text>
 
         {canEditTransaction(transaction) ? (
           <Pressable
             style={({ pressed }) => [
-              styles.roundIconButton,
-              { backgroundColor: colors.surface, borderColor: colors.border },
+              styles.iconAction,
               pressed && styles.pressed,
               isDeleting && styles.disabled,
             ]}
@@ -166,7 +158,7 @@ export default function TransactionDetailScreen() {
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             disabled={isDeleting}
           >
-            <Pencil size={18} color={colors.primaryText} strokeWidth={2.2} />
+            <Pencil size={18} color={colors.text} strokeWidth={2.2} />
           </Pressable>
         ) : (
           <View style={styles.headerSpacer} />
@@ -204,13 +196,10 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 14,
   },
-  roundIconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  iconAction: {
+    padding: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
   },
   headerTitle: {
     flex: 1,

@@ -7,12 +7,13 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Bell from 'lucide-react-native/icons/bell';
 import Inbox from 'lucide-react-native/icons/inbox';
 import Target from 'lucide-react-native/icons/target';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import type { LucideIcon } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
 import { spacing, useColors, useInsets, useThemeMode } from '@/components/ui/theme';
 import { useHomeCards } from '@/store/homeCardsStore';
@@ -71,19 +72,11 @@ export default function HomeCustomizationScreen() {
       ]}
     >
       <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
+        <IconButton
+          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
           accessibilityLabel={t('goBack')}
-          hitSlop={8}
-          style={({ pressed }) => [
-            styles.roundButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
+          onPress={() => router.back()}
+        />
         <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
           {t('customizeHome')}
         </Text>
@@ -176,14 +169,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-  },
-  roundButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   headerTitle: {
     flex: 1,
