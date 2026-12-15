@@ -9,6 +9,13 @@ export const pendingTranslations = {
     pendingCountMany: '{{count}} pendientes',
     pendingEmpty: 'No hay movimientos pendientes.',
     pendingEmptyHint: 'Importa un CSV o Excel desde Ajustes para revisar movimientos.',
+    pendingEmptyTitle: 'Aún no hay movimientos pendientes',
+    pendingEmptyOnboardingHint:
+      'Importa un CSV o Excel desde Ajustes, o activa la captura de notificaciones para crear pendientes desde tus bancos.',
+    pendingOptions: 'Opciones de pendientes',
+    pendingHowItWorks: 'Cómo funciona',
+    pendingHowItWorksBody:
+      'Puedes importar un archivo o permitir que la app cree pendientes desde notificaciones bancarias. Ninguno cambia el saldo hasta que lo confirmes.',
     needsReview: 'Revisar',
     possibleDuplicate: 'Posible duplicado',
     selectType: 'Selecciona el tipo',
@@ -70,6 +77,13 @@ export const pendingTranslations = {
     pendingCountMany: '{{count}} pending',
     pendingEmpty: 'There are no pending movements.',
     pendingEmptyHint: 'Import a CSV or Excel file from Settings to review movements.',
+    pendingEmptyTitle: 'No pending movements yet',
+    pendingEmptyOnboardingHint:
+      'Import a CSV or Excel file from Settings, or enable notification capture to create pending movements from your banks.',
+    pendingOptions: 'Pending options',
+    pendingHowItWorks: 'How it works',
+    pendingHowItWorksBody:
+      'You can import a file or let the app create pending movements from bank notifications. Neither changes the balance until you confirm it.',
     needsReview: 'Review',
     possibleDuplicate: 'Possible duplicate',
     selectType: 'Select the type',
