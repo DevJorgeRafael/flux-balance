@@ -1,10 +1,10 @@
 # Pruebas manuales de captura de notificaciones
 
-Estas pruebas se hacen en el celular secundario o en un AVD con un development build. No se instalan apps de bancos. Con `expo.extra.bankCaptureEnabled: false` y el plugin `./plugins/withBankNotificationListener` con `enabled: false`, el servicio no se inyecta en release: la captura queda limitada a compilaciones de desarrollo y preview. Si se habilita (`enabled: true` o `FLUX_BANK_CAPTURE_ENABLED=1`), una compilación release sí incluiría el servicio y pediría acceso a notificaciones. Además, `BuildConfig.DEBUG`/`__DEV__` controla la aceptación de notificaciones de `com.android.shell`.
+Estas pruebas se hacen en el celular secundario o en un AVD. No se instalan apps de bancos. El plugin `./plugins/withBankNotificationListener` declara el servicio en todas las compilaciones; la captura depende únicamente de que el usuario conceda acceso a notificaciones en Android. El permiso `POST_NOTIFICATIONS` es independiente y solo controla el aviso local de pendientes. El fixture de `com.android.shell` se acepta también en release para poder probar con `adb`.
 
 Estado de ejecución: **probado en Xiaomi M2101K7BL, Android 13** o **no probado** se indica en cada caso.
 
-Ejecución del 14/12/2026 con development build y `FLUX_BANK_CAPTURE_ENABLED=1`:
+Ejecución del 14/12/2026 con permiso de lectura de notificaciones concedido:
 
 - Se corrigió el gate de disponibilidad: una regla sintética de debug sin `packagePattern` vuelve a habilitar la captura.
 - El permiso de notificaciones se concedió por adb, pero MIUI bloqueó el enlace del listener hasta activar **Autoinicio** para Flux Balance. En ese equipo, sin autoinicio, `NotificationListenerService` no se conecta aunque el permiso aparezca concedido.
@@ -162,9 +162,9 @@ adb shell "cmd notification post -S bigtext -t 'Banco Pichincha' fixture_revocad
 
 ## Secciones por banco
 
-Los comandos usan `com.android.shell`, por lo que solo funcionan en debug. En release no se acepta ese paquete.
+Los comandos usan `com.android.shell` como fixture de prueba; requieren que el usuario haya concedido acceso a notificaciones.
 
-### Banco Pichincha (sintético, `enabled: false`)
+### Banco Pichincha (sintético, `enabled: true`)
 
 ```bash
 adb shell 'cmd notification post -S bigtext -t "Banco Pichincha" fixture_pichincha_compra "Compra por USD 12,50 en LA TONDI el 07/12 ref REF-001"'

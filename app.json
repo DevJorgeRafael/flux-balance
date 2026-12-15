@@ -2,7 +2,7 @@
   "expo": {
     "name": "Flux Balance",
     "slug": "flux-balance",
-    "version": "3.1.0",
+    "version": "3.1.1",
     "orientation": "default",
     "icon": "./assets/images/logos-app/icon-1024.png",
     "scheme": "fluxbalance",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.devjorgerafael.flux_balance",
-      "versionCode": 12,
+      "versionCode": 13,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
@@ -72,15 +72,9 @@
         }
       ],
       "./plugins/withReleaseSigning",
-      [
-        "./plugins/withBankNotificationListener",
-        {
-          "enabled": false
-        }
-      ]
+      "./plugins/withBankNotificationListener"
     ],
     "extra": {
-      "bankCaptureEnabled": false,
       "eas": {
         "projectId": "4026deb6-47ca-4bd5-90a2-864716268936"
       }

@@ -75,5 +75,5 @@ export const bankCaptureModule = {
 };
 
 export function isFixtureEvent(event: BankNotificationEvent): boolean {
-  return isFixturePackage(event.packageName, Boolean(__DEV__));
+  return isFixturePackage(event.packageName);
 }

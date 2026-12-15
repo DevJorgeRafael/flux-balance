@@ -25,11 +25,10 @@ function rule(overrides = {}) {
   };
 }
 
-test('en debug una regla sintética habilitada habilita la captura sin packagePattern', () => {
+test('una regla sintética habilitada habilita la captura sin packagePattern', () => {
   assert.equal(
     isCaptureEnabledInBuild({
       rules: [rule({ synthetic: true, packagePattern: '' })],
-      isDebug: true,
       nativeAvailable: true,
       accessGranted: true,
     }),
@@ -37,23 +36,10 @@ test('en debug una regla sintética habilitada habilita la captura sin packagePa
   );
 });
 
-test('en release una regla sintética no habilita la captura', () => {
-  assert.equal(
-    isCaptureEnabledInBuild({
-      rules: [rule({ synthetic: true })],
-      isDebug: false,
-      nativeAvailable: true,
-      accessGranted: true,
-    }),
-    false
-  );
-});
-
-test('en release una regla real habilitada habilita la captura', () => {
+test('una regla real habilitada habilita la captura', () => {
   assert.equal(
     isCaptureEnabledInBuild({
       rules: [rule()],
-      isDebug: false,
       nativeAvailable: true,
       accessGranted: true,
     }),
@@ -62,7 +48,7 @@ test('en release una regla real habilitada habilita la captura', () => {
 });
 
 test('sin módulo nativo o sin acceso no se habilita la captura', () => {
-  const input = { rules: [rule()], isDebug: true };
+  const input = { rules: [rule()] };
   assert.equal(
     isCaptureEnabledInBuild({
       ...input,
@@ -91,7 +77,6 @@ test('sin módulo nativo o sin acceso no se habilita la captura', () => {
 
 test('reglas deshabilitadas o sin paquete no habilitan la captura', () => {
   const base = {
-    isDebug: true,
     nativeAvailable: true,
     accessGranted: true,
   };
