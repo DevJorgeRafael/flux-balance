@@ -1,6 +1,6 @@
 # Flux Balance
 
-Versión actual: **v3.1.4**.
+Versión actual: **v3.1.5**.
 
 Offline-first personal finance app built with Expo, React Native, and local SQLite.
 

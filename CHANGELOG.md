@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.1.5] - 2026-12-14
+
+### Cambiado
+
+- Las indicaciones e informaciones de moneda, licencias, importación y exportación se muestran como texto plano, sin Card, con el mismo patrón que Seguridad.
+- Los avisos y ayudas contextuales de captura, recordatorios e importación de movimientos dejan de usar Cards cuando solo contienen texto.
+
 ## [3.1.4] - 2026-12-14
 
 ### Cambiado

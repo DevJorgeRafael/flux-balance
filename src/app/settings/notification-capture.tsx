@@ -203,7 +203,7 @@ export default function NotificationCaptureScreen() {
             {t('notificationCaptureNoSms')}
           </Text>
           {helpDismissed === false ? (
-            <Card style={styles.card}>
+            <View style={styles.helpBlock}>
               <Text style={[styles.toggleTitle, { color: colors.text }]}>
                 {t('captureHelpTitle')}
               </Text>
@@ -217,7 +217,7 @@ export default function NotificationCaptureScreen() {
                 size="sm"
                 style={styles.helpButton}
               />
-            </Card>
+            </View>
           ) : null}
         </ResponsiveContent>
       </ScrollView>
@@ -269,5 +269,6 @@ const styles = StyleSheet.create({
   },
   switchThumb: { width: 22, height: 22, borderRadius: 11, borderWidth: 1 },
   action: { marginTop: spacing.md },
+  helpBlock: { marginBottom: spacing.md },
   helpButton: { alignSelf: 'flex-start', marginTop: spacing.sm },
 });

@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Check from 'lucide-react-native/icons/check';
 import { IconButton } from '@/components/ui/atoms/IconButton';
-import { useColors, useInsets } from '@/components/ui/theme';
+import { spacing, useColors, useInsets } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { CURRENCIES } from '@/core/constants/currencies';
 import { useCurrency } from '@/core/currency/useCurrency';
@@ -41,11 +41,9 @@ export default function CurrencySelectorScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Card style={styles.infoCard}>
-          <Text style={[styles.infoText, { color: colors.textLight }]}>
-            {t('currencyInfo')}
-          </Text>
-        </Card>
+        <Text style={[styles.infoText, { color: colors.textLight }]}>
+          {t('currencyInfo')}
+        </Text>
 
         <Card>
           {CURRENCIES.map((option) => {
@@ -106,11 +104,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 24,
     paddingBottom: 32,
-  },
-  infoCard: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 12,
+    gap: spacing.md,
   },
   infoText: {
     fontSize: 13,

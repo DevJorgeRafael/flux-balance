@@ -210,7 +210,7 @@ export default function RemindersScreen() {
               ) : null}
 
               {showBatteryTip ? (
-                <Card style={styles.batteryTip}>
+                <View style={styles.batteryTip}>
                   <Text style={[styles.batteryTipText, { color: colors.textLight }]}>
                     {t('reminderBatteryTipMessage')}
                   </Text>
@@ -221,7 +221,7 @@ export default function RemindersScreen() {
                     size="sm"
                     style={styles.batteryTipButton}
                   />
-                </Card>
+                </View>
               ) : null}
             </>
           )}
@@ -253,12 +253,9 @@ const styles = StyleSheet.create({
   batteryTip: {
     gap: spacing.sm,
     marginBottom: spacing.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.lg,
   },
   batteryTipText: {
     fontSize: 13,
-    fontWeight: '600',
     lineHeight: 19,
   },
   batteryTipButton: {

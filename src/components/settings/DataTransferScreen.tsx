@@ -9,7 +9,6 @@ import {
 import { router } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import type { LucideIcon } from 'lucide-react-native';
 import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
@@ -81,27 +80,14 @@ export function DataTransferScreen({
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <Card style={styles.introCard}>
-          <Text style={[styles.introText, { color: colors.textLight }]}>
-            {intro}
-          </Text>
-        </Card>
+        <Text style={[styles.introText, { color: colors.textLight }]}>
+          {intro}
+        </Text>
 
         {warning ? (
-          <Card
-            variant="flat"
-            backgroundColor={colors.warningSoft}
-            style={styles.warningCard}
-          >
-            <TriangleAlert
-              size={18}
-              color={colors.warningText}
-              strokeWidth={2.2}
-            />
-            <Text style={[styles.warningText, { color: colors.warningText }]}>
-              {warning}
-            </Text>
-          </Card>
+          <Text style={[styles.warningText, { color: colors.warningText }]}>
+            {warning}
+          </Text>
         ) : null}
 
         {options.map((option) => {
@@ -208,27 +194,15 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: spacing.xxl,
   },
-  introCard: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    marginBottom: spacing.md,
-  },
   introText: {
-    fontSize: fontSize.md,
-    lineHeight: lineHeight.md,
-  },
-  warningCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    padding: spacing.lg,
+    fontSize: 13,
+    lineHeight: 19,
     marginBottom: spacing.md,
   },
   warningText: {
-    flex: 1,
-    fontSize: fontSize.md,
-    fontWeight: '600',
-    lineHeight: lineHeight.md,
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: spacing.md,
   },
   optionPressable: {
     marginBottom: spacing.md,

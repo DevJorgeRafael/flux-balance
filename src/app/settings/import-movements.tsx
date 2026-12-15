@@ -109,13 +109,13 @@ export default function ImportMovementsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ResponsiveContent>
+          <Text style={[styles.hint, { color: colors.textLight }]}>
+            {t('importMovementsHint')}
+          </Text>
+          <Text style={[styles.hint, { color: colors.textLight }]}>
+            {t('pendingBackupNote')}
+          </Text>
           <Card style={styles.card}>
-            <Text style={[styles.hint, { color: colors.textLight }]}>
-              {t('importMovementsHint')}
-            </Text>
-            <Text style={[styles.hint, { color: colors.textLight }]}>
-              {t('pendingBackupNote')}
-            </Text>
             <Button
               title={t('importMovementsAction')}
               onPress={() => void handlePick()}
@@ -178,8 +178,8 @@ const styles = StyleSheet.create({
   },
   headerSpacer: { width: 40 },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  card: { marginBottom: spacing.lg, padding: spacing.lg },
-  hint: { fontSize: 14, marginBottom: spacing.sm, lineHeight: 20 },
+  card: { marginTop: spacing.sm, marginBottom: spacing.lg, padding: spacing.lg },
+  hint: { fontSize: 13, marginBottom: spacing.xs, lineHeight: 19 },
   action: { marginTop: spacing.md },
   error: { fontSize: 13, marginTop: spacing.md },
   summary: { marginTop: spacing.md },
