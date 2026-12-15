@@ -11,14 +11,13 @@ import {
   View,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Check from 'lucide-react-native/icons/check';
 import Trash from 'lucide-react-native/icons/trash';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
-import { IconButton } from '@/components/ui/atoms/IconButton';
 import { CategoryColorGrid } from '@/components/categories/CategoryColorGrid';
 import { publishCreatedCategory, useRestoreTransactionModalOnUnmount } from '@/components/settings/categoryHandoff';
-import { bestTextColor, useColors, useInsets } from '@/components/ui/theme';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
+import { bestTextColor, fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
 import {
   CATEGORY_TYPE_ACCENTS,
   pickUnusedPaletteColor,
@@ -233,19 +232,7 @@ export default function CategoryFormScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <View style={styles.topHeader}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => router.back()}
-        />
-
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {!type ? t('categories') : title}
-        </Text>
-
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={!type ? t('categories') : title} />
 
       {!type || notFound ? (
         <View style={styles.centered}>
@@ -377,25 +364,6 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 14,
-  },
-  headerTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    marginHorizontal: 12,
-  },
-  headerSpacer: {
-    width: 40,
-  },
   centered: {
     flex: 1,
     alignItems: 'center',
@@ -442,7 +410,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     minHeight: 56,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -451,12 +419,12 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: fontWeight.extraBold,
     letterSpacing: -0.2,
   },
   deleteButton: {
     minHeight: 52,
-    borderRadius: 18,
+    borderRadius: radius.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -465,7 +433,7 @@ const styles = StyleSheet.create({
   },
   deleteButtonText: {
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: fontWeight.extraBold,
   },
   pressed: {
     opacity: 0.72,

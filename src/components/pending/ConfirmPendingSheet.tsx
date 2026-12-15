@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import X from 'lucide-react-native/icons/x';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
 import { SegmentedTypeControl } from '@/components/ui/SegmentedTypeControl';
 import { DatePicker } from '@/components/ui/organisms/DatePicker';
+import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
 import { TransactionFormFields } from '@/components/transactions/TransactionFormFields';
 import { resolveTransactionFormSelection } from '@/components/transactions/transactionFormState';
 import { spacing, useColors } from '@/components/ui/theme';
@@ -332,14 +332,7 @@ export function ConfirmPendingSheet({
 
   return (
     <BottomSheetModal visible={visible} onClose={onClose} bottomPaddingExtra={16}>
-      <View style={styles.topBar}>
-        <Text style={[styles.heading, { color: colors.text }]}>
-          {t('confirmPendingTitle')}
-        </Text>
-        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('close')}>
-          <X size={22} color={colors.textLight} strokeWidth={2} />
-        </Pressable>
-      </View>
+      <SheetHeader title={t('confirmPendingTitle')} onClose={onClose} />
       {form && formValues ? (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.form}>
           {needsReview ? (

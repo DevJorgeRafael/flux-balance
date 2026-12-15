@@ -7,7 +7,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import Minus from 'lucide-react-native/icons/minus';
 import X from 'lucide-react-native/icons/x';
 import { Transaction } from '@/core/models/transaction';
-import { spacing, useColors } from '@/components/ui/theme';
+import { radius, spacing, useColors } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { DateRangeFilterSheet } from '@/components/accounts/DateRangeFilterSheet';
 import type { DateRange } from '@/components/ui/organisms/DatePicker';
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: radius.xl,
     borderWidth: 1,
   },
   filterPillWithIcon: {
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 14,
+    borderRadius: radius.lg,
     marginTop: spacing.md,
   },
   moreButtonText: {

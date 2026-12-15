@@ -6,12 +6,10 @@ import {
   Text,
   View,
 } from 'react-native';
-import { router } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import type { LucideIcon } from 'lucide-react-native';
-import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import {
   fontSize,
   lineHeight,
@@ -20,7 +18,6 @@ import {
   useColors,
   useInsets,
 } from '@/components/ui/theme';
-import { useTranslation } from '@/core/i18n/useTranslation';
 
 export interface DataTransferOption {
   key: string;
@@ -50,7 +47,6 @@ export function DataTransferScreen({
 }: DataTransferScreenProps) {
   const colors = useColors();
   const insets = useInsets();
-  const { t } = useTranslation();
 
   return (
     <View
@@ -59,19 +55,7 @@ export function DataTransferScreen({
         { backgroundColor: colors.background, paddingTop: insets.top },
       ]}
     >
-      <View style={styles.topHeader}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => router.back()}
-        />
-
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {title}
-        </Text>
-
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={title} />
 
       <ScrollView
         contentContainerStyle={[
@@ -171,25 +155,6 @@ export function DataTransferScreen({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-  },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.xxl,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.md,
-  },
-  headerTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    marginHorizontal: spacing.md,
-  },
-  headerSpacer: {
-    width: 40,
   },
   content: {
     paddingHorizontal: spacing.xxl,

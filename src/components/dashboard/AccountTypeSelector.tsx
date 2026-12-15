@@ -4,7 +4,7 @@ import Calendar from 'lucide-react-native/icons/calendar';
 import CreditCard from 'lucide-react-native/icons/credit-card';
 import TrendingUp from 'lucide-react-native/icons/trending-up';
 import { Card } from '@/components/ui/Card';
-import { useColors } from '@/components/ui/theme';
+import { fontSize, fontWeight, spacing, useColors } from '@/components/ui/theme';
 import type { AccountType } from '@/core/models/account';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
@@ -19,7 +19,7 @@ export function AccountTypeSelector({ value, onChange }: AccountTypeSelectorProp
 
   return (
     <>
-      <Text style={[styles.formLabel, { color: colors.textLight, marginTop: 4 }]}>
+      <Text style={[styles.formLabel, { color: colors.textLight }]}>
         {t('accountType')}
       </Text>
       <View style={styles.row}>
@@ -77,29 +77,30 @@ export function AccountTypeSelector({ value, onChange }: AccountTypeSelectorProp
 
 const styles = StyleSheet.create({
   formLabel: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.bold,
     letterSpacing: 0.3,
     textTransform: 'uppercase',
-    marginBottom: 8,
+    marginTop: spacing.xs,
+    marginBottom: spacing.sm,
   },
   row: {
     flexDirection: 'row',
-    gap: 8,
+    gap: spacing.sm,
   },
   option: {
     flex: 1,
-    minHeight: 96,
+    minHeight: spacing.xxxl * 3,
     alignItems: 'flex-start',
     justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
   },
   optionTitle: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.extraBold,
   },
   optionDesc: {
-    fontSize: 11,
+    fontSize: fontSize.xs,
   },
 });

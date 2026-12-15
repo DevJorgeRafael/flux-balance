@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { getReadableChipColors, useColors, useThemeMode } from '@/components/ui/theme';
+import { getReadableChipColors, radius, useColors, useThemeMode } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { useCurrency } from '@/core/currency/useCurrency';
 import type { CategoryDonutSlice } from './CategoryDonut';
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     minWidth: 48,
     height: 28,
     paddingHorizontal: 8,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },

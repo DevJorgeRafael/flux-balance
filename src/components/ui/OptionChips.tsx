@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useColors } from '@/components/ui/theme';
+import { fontSize, fontWeight, radius, spacing, useColors } from '@/components/ui/theme';
 
 export interface OptionChip {
   id: string;
@@ -63,19 +63,19 @@ const styles = StyleSheet.create({
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: spacing.sm,
   },
   chip: {
     minHeight: 44,
     justifyContent: 'center',
-    borderRadius: 18,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   chipText: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.bold,
   },
   pressed: {
     opacity: 0.85,

@@ -1,9 +1,13 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import ChartLine from 'lucide-react-native/icons/chart-line';
 import ChartPie from 'lucide-react-native/icons/chart-pie';
 import Wallet from 'lucide-react-native/icons/wallet';
-import { radius, spacing, useColors } from '@/components/ui/theme';
+import {
+  SegmentedControl,
+  type SegmentedControlOption,
+} from '@/components/ui/molecules/SegmentedControl';
+import { spacing, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
 export type StatsView = 'categories' | 'trend' | 'balance';
@@ -17,86 +21,54 @@ export function StatsViewSelector({ value, onChange }: StatsViewSelectorProps) {
   const colors = useColors();
   const { t } = useTranslation();
 
-  const options = [
+  const options: SegmentedControlOption<StatsView>[] = [
     {
-      value: 'categories' as const,
+      value: 'categories',
       label: t('statsViewCategories'),
-      Icon: ChartPie,
+      icon: (
+        <ChartPie
+          size={14}
+          color={value === 'categories' ? colors.primaryText : colors.textLight}
+          strokeWidth={2.3}
+        />
+      ),
     },
     {
-      value: 'trend' as const,
+      value: 'trend',
       label: t('statsViewTrend'),
-      Icon: ChartLine,
+      icon: (
+        <ChartLine
+          size={14}
+          color={value === 'trend' ? colors.primaryText : colors.textLight}
+          strokeWidth={2.3}
+        />
+      ),
     },
     {
-      value: 'balance' as const,
+      value: 'balance',
       label: t('statsViewBalance'),
-      Icon: Wallet,
+      icon: (
+        <Wallet
+          size={14}
+          color={value === 'balance' ? colors.primaryText : colors.textLight}
+          strokeWidth={2.3}
+        />
+      ),
     },
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.controlTrack }]}>
-      {options.map((option) => {
-        const isSelected = value === option.value;
-
-        return (
-          <Pressable
-            key={option.value}
-            onPress={() => onChange(option.value)}
-            accessibilityRole="button"
-            accessibilityLabel={option.label}
-            accessibilityState={{ selected: isSelected }}
-            style={({ pressed }) => [
-              styles.option,
-              isSelected && { backgroundColor: colors.cardRaised },
-              pressed && styles.pressed,
-            ]}
-          >
-            <option.Icon
-              size={14}
-              color={isSelected ? colors.text : colors.textLight}
-              strokeWidth={2.3}
-            />
-            <Text
-              style={[
-                styles.label,
-                { color: isSelected ? colors.text : colors.textLight },
-              ]}
-              numberOfLines={1}
-            >
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <SegmentedControl
+      options={options}
+      value={value}
+      onChange={onChange}
+      style={styles.control}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-    padding: 3,
-    borderRadius: radius.xl,
+  control: {
     marginBottom: spacing.md,
-  },
-  option: {
-    flex: 1,
-    minHeight: 34,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.xs,
-    borderRadius: radius.lg,
-  },
-  label: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  pressed: {
-    opacity: 0.7,
   },
 });

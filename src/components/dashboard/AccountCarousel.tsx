@@ -10,7 +10,7 @@ import CreditCard from 'lucide-react-native/icons/credit-card';
 import Plus from 'lucide-react-native/icons/plus';
 import Layers from 'lucide-react-native/icons/layers';
 import { Account } from '@/core/models/account';
-import { spacing, useColors, useThemeMode } from '@/components/ui/theme';
+import { radius, spacing, useColors, useThemeMode } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { AccountCard, ACCOUNT_CARD_HEIGHT } from './AccountCard';
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     borderWidth: 1,
   },
   addAccountHeaderText: {
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 14,
     paddingHorizontal: 22,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     marginTop: 8,
   },
   createAccountPrimaryBtnText: {

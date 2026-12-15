@@ -9,7 +9,7 @@ import { AccountSelectField } from '@/components/transactions/AccountSelectField
 import { CategorySelectField } from '@/components/transactions/CategorySelectField';
 import { TransactionDateField } from '@/components/transactions/TransactionDateField';
 import { SegmentedTypeControl } from '@/components/ui/SegmentedTypeControl';
-import { useColors } from '@/components/ui/theme';
+import { fontSize, fontWeight, radius, spacing, useColors } from '@/components/ui/theme';
 import { MAX_ACCOUNT_CHIPS } from '@/core/constants/formOptions';
 import { MAX_TRANSACTION_DESCRIPTION_LENGTH } from '@/core/constants/inputLimits';
 import { useCurrency } from '@/core/currency/useCurrency';
@@ -129,7 +129,6 @@ export function TransactionFormFields({
           {
             color: colors.text,
             backgroundColor: colors.inputBackground,
-            borderColor: colors.border,
           },
         ]}
         placeholder={t('descriptionPlaceholder')}
@@ -356,12 +355,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   standardInput: {
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 15,
-    fontWeight: '500',
+    minHeight: 52,
+    borderRadius: radius.xl,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
   },
   accountEmpty: {
     borderWidth: 1,

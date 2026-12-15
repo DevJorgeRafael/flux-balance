@@ -1,8 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 import ChartPie from 'lucide-react-native/icons/chart-pie';
+import { EmptyState } from '@/components/ui/organisms/EmptyState';
 import { useColors } from '@/components/ui/theme';
-import { Card } from '@/components/ui/Card';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import type { StatsTransactionType } from '@/core/services/stats-breakdown';
 
@@ -15,46 +14,10 @@ export function StatsEmptyState({ type }: StatsEmptyStateProps) {
   const { t } = useTranslation();
 
   return (
-    <Card style={styles.card}>
-      <View style={[styles.iconCircle, { backgroundColor: colors.primarySoft }]}>
-        <ChartPie size={28} color={colors.primaryText} strokeWidth={1.8} />
-      </View>
-
-      <Text style={[styles.title, { color: colors.text }]}>
-        {type === 'INCOME' ? t('noIncomeThisMonth') : t('noExpensesThisMonth')}
-      </Text>
-      <Text style={[styles.hint, { color: colors.textLight }]}>{t('statsEmptyHint')}</Text>
-    </Card>
+    <EmptyState
+      icon={<ChartPie size={28} color={colors.primaryText} strokeWidth={1.8} />}
+      title={type === 'INCOME' ? t('noIncomeThisMonth') : t('noExpensesThisMonth')}
+      hint={t('statsEmptyHint')}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    minHeight: 230,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-    paddingVertical: 32,
-  },
-  iconCircle: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 14,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    textAlign: 'center',
-  },
-  hint: {
-    maxWidth: 230,
-    marginTop: 6,
-    fontSize: 13,
-    lineHeight: 19,
-    textAlign: 'center',
-  },
-});

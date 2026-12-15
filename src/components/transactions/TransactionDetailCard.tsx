@@ -11,7 +11,7 @@ import Minus from 'lucide-react-native/icons/minus';
 import Trash from 'lucide-react-native/icons/trash';
 import { Transaction } from '@/core/models/transaction';
 import { Button } from '@/components/ui/atoms/Button';
-import { spacing, useColors } from '@/components/ui/theme';
+import { radius, spacing, useColors } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     marginBottom: 12,
   },
   typeBadgeText: {

@@ -1,7 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
-import { radius, spacing, useColors } from '@/components/ui/theme';
-import { Card } from '@/components/ui/Card';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { fontSize, fontWeight, radius, spacing, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { useCurrency } from '@/core/currency/useCurrency';
 import type { StatsTransactionType } from '@/core/services/stats-breakdown';
@@ -49,10 +48,11 @@ export function StatsTypeSelector({
   ];
 
   return (
-    <Card
-      variant="flat"
-      backgroundColor={colors.controlTrack}
-      style={styles.container}
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.controlTrack },
+      ]}
     >
       {options.map((option) => {
         const isSelected = selectedType === option.type;
@@ -93,7 +93,7 @@ export function StatsTypeSelector({
           </Pressable>
         );
       })}
-    </Card>
+    </View>
   );
 }
 
@@ -102,25 +102,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.xs,
     padding: spacing.xs,
+    borderRadius: radius.xl,
     marginBottom: spacing.xl,
   },
   option: {
     flex: 1,
-    minHeight: 58,
+    minHeight: spacing.xxxl + spacing.xxl + spacing.xxs,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xxs,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.xxl,
+    borderRadius: radius.lg,
   },
   optionLabel: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.bold,
   },
   optionAmount: {
     maxWidth: '100%',
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.extraBold,
     letterSpacing: -0.2,
   },
   pressed: {

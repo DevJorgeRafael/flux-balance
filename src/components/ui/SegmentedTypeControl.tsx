@@ -12,6 +12,9 @@ import Animated, {
   LinearTransition,
 } from 'react-native-reanimated';
 import {
+  fontSize,
+  fontWeight,
+  lineHeight,
   radius,
   spacing,
   useColors,
@@ -132,13 +135,13 @@ const styles = StyleSheet.create({
   labelSlot: {
     position: 'relative',
     width: '100%',
-    minHeight: 20,
+    minHeight: lineHeight.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.bold,
     textAlign: 'center',
   },
   labelOverlay: {

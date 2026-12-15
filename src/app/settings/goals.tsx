@@ -9,7 +9,6 @@ import {
   View,
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Settings from 'lucide-react-native/icons/settings';
@@ -21,9 +20,10 @@ import { Card } from '@/components/ui/Card';
 import { SelectField } from '@/components/ui/SelectField';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
 import { DatePicker } from '@/components/ui/organisms/DatePicker';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { SectionLabel } from '@/components/settings/SectionLabel';
 import { GoalProgressRing } from '@/components/goals/GoalProgressRing';
-import { spacing, useColors, useInsets } from '@/components/ui/theme';
+import { radius, spacing, useColors, useInsets } from '@/components/ui/theme';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useDashboard } from '@/context/DashboardContext';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -149,21 +149,16 @@ export default function GoalsScreen() {
         { backgroundColor: colors.background, paddingTop: insets.top },
       ]}
     >
-      <View style={styles.header}>
-        <IconButton
-          icon={<ChevronLeft size={22} color={colors.text} strokeWidth={2.2} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => router.back()}
-        />
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('goals')}
-        </Text>
-        <IconButton
-          icon={<Settings size={20} color={colors.text} strokeWidth={2.5} />}
-          accessibilityLabel={t('customizeHome')}
-          onPress={() => router.push('/settings/home')}
-        />
-      </View>
+      <ScreenHeader
+        title={t('goals')}
+        right={
+          <IconButton
+            icon={<Settings size={20} color={colors.text} strokeWidth={2.5} />}
+            accessibilityLabel={t('customizeHome')}
+            onPress={() => router.push('/settings/home')}
+          />
+        }
+      />
 
       <ScrollView
         contentContainerStyle={[
@@ -262,6 +257,7 @@ export default function GoalsScreen() {
         visible={visible}
         onClose={() => setVisible(false)}
         maxHeight="80%"
+        bottomPaddingExtra={16}
       >
         <View style={styles.form}>
           <Text style={[styles.formTitle, { color: colors.text }]}>
@@ -358,24 +354,11 @@ export default function GoalsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: spacing.md,
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
   content: { padding: spacing.lg, gap: spacing.md },
   intro: { fontSize: 13 },
   simulatorLink: {
     minHeight: 44,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },

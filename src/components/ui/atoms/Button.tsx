@@ -21,6 +21,7 @@ export type ButtonVariant =
   | 'secondary'
   | 'success'
   | 'outline'
+  | 'surfaceOutline'
   | 'ghost'
   | 'link'
   | 'destructive';
@@ -77,6 +78,8 @@ function resolveColors(variant: ButtonVariant, disabled: boolean, colors: Return
     // van con el rol `*Text`. Las rellenas van con `on*` sobre el acento.
     case 'outline':
       return { background: 'transparent', text: colors.primaryText, border: colors.primary };
+    case 'surfaceOutline':
+      return { background: 'transparent', text: colors.text, border: colors.border };
     case 'ghost':
       return { background: 'transparent', text: colors.primaryText, border: 'transparent' };
     case 'link':
@@ -139,7 +142,7 @@ export const Button = memo(
       styles.base,
       styles[size],
       variant === 'link' && styles.link,
-      variant === 'outline' && [styles.outline, { borderColor: resolved.border }],
+      (variant === 'outline' || variant === 'surfaceOutline') && [styles.outline, { borderColor: resolved.border }],
       { backgroundColor: resolved.background },
       isFilled && !disabled && styles.filledShadow,
       { opacity: isDisabled ? 0.7 : 1 },

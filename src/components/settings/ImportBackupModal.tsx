@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ActivityIndicator,
   Modal,
   Pressable,
   ScrollView,
@@ -10,6 +9,7 @@ import {
 } from 'react-native';
 import CircleAlert from 'lucide-react-native/icons/circle-alert';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import { Button } from '@/components/ui/atoms/Button';
 import { Card } from '@/components/ui/Card';
 import {
   fontSize,
@@ -60,49 +60,6 @@ function SummaryRow({ label, value, hint }: SummaryRowProps) {
       </View>
       <Text style={[styles.summaryValue, { color: colors.text }]}>{value}</Text>
     </View>
-  );
-}
-
-interface DialogButtonProps {
-  label: string;
-  onPress: () => void;
-  variant: 'secondary' | 'primary';
-  disabled?: boolean;
-  loading?: boolean;
-}
-
-function DialogButton({
-  label,
-  onPress,
-  variant,
-  disabled = false,
-  loading = false,
-}: DialogButtonProps) {
-  const colors = useColors();
-  const backgroundColor = variant === 'primary' ? colors.primary : 'transparent';
-  const textColor = variant === 'primary' ? colors.onPrimary : colors.text;
-
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor },
-        variant === 'secondary' && { borderWidth: 1, borderColor: colors.border },
-        disabled && !loading && styles.buttonDisabled,
-        pressed && !disabled && styles.buttonPressed,
-      ]}
-    >
-      {loading ? (
-        <ActivityIndicator color={textColor} />
-      ) : (
-        <Text style={[styles.buttonLabel, { color: textColor }]}>{label}</Text>
-      )}
-    </Pressable>
   );
 }
 
@@ -218,18 +175,22 @@ export function ImportBackupModal({
 
                   <View style={styles.actions}>
                     {canExportTemplate ? (
-                      <DialogButton
-                        label={t('backupExcelTemplate')}
+                      <Button
+                        title={t('backupExcelTemplate')}
                         onPress={onExportTemplate ?? (() => {})}
-                        variant="secondary"
+                        variant="surfaceOutline"
                         disabled={isExportingTemplate}
                         loading={isExportingTemplate}
+                        style={styles.button}
+                        textStyle={{ fontSize: 14, fontWeight: '800' }}
                       />
                     ) : null}
-                    <DialogButton
-                      label={t('close')}
+                    <Button
+                      title={t('close')}
                       onPress={handleClose}
-                      variant="secondary"
+                      variant="surfaceOutline"
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
                   </View>
                 </>
@@ -274,31 +235,27 @@ export function ImportBackupModal({
                     />
                   </View>
 
-                  <Text
-                    style={[
-                      styles.warning,
-                      {
-                        color: colors.errorText,
-                        backgroundColor: colors.errorSoft,
-                      },
-                    ]}
-                  >
+                  <Text style={[styles.warning, { color: colors.warningText }]}>
                     {t('backupImportWarning')}
                   </Text>
 
                   <View style={styles.actions}>
-                    <DialogButton
-                      label={t('backupImportReplace')}
+                    <Button
+                      title={t('backupImportReplace')}
                       onPress={onConfirm}
                       variant="primary"
                       disabled={isImporting}
                       loading={isImporting}
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
-                    <DialogButton
-                      label={t('cancel')}
+                    <Button
+                      title={t('cancel')}
                       onPress={handleClose}
-                      variant="secondary"
+                      variant="surfaceOutline"
                       disabled={isImporting}
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
                   </View>
                 </>
@@ -390,8 +347,6 @@ const styles = StyleSheet.create({
   },
   warning: {
     marginTop: spacing.lg,
-    borderRadius: radius.lg,
-    padding: spacing.md,
     fontSize: fontSize.sm,
     fontWeight: '700',
     lineHeight: lineHeight.md,
@@ -416,20 +371,5 @@ const styles = StyleSheet.create({
   },
   button: {
     width: '100%',
-    minHeight: 48,
-    borderRadius: radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-  },
-  buttonDisabled: {
-    opacity: 0.45,
-  },
-  buttonPressed: {
-    opacity: 0.75,
-  },
-  buttonLabel: {
-    fontSize: fontSize.md,
-    fontWeight: '800',
   },
 });
