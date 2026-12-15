@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.1.3] - 2026-12-14
+
+### Añadido
+
+- La bandeja de movimientos pendientes incluye un engranaje que abre la configuración de captura de notificaciones y un acceso a “Cómo funciona” desde el estado vacío.
+- El estado vacío de pendientes ofrece acciones directas para importar un CSV/Excel o activar la captura de notificaciones.
+
 ## [3.1.2] - 2026-12-14
 
 ### Añadido
