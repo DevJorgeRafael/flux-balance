@@ -2,6 +2,23 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.2.1] - 2026-12-15
+
+### Cambiado
+
+- Los diálogos de confirmación apilan la acción principal o destructiva a ancho completo sobre la acción secundaria, para que la jerarquía se lea de un vistazo.
+- El encabezado de esos diálogos, incluidos los alerts themed, alinea el ícono y el título en una sola fila, usa la misma separación entre encabezado, texto y acciones, y dibuja el botón secundario con borde sobre fondo transparente.
+- `Button` mide al menos 48 px por defecto; los alerts heredan esa altura y ya no necesitan un estilo local de botón.
+- Las confirmaciones destructivas usan el botón primario azul; el riesgo se comunica con el ícono `TriangleAlert` y el texto, igual que Delete account. Se eliminó el botón rojo.
+- Gasto y destructive comparten familia cromática pero tienen tokens separados (`expense*` y `error*`) para que el importe de gasto y el borrado se vean homogéneos sin acoplarlos.
+
+## [3.2.0] - 2026-12-14
+
+### Añadido
+
+- Eliminación de cuentas desde el detalle. Las cuentas sin datos ligados se borran con una confirmación destructiva; las que tienen movimientos, depósitos, recordatorios, metas o pendientes requieren escribir BORRAR/DELETE.
+- El borrado de una cuenta con datos se hace en una sola transacción: revierte saldos, elimina movimientos completos y depósitos, desvincula recordatorios y metas, y limpia los pendientes y sus eventos capturados.
+
 ## [3.1.5] - 2026-12-14
 
 ### Cambiado

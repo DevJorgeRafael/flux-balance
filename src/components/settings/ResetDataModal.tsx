@@ -35,7 +35,7 @@ interface ResetDataModalProps {
 interface DialogButtonProps {
   label: string;
   onPress: () => void;
-  variant: 'secondary' | 'primary' | 'destructive';
+  variant: 'secondary' | 'primary';
   disabled?: boolean;
   loading?: boolean;
 }
@@ -48,18 +48,8 @@ function DialogButton({
   loading = false,
 }: DialogButtonProps) {
   const colors = useColors();
-  const backgroundColor =
-    variant === 'primary'
-      ? colors.primary
-      : variant === 'destructive'
-        ? colors.error
-        : colors.surfaceMuted;
-  const textColor =
-    variant === 'primary'
-      ? colors.onPrimary
-      : variant === 'destructive'
-        ? colors.onError
-        : colors.text;
+  const backgroundColor = variant === 'primary' ? colors.primary : 'transparent';
+  const textColor = variant === 'primary' ? colors.onPrimary : colors.text;
 
   return (
     <Pressable
@@ -169,37 +159,38 @@ export function ResetDataModal({ visible, onClose, onConfirm }: ResetDataModalPr
             showsVerticalScrollIndicator={false}
           >
             <Card style={styles.dialog}>
-              <View style={[styles.iconCircle, { backgroundColor: colors.errorSoft }]}>
-                <TriangleAlert size={22} color={colors.errorText} strokeWidth={2.2} />
+              <View style={styles.header}>
+                <View style={[styles.iconCircle, { backgroundColor: colors.errorSoft }]}>
+                  <TriangleAlert size={22} color={colors.errorText} strokeWidth={2.2} />
+                </View>
+                <Text style={[styles.title, { color: colors.text }]}>
+                  {step === 'warning'
+                    ? t('resetDataWarningTitle')
+                    : t('resetDataConfirmTitle')}
+                </Text>
               </View>
 
               {step === 'warning' ? (
                 <>
-                  <Text style={[styles.title, { color: colors.text }]}>
-                    {t('resetDataWarningTitle')}
-                  </Text>
                   <Text style={[styles.message, { color: colors.textLight }]}>
                     {t('resetDataWarningMessage')}
                   </Text>
 
                   <View style={styles.actions}>
                     <DialogButton
-                      label={t('cancel')}
-                      onPress={handleClose}
-                      variant="secondary"
-                    />
-                    <DialogButton
                       label={t('resetDataContinue')}
                       onPress={() => setStep('confirm')}
                       variant="primary"
+                    />
+                    <DialogButton
+                      label={t('cancel')}
+                      onPress={handleClose}
+                      variant="secondary"
                     />
                   </View>
                 </>
               ) : (
                 <>
-                  <Text style={[styles.title, { color: colors.text }]}>
-                    {t('resetDataConfirmTitle')}
-                  </Text>
                   <Text style={[styles.message, { color: colors.textLight }]}>
                     {t('resetDataConfirmMessage', { word: confirmationWord })}
                   </Text>
@@ -239,17 +230,17 @@ export function ResetDataModal({ visible, onClose, onConfirm }: ResetDataModalPr
 
                   <View style={styles.actions}>
                     <DialogButton
+                      label={t('resetData')}
+                      onPress={() => void handleConfirm()}
+                      variant="primary"
+                      disabled={!canReset}
+                      loading={isResetting}
+                    />
+                    <DialogButton
                       label={t('goBack')}
                       onPress={handleBackToWarning}
                       variant="secondary"
                       disabled={isResetting}
-                    />
-                    <DialogButton
-                      label={t('resetData')}
-                      onPress={() => void handleConfirm()}
-                      variant="destructive"
-                      disabled={!canReset}
-                      loading={isResetting}
                     />
                   </View>
                 </>
@@ -287,19 +278,25 @@ const styles = StyleSheet.create({
   dialog: {
     padding: spacing.xxl,
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
   iconCircle: {
     width: 44,
     height: 44,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.lg,
   },
   title: {
+    flex: 1,
     fontSize: fontSize.xl,
     fontWeight: '800',
     letterSpacing: -0.3,
-    marginBottom: spacing.sm,
+    textAlign: 'left',
   },
   message: {
     fontSize: fontSize.md,
@@ -323,12 +320,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   actions: {
-    flexDirection: 'row',
     gap: spacing.md,
-    marginTop: spacing.xxl,
+    marginTop: spacing.lg,
   },
   button: {
-    flex: 1,
+    width: '100%',
     minHeight: 48,
     borderRadius: radius.xl,
     alignItems: 'center',

@@ -34,7 +34,7 @@ export function TransactionDetailCard({
   const isIncome = transaction.type === 'INCOME';
   const primarySplit = transaction.splits?.[0];
   const categoryName = primarySplit?.categoryName || t('uncategorized');
-  const categoryColor = primarySplit?.categoryColor || (isIncome ? colors.success : colors.error);
+  const categoryColor = primarySplit?.categoryColor || (isIncome ? colors.success : colors.expense);
   const accountName = primarySplit?.accountName || t('account');
   const notes = primarySplit?.notes;
 
@@ -77,18 +77,18 @@ export function TransactionDetailCard({
         <View
           style={[
             styles.typeBadge,
-            { backgroundColor: isIncome ? colors.successSoft : colors.errorSoft },
+            { backgroundColor: isIncome ? colors.successSoft : colors.expenseSoft },
           ]}
         >
           {isIncome ? (
             <Plus size={14} color={colors.successText} strokeWidth={3} />
           ) : (
-            <Minus size={14} color={colors.errorText} strokeWidth={3} />
+            <Minus size={14} color={colors.expenseText} strokeWidth={3} />
           )}
           <Text
             style={[
               styles.typeBadgeText,
-              { color: isIncome ? colors.successText : colors.errorText },
+              { color: isIncome ? colors.successText : colors.expenseText },
             ]}
           >
             {t(isIncome ? 'incomeRegistered' : 'expenseRegistered')}

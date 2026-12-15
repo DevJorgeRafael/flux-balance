@@ -2,9 +2,12 @@ import React, { memo } from 'react';
 import { Modal, Text, TouchableWithoutFeedback, View } from 'react-native';
 import { createStyles } from '../theme/createStyles';
 import { useAllowFontScaling, useColors, useLabels } from '../theme/UIProvider';
+import Check from 'lucide-react-native/icons/check';
+import CircleAlert from 'lucide-react-native/icons/circle-alert';
+import Info from 'lucide-react-native/icons/info';
+import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import type { LucideIcon } from 'lucide-react-native';
 import { Button, type ButtonVariant } from '../atoms/Button';
-import { Icon } from '../icons/Icon';
-import type { IconName } from '../icons/types';
 
 export type AlertType = 'success' | 'error' | 'warning' | 'info' | 'question';
 
@@ -29,12 +32,12 @@ export interface AlertProps {
   inline?: boolean;
 }
 
-const ICON_BY_TYPE: Record<AlertType, IconName> = {
-  success: 'check',
-  error: 'alert',
-  warning: 'warning',
-  question: 'question',
-  info: 'info',
+const ICON_BY_TYPE: Record<AlertType, LucideIcon> = {
+  success: Check,
+  error: CircleAlert,
+  warning: TriangleAlert,
+  question: Info,
+  info: Info,
 };
 
 const useStyles = createStyles((theme) => ({
@@ -42,19 +45,18 @@ const useStyles = createStyles((theme) => ({
   overlayInline: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999 },
   container: {
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.tokens.radius.xl,
-    padding: theme.tokens.spacing.xl,
+    borderRadius: theme.tokens.radius.card,
+    padding: theme.tokens.spacing.xxl,
     width: '100%',
-    maxWidth: 340,
-    alignItems: 'center',
+    maxWidth: 420,
     ...theme.tokens.shadow.md,
   },
-  iconContainer: { marginBottom: theme.tokens.spacing.lg - 1 },
-  title: { fontSize: theme.tokens.fontSize.xl, fontWeight: theme.tokens.fontWeight.bold, color: theme.colors.text, textAlign: 'center', marginBottom: theme.tokens.spacing.md - 2 },
-  message: { fontSize: theme.tokens.fontSize.md, color: theme.colors.textLight, textAlign: 'center', marginBottom: theme.tokens.spacing.xl, lineHeight: theme.tokens.lineHeight.md },
-  buttonContainer: { flexDirection: 'row', justifyContent: 'center', gap: theme.tokens.spacing.sm + 2, width: '100%' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: theme.tokens.spacing.md, marginBottom: theme.tokens.spacing.lg },
+  iconContainer: { width: 44, height: 44, borderRadius: theme.tokens.radius.full, alignItems: 'center', justifyContent: 'center' },
+  title: { flex: 1, fontSize: theme.tokens.fontSize.xl, fontWeight: '800', letterSpacing: -0.3, color: theme.colors.text, textAlign: 'left' },
+  message: { fontSize: theme.tokens.fontSize.md, fontWeight: '500', color: theme.colors.textLight, textAlign: 'left', lineHeight: theme.tokens.lineHeight.lg },
+  buttonContainer: { flexDirection: 'row', justifyContent: 'center', gap: theme.tokens.spacing.md, width: '100%', marginTop: theme.tokens.spacing.lg },
   buttonContainerVertical: { flexDirection: 'column' },
-  button: { paddingVertical: theme.tokens.spacing.md - 2, paddingHorizontal: theme.tokens.spacing.xl },
   buttonHorizontal: { flex: 1 },
   buttonVertical: { width: '100%' },
 }));
@@ -74,6 +76,20 @@ function resolveButtons(props: AlertProps, labels: { confirm: string; cancel: st
   }
 
   return [{ text: labels.close, onPress: onClose, variant: 'outline' }];
+}
+
+function isSecondaryButton(button: AlertButton): boolean {
+  return button.style === 'cancel' || button.variant === 'outline';
+}
+
+function arrangeButtons(buttons: AlertButton[]): { buttons: AlertButton[]; stacked: boolean } {
+  if (buttons.length !== 2) return { buttons, stacked: buttons.length > 2 };
+
+  const secondaryIndex = buttons.findIndex(isSecondaryButton);
+  const primaryIndex = buttons.findIndex((button) => !isSecondaryButton(button));
+  if (secondaryIndex === -1 || primaryIndex === -1) return { buttons, stacked: false };
+
+  return { buttons: [buttons[primaryIndex], buttons[secondaryIndex]], stacked: true };
 }
 
 /**
@@ -99,21 +115,39 @@ export const Alert = memo((props: AlertProps) => {
     info: colors.secondaryText,
   };
 
-  const effectiveButtons = resolveButtons(props, { confirm: labels.confirm, cancel: labels.cancel, close: labels.close });
-  const vertical = effectiveButtons.length > 2;
+  const arranged = arrangeButtons(
+    resolveButtons(props, { confirm: labels.confirm, cancel: labels.cancel, close: labels.close })
+  );
+  const effectiveButtons = arranged.buttons;
+  const vertical = arranged.stacked;
+  const isDestructive = effectiveButtons.some(
+    (button) => button.style === 'destructive' || button.variant === 'destructive'
+  );
+  const IconComponent: LucideIcon = isDestructive ? TriangleAlert : ICON_BY_TYPE[type];
+  const iconBackground = isDestructive
+    ? colors.errorSoft
+    : type === 'success'
+      ? colors.successSoft
+      : type === 'error'
+        ? colors.errorSoft
+        : type === 'warning'
+          ? colors.warningSoft
+          : colors.primarySoft;
+  const iconColorByType = isDestructive ? colors.errorText : iconColor[type];
 
   const content = (
     <TouchableWithoutFeedback onPress={onClose} accessibilityRole="none">
       <View style={[styles.overlay, inline && styles.overlayInline]}>
         <TouchableWithoutFeedback>
           <View style={styles.container} accessibilityRole="alert" accessibilityViewIsModal>
-            <View style={styles.iconContainer}>
-              <Icon name={ICON_BY_TYPE[type]} size={48} color={iconColor[type]} />
+            <View style={styles.header}>
+              <View style={[styles.iconContainer, { backgroundColor: iconBackground }]}>
+                <IconComponent size={22} color={iconColorByType} strokeWidth={2.2} />
+              </View>
+              <Text allowFontScaling={allowFontScaling} style={styles.title}>
+                {title}
+              </Text>
             </View>
-
-            <Text allowFontScaling={allowFontScaling} style={styles.title}>
-              {title}
-            </Text>
 
             {!!message && (
               <Text allowFontScaling={allowFontScaling} style={styles.message}>
@@ -134,8 +168,8 @@ export const Alert = memo((props: AlertProps) => {
                     title={btn.text}
                     onPress={btn.onPress || onClose || (() => {})}
                     variant={variant}
-                    style={[styles.button, vertical ? styles.buttonVertical : styles.buttonHorizontal]}
-                    textStyle={{ fontSize: 14 }}
+                    style={[vertical ? styles.buttonVertical : styles.buttonHorizontal]}
+                    textStyle={{ fontSize: 14, fontWeight: '800' }}
                   />
                 );
               })}

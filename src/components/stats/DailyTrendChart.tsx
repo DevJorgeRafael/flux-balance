@@ -65,7 +65,7 @@ export function DailyTrendChart({
   const { format, locale } = useCurrency();
   const [width, setWidth] = useState(0);
 
-  const lineColor = type === 'INCOME' ? colors.successText : colors.errorText;
+  const lineColor = type === 'INCOME' ? colors.successText : colors.expenseText;
   const maxAmount = points.reduce((max, point) => Math.max(max, point.amount), 0);
   const scaleMax = getNiceMax(maxAmount);
   const totalAmount = points.reduce((sum, point) => sum + point.amount, 0);

@@ -2,16 +2,22 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { IAccountRepository } from '@/core/repositories/IAccountRepository';
 import type {
   Account,
+  AccountDeletionSummary,
   AccountType,
   CreateAccountDTO,
   UpdateAccountDTO,
   FixedTermDeposit,
   CreateFixedTermDepositDTO,
 } from '@/core/models/account';
+import type { TransactionType } from '@/core/models/transaction';
+import { getSplitBalanceDelta } from '@/core/services/transfer';
 import { getDatabase } from '../database/db';
 
 type DatabaseProvider = () => Promise<SQLiteDatabase>;
-type AccountWriteDatabase = Pick<SQLiteDatabase, 'getFirstAsync' | 'runAsync'>;
+type AccountWriteDatabase = Pick<
+  SQLiteDatabase,
+  'getFirstAsync' | 'getAllAsync' | 'runAsync'
+>;
 
 interface AccountRow {
   id: string;
@@ -64,6 +70,20 @@ function mapDeposit(row: DepositRow): FixedTermDeposit {
     status: row.status,
     createdAt: row.created_at,
   };
+}
+
+interface CountRow {
+  count: number;
+}
+
+interface DeletionTransactionRow {
+  id: string;
+  type: TransactionType;
+}
+
+interface DeletionSplitRow {
+  account_id: string;
+  amount: number;
 }
 
 export class SqliteAccountRepository implements IAccountRepository {
@@ -278,8 +298,111 @@ export class SqliteAccountRepository implements IAccountRepository {
     return rows.map(mapDeposit);
   }
 
+  async getDeletionSummary(id: string): Promise<AccountDeletionSummary | null> {
+    const db = await this.getDb();
+    const account = await db.getFirstAsync<{ id: string }>(
+      'SELECT id FROM accounts WHERE id = ?',
+      [id]
+    );
+    if (!account) return null;
+
+    const transactionRow = await db.getFirstAsync<CountRow>(
+      `SELECT COUNT(DISTINCT s.transaction_id) AS count
+       FROM transaction_splits s
+       WHERE s.account_id = ?`,
+      [id]
+    );
+    const depositRow = await db.getFirstAsync<CountRow>(
+      'SELECT COUNT(*) AS count FROM fixed_term_deposits WHERE account_id = ?',
+      [id]
+    );
+    const reminderRow = await db.getFirstAsync<CountRow>(
+      'SELECT COUNT(*) AS count FROM reminders WHERE account_id = ?',
+      [id]
+    );
+    const goalRow = await db.getFirstAsync<CountRow>(
+      'SELECT COUNT(*) AS count FROM goals WHERE account_id = ?',
+      [id]
+    );
+    const pendingRow = await db.getFirstAsync<CountRow>(
+      `SELECT COUNT(*) AS count FROM pending_transactions
+       WHERE account_id = ? OR destination_account_id = ?`,
+      [id, id]
+    );
+
+    return {
+      accountId: id,
+      transactionCount: transactionRow?.count ?? 0,
+      depositCount: depositRow?.count ?? 0,
+      reminderCount: reminderRow?.count ?? 0,
+      goalCount: goalRow?.count ?? 0,
+      pendingCount: pendingRow?.count ?? 0,
+    };
+  }
+
   async delete(id: string): Promise<void> {
     const db = await this.getDb();
-    await db.runAsync('DELETE FROM accounts WHERE id = ?', [id]);
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      const account = await txn.getFirstAsync<{ id: string }>(
+        'SELECT id FROM accounts WHERE id = ?',
+        [id]
+      );
+      if (!account) {
+        throw new Error(`La cuenta ${id} no existe.`);
+      }
+
+      const now = new Date().toISOString();
+      const transactions = await txn.getAllAsync<DeletionTransactionRow>(
+        `SELECT DISTINCT t.id, t.type
+         FROM transactions t
+         INNER JOIN transaction_splits s ON s.transaction_id = t.id
+         WHERE s.account_id = ?
+         ORDER BY t.date DESC, t.created_at DESC`,
+        [id]
+      );
+
+      for (const transaction of transactions) {
+        const splits = await txn.getAllAsync<DeletionSplitRow>(
+          `SELECT account_id, amount
+           FROM transaction_splits
+           WHERE transaction_id = ?
+           ORDER BY rowid ASC`,
+          [transaction.id]
+        );
+
+        for (const [index, split] of splits.entries()) {
+          const revertDelta = -getSplitBalanceDelta(
+            transaction.type,
+            index,
+            split.amount
+          );
+          await txn.runAsync(
+            'UPDATE accounts SET balance = balance + ?, updated_at = ? WHERE id = ?',
+            [revertDelta, now, split.account_id]
+          );
+        }
+
+        await txn.runAsync('DELETE FROM transactions WHERE id = ?', [transaction.id]);
+      }
+
+      await txn.runAsync('DELETE FROM fixed_term_deposits WHERE account_id = ?', [id]);
+      await txn.runAsync('UPDATE reminders SET account_id = NULL WHERE account_id = ?', [id]);
+      await txn.runAsync('UPDATE goals SET account_id = NULL WHERE account_id = ?', [id]);
+
+      const pendingRows = await txn.getAllAsync<{ id: string }>(
+        `SELECT id FROM pending_transactions
+         WHERE account_id = ? OR destination_account_id = ?`,
+        [id, id]
+      );
+      for (const row of pendingRows) {
+        await txn.runAsync('DELETE FROM capture_event_links WHERE pending_id = ?', [row.id]);
+        await txn.runAsync('DELETE FROM pending_transactions WHERE id = ?', [row.id]);
+      }
+
+      const result = await txn.runAsync('DELETE FROM accounts WHERE id = ?', [id]);
+      if (result.changes === 0) {
+        throw new Error(`La cuenta ${id} no existe.`);
+      }
+    });
   }
 }

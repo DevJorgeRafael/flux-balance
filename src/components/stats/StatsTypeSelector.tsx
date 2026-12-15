@@ -43,8 +43,8 @@ export function StatsTypeSelector({
       type: 'EXPENSE',
       label: t('expense'),
       total: expenseTotal,
-      color: colors.errorText,
-      softColor: colors.errorSoft,
+      color: colors.expenseText,
+      softColor: colors.expenseSoft,
     },
   ];
 

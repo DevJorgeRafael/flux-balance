@@ -89,13 +89,13 @@ export function AccountTransactionsList({ transactions }: AccountTransactionsLis
               ? colors.primaryText
               : type === 'INCOME'
                 ? colors.successText
-                : colors.errorText;
+                : colors.expenseText;
           const softAccent =
             type === 'ALL'
               ? colors.primarySoft
               : type === 'INCOME'
                 ? colors.successSoft
-                : colors.errorSoft;
+                : colors.expenseSoft;
           const text = `${label} (${count})`;
 
           return (
@@ -218,13 +218,13 @@ export function AccountTransactionsList({ transactions }: AccountTransactionsLis
                 <View
                   style={[
                     styles.transactionIconContainer,
-                    { backgroundColor: isIncome ? colors.successSoft : colors.errorSoft },
+                    { backgroundColor: isIncome ? colors.successSoft : colors.expenseSoft },
                   ]}
                 >
                   {isIncome ? (
                     <Plus size={16} color={colors.successText} strokeWidth={2.5} />
                   ) : (
-                    <Minus size={16} color={colors.errorText} strokeWidth={2.5} />
+                    <Minus size={16} color={colors.expenseText} strokeWidth={2.5} />
                   )}
                 </View>
 

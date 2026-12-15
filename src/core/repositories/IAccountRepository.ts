@@ -1,5 +1,6 @@
 import {
   Account,
+  AccountDeletionSummary,
   CreateAccountDTO,
   UpdateAccountDTO,
   FixedTermDeposit,
@@ -14,5 +15,6 @@ export interface IAccountRepository {
   updateBalance(id: string, deltaAmount: number): Promise<void>;
   addFixedTermDeposit(data: CreateFixedTermDepositDTO): Promise<FixedTermDeposit>;
   getFixedTermDeposits(accountId: string): Promise<FixedTermDeposit[]>;
+  getDeletionSummary(id: string): Promise<AccountDeletionSummary | null>;
   delete(id: string): Promise<void>;
 }

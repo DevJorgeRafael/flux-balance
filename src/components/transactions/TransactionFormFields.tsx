@@ -80,8 +80,8 @@ export function TransactionFormFields({
             {
               value: 'EXPENSE',
               label: t('addExpense'),
-              color: colors.errorSoft,
-              textColor: colors.errorText,
+              color: colors.expenseSoft,
+              textColor: colors.expenseText,
             },
             {
               value: 'TRANSFER' as const,
