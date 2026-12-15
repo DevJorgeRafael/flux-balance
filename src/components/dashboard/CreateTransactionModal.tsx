@@ -38,6 +38,9 @@ import {
   SqliteTransactionRepository,
 } from '@/infrastructure/repositories';
 import { applyTransactionPrefill } from './transactionPrefill';
+import { useCreatedAccountHandoff } from '@/components/transactions/useCreatedAccountHandoff';
+import { startAccountCreationFromTransaction } from '@/components/dashboard/accountCreationHandoff';
+import { useAccountCreationStore } from '@/store/accountCreationStore';
 import { useCategoryCreationStore } from '@/store/categoryCreationStore';
 
 interface CreateTransactionModalProps {
@@ -70,6 +73,19 @@ export function CreateTransactionModal({
   const submittingRef = useRef(false);
   const rulesRef = useRef<CategoryRule[]>([]);
   const categoryTouchedRef = useRef(false);
+  const accountHandoffActiveRef = useRef(false);
+  const [preserveFormOnRestore, setPreserveFormOnRestore] = useState(false);
+
+  useEffect(() => {
+    return useAccountCreationStore.subscribe((state) => {
+      if (state.pending) {
+        accountHandoffActiveRef.current = true;
+      } else if (accountHandoffActiveRef.current) {
+        accountHandoffActiveRef.current = false;
+        setPreserveFormOnRestore(true);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     if (!visible) return;
@@ -157,6 +173,20 @@ export function CreateTransactionModal({
     setFormValues((current) => ({ ...current, categoryId }));
   }, []);
 
+  const applyCreatedAccount = useCallback(
+    (account: Account, target: 'first' | 'source' | 'destination') => {
+      setFormValues((current) => {
+        if (target === 'destination') {
+          return { ...current, destinationAccountId: account.id };
+        }
+        return { ...current, accountId: account.id };
+      });
+    },
+    []
+  );
+
+  useCreatedAccountHandoff(applyCreatedAccount);
+
   useEffect(() => {
     return useCategoryCreationStore.subscribe((state) => {
       if (state.result && state.resultRequestId === state.requestId) {
@@ -210,7 +240,7 @@ export function CreateTransactionModal({
   const [prevVisible, setPrevVisible] = useState(visible);
   if (visible !== prevVisible) {
     setPrevVisible(visible);
-    if (visible) {
+    if (visible && !preserveFormOnRestore) {
       setFormValues((current) => ({ ...current, type: initialType }));
       if (initialPrefill) {
         applyPrefill(initialPrefill, initialType);
@@ -220,6 +250,8 @@ export function CreateTransactionModal({
       } else if (accounts.length > 0 && !formValues.accountId) {
         setFormValues((current) => ({ ...current, accountId: accounts[0].id }));
       }
+    } else if (visible && preserveFormOnRestore) {
+      setPreserveFormOnRestore(false);
     }
   } else if (visible && initialPrefill && initialPrefill !== appliedPrefill) {
     setFormValues((current) => ({ ...current, type: initialType }));
@@ -411,12 +443,17 @@ export function CreateTransactionModal({
           autoFocusAmount
           fallbackToFirstCategory
           allowEmptyCategory={false}
+          allowAccountCreation
         />
 
         <Button
-          title={t('saveMovement')}
+          title={accounts.length === 0 ? t('createAccountToContinue') : t('saveMovement')}
           variant="primary"
-          onPress={handleCreate}
+          onPress={
+            accounts.length === 0
+              ? () => startAccountCreationFromTransaction('first')
+              : handleCreate
+          }
           loading={isSubmitting}
           style={styles.submitTransactionButton}
         />

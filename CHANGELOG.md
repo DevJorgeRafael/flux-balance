@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.1.2] - 2026-12-14
+
+### Añadido
+
+- El formulario de movimientos permite crear la primera cuenta desde el propio sheet y ofrece “Nueva cuenta” en el selector cuando hay 3 o más cuentas.
+- El borrador del movimiento se conserva al crear una cuenta, incluidos tipo, monto, fecha, descripción y categoría.
+- Las transferencias con una sola cuenta piden crear la segunda antes de guardar.
+
 ## [3.1.1] - 2026-12-14
 
 ### Corregido

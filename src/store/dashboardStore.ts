@@ -44,6 +44,7 @@ interface DashboardState {
   transactionType: TransactionType;
   transactionPrefill: TransactionPrefill | null;
   transactionHiddenForCategory: boolean;
+  transactionHiddenForAccount: boolean;
 
   loadData: () => Promise<void>;
   reloadTransactions: () => Promise<void>;
@@ -58,6 +59,8 @@ interface DashboardState {
   closeTransactionModal: () => void;
   hideTransactionModalForCategory: (type: TransactionType) => void;
   restoreTransactionModalAfterCategory: (type?: TransactionType) => void;
+  hideTransactionModalForAccount: () => void;
+  restoreTransactionModalAfterAccount: () => void;
   openAccountModal: () => void;
   closeAccountModal: () => void;
 }
@@ -78,6 +81,7 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   transactionType: 'EXPENSE',
   transactionPrefill: null,
   transactionHiddenForCategory: false,
+  transactionHiddenForAccount: false,
 
   loadData: async () => {
     try {
@@ -185,6 +189,22 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
         isTransactionModalVisible: true,
         transactionType: restoredType,
         transactionPrefill: null,
+      });
+    }, MODAL_RESTORE_DELAY_MS);
+  },
+
+  hideTransactionModalForAccount: () =>
+    set({ isTransactionModalVisible: false, transactionHiddenForAccount: true }),
+
+  restoreTransactionModalAfterAccount: () => {
+    const { transactionHiddenForAccount } = get();
+    if (!transactionHiddenForAccount) return;
+
+    set({ transactionHiddenForAccount: false });
+    setTimeout(() => {
+      set({
+        isTransactionModalMounted: true,
+        isTransactionModalVisible: true,
       });
     }, MODAL_RESTORE_DELAY_MS);
   },
