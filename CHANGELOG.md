@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.2.0] - 2026-12-14
+
+### Añadido
+
+- Eliminación de cuentas desde el detalle. Las cuentas sin datos ligados se borran con una confirmación destructiva; las que tienen movimientos, depósitos, recordatorios, metas o pendientes requieren escribir BORRAR/DELETE.
+- El borrado de una cuenta con datos se hace en una sola transacción: revierte saldos, elimina movimientos completos y depósitos, desvincula recordatorios y metas, y limpia los pendientes y sus eventos capturados.
+
 ## [3.1.5] - 2026-12-14
 
 ### Cambiado

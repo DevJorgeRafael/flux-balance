@@ -22,6 +22,8 @@ import { Transaction } from '@/core/models/transaction';
 import { AccountDetailHero } from '@/components/accounts/AccountDetailHero';
 import { AccountProjectionCard } from '@/components/accounts/AccountProjectionCard';
 import { AccountTransactionsList } from '@/components/accounts/AccountTransactionsList';
+import { AccountDeleteButton } from '@/components/accounts/AccountDeleteButton';
+import { useDashboard } from '@/context/DashboardContext';
 
 const accountRepo = new SqliteAccountRepository();
 const transactionRepo = new SqliteTransactionRepository();
@@ -32,6 +34,7 @@ export default function AccountDetailScreen() {
   const colors = useColors();
   const insets = useInsets();
   const { t } = useTranslation();
+  const { refreshData, handleSelectAccountFilter, selectedFilterAccountId } = useDashboard();
 
   const [account, setAccount] = useState<Account | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -66,6 +69,14 @@ export default function AccountDetailScreen() {
     setIsRefreshing(true);
     loadAccountData();
   };
+
+  const handleDeleted = useCallback(() => {
+    if (selectedFilterAccountId === id) {
+      handleSelectAccountFilter(null);
+    }
+    refreshData();
+    router.back();
+  }, [handleSelectAccountFilter, id, refreshData, selectedFilterAccountId]);
 
   const totalIn = transactions
     .filter((t) => t.type === 'INCOME')
@@ -117,7 +128,11 @@ export default function AccountDetailScreen() {
           {account.name}
         </Text>
 
-        <View style={{ width: 40 }} />
+        <AccountDeleteButton
+          accountId={account.id}
+          accountName={account.name}
+          onDeleted={handleDeleted}
+        />
       </View>
 
       <ScrollView
