@@ -23,7 +23,7 @@ import { DatePicker } from '@/components/ui/organisms/DatePicker';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { SectionLabel } from '@/components/settings/SectionLabel';
 import { GoalProgressRing } from '@/components/goals/GoalProgressRing';
-import { spacing, useColors, useInsets } from '@/components/ui/theme';
+import { radius, spacing, useColors, useInsets } from '@/components/ui/theme';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useDashboard } from '@/context/DashboardContext';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
   intro: { fontSize: 13 },
   simulatorLink: {
     minHeight: 44,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },

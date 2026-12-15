@@ -47,7 +47,7 @@ const useStyles = createStyles((theme) => ({
   track: {
     flexDirection: 'row',
     backgroundColor: theme.colors.inputBackground,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.xl,
     padding: TRACK_PADDING,
   },
   segment: {
@@ -55,7 +55,7 @@ const useStyles = createStyles((theme) => ({
     minHeight: MIN_TOUCH - TRACK_PADDING * 2,
     paddingVertical: theme.tokens.spacing.sm,
     paddingHorizontal: theme.tokens.spacing.xs,
-    borderRadius: theme.tokens.radius.sm,
+    borderRadius: theme.tokens.radius.lg,
     flexDirection: 'row',
     gap: theme.tokens.spacing.xs,
     alignItems: 'center',
@@ -74,7 +74,7 @@ const useStyles = createStyles((theme) => ({
     top: TRACK_PADDING,
     bottom: TRACK_PADDING,
     start: TRACK_PADDING,
-    borderRadius: theme.tokens.radius.sm,
+    borderRadius: theme.tokens.radius.lg,
   },
   segmentActive:
     theme.scheme === 'dark'

@@ -12,7 +12,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { CategoryListRow } from '@/components/categories/CategoryListRow';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
-import { bestTextColor, fontWeight, useColors, useInsets } from '@/components/ui/theme';
+import { bestTextColor, fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import {
   CATEGORY_TYPE_ACCENTS,
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     minHeight: 56,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

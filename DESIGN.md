@@ -69,6 +69,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 
 - **Los formularios no envuelven los campos en `Card`, no repiten el título de la pantalla en un `SectionLabel`, y sus placeholders son valores de ejemplo, no la etiqueta del campo.** Los inputs usan `colors.inputBackground`, radio 16, `minHeight: 52` y `fontWeight: 600`.
   Why: *inferido* — el simulador seguía viéndose distinto de los formularios existentes pese a haber igualado tokens.
+
+- **Los controles equivalentes comparten radio:** segmentados `radius.xl`/`radius.lg`, chips de opción `radius.xl`, value pills y botones `radius.lg`. Los círculos usan `radius.full` y las cards `radius.card`. Un `DatePicker` anidado usa `radius.xl` y su contenedor `radius.card`.
+  Why: el mismo control no debe verse más cuadrado en una pantalla que en otra; los radios sueltos 8/10/14/18/20 rompían la familia visual y el picker anidado parecía más redondeado que su borde.
   <!-- 2026-11-23: "el formulario del simulador sigue siendo diferente", "aplica los mismos estilos" -->
 
 ## Interaction

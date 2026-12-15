@@ -11,7 +11,7 @@ import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
 import Pencil from 'lucide-react-native/icons/pencil';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
-import { fontWeight, useColors, useInsets } from '@/components/ui/theme';
+import { fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { canEditTransaction } from '@/core/services/transaction-edit';
 import { useDashboard } from '@/context/DashboardContext';
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 20,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     borderWidth: 1,
   },
   backButtonPromptText: {

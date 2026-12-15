@@ -17,7 +17,7 @@ import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { CategoryColorGrid } from '@/components/categories/CategoryColorGrid';
 import { publishCreatedCategory, useRestoreTransactionModalOnUnmount } from '@/components/settings/categoryHandoff';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
-import { bestTextColor, fontWeight, useColors, useInsets } from '@/components/ui/theme';
+import { bestTextColor, fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
 import {
   CATEGORY_TYPE_ACCENTS,
   pickUnusedPaletteColor,
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     minHeight: 56,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
   },
   deleteButton: {
     minHeight: 52,
-    borderRadius: 18,
+    borderRadius: radius.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
   pickerWrap: {
     marginTop: spacing.sm,
     padding: spacing.sm,
-    borderRadius: radius.xl,
+    borderRadius: radius.card,
     borderWidth: 1,
   },
   pickerButton: { marginTop: spacing.sm },

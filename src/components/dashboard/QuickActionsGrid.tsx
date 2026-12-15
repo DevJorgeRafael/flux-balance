@@ -7,7 +7,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { useColors } from '@/components/ui/theme';
+import { radius, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   primaryActionBtn: {
     flex: 1,
     height: 56,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

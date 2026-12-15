@@ -13,7 +13,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
-import { isHexColor, useColors } from '@/components/ui/theme';
+import { isHexColor, radius, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { filterOptionsByName } from '@/core/services/option-filter';
 
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
   selectRow: {
     minHeight: 52,
-    borderRadius: 16,
+    borderRadius: radius.xl,
     paddingHorizontal: 16,
     paddingVertical: 12,
     flexDirection: 'row',
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   },
   searchBox: {
     minHeight: 44,
-    borderRadius: 14,
+    borderRadius: radius.xl,
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',

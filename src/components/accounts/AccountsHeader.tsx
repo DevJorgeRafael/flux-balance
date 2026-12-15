@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Plus from 'lucide-react-native/icons/plus';
-import { useColors } from '@/components/ui/theme';
+import { radius, useColors } from '@/components/ui/theme';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
@@ -88,6 +88,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 4,
     paddingVertical: 9,
+    borderRadius: radius.xl,
   },
   newAccountChipText: {
     fontSize: 12,

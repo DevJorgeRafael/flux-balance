@@ -1,7 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { fontSize, fontWeight, radius, spacing, useColors } from '@/components/ui/theme';
-import { Card } from '@/components/ui/Card';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { useCurrency } from '@/core/currency/useCurrency';
 import type { StatsTransactionType } from '@/core/services/stats-breakdown';
@@ -49,10 +48,11 @@ export function StatsTypeSelector({
   ];
 
   return (
-    <Card
-      variant="flat"
-      backgroundColor={colors.controlTrack}
-      style={styles.container}
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.controlTrack },
+      ]}
     >
       {options.map((option) => {
         const isSelected = selectedType === option.type;
@@ -93,7 +93,7 @@ export function StatsTypeSelector({
           </Pressable>
         );
       })}
-    </Card>
+    </View>
   );
 }
 
@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.xs,
     padding: spacing.xs,
+    borderRadius: radius.xl,
     marginBottom: spacing.xl,
   },
   option: {

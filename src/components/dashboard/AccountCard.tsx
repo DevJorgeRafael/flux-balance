@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import { Account, AccountType } from '@/core/models/account';
-import { spacing, useColors } from '@/components/ui/theme';
+import { radius, spacing, useColors } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: radius.lg,
   },
   tnaBadgeText: {
     fontSize: 10,
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   fixedBadge: {
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: radius.lg,
   },
   fixedBadgeText: {
     fontSize: 10,

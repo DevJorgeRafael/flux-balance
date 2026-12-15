@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
-import { fontWeight, useColors, useInsets } from '@/components/ui/theme';
+import { fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import {
   SqliteAccountRepository,
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     borderWidth: 1,
   },
   backButtonPromptText: {

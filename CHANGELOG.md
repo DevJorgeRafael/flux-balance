@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.2.3] - 2026-12-15
+
+### Cambiado
+
+- Se alinearon los radios de segmentados, chips, botones, campos y del `DatePicker` anidado con los tokens del sistema.
+- El selector de ingresos y gastos de Stats usa el mismo track 16/12 que Categories/Trend/Balance.
+- Versión preparada para Play Store con `versionCode` 13.
+
 ## [3.2.2] - 2026-12-15
 
 ### Cambiado
