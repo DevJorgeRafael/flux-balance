@@ -6,13 +6,13 @@ import {
   Text,
   View,
 } from 'react-native';
-import { router } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Bell from 'lucide-react-native/icons/bell';
+import Inbox from 'lucide-react-native/icons/inbox';
 import Target from 'lucide-react-native/icons/target';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import type { LucideIcon } from 'lucide-react-native';
 import { Card } from '@/components/ui/Card';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { spacing, useColors, useInsets, useThemeMode } from '@/components/ui/theme';
 import { useHomeCards } from '@/store/homeCardsStore';
 import type { TranslationKey } from '@/core/i18n/translations';
@@ -45,6 +45,12 @@ const HOME_CARD_OPTIONS: readonly HomeCardOption[] = [
     title: 'homeCardReminders',
     description: 'homeCardRemindersDescription',
   },
+  {
+    key: 'pendingMovements',
+    icon: Inbox,
+    title: 'homeCardPendingMovements',
+    description: 'homeCardPendingMovementsDescription',
+  },
 ];
 
 export default function HomeCustomizationScreen() {
@@ -63,25 +69,7 @@ export default function HomeCustomizationScreen() {
         { backgroundColor: colors.background, paddingTop: insets.top },
       ]}
     >
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel={t('goBack')}
-          hitSlop={8}
-          style={({ pressed }) => [
-            styles.roundButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('customizeHome')}
-        </Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={t('customizeHome')} />
 
       <ScrollView
         contentContainerStyle={[
@@ -164,28 +152,6 @@ export default function HomeCustomizationScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  roundButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: spacing.md,
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  headerSpacer: { width: 40 },
   pressed: { opacity: 0.7 },
   content: { padding: spacing.lg, gap: spacing.md },
   intro: { fontSize: 13 },

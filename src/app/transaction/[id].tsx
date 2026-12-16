@@ -8,10 +8,10 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import Trash from 'lucide-react-native/icons/trash';
+import Pencil from 'lucide-react-native/icons/pencil';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
-import { useColors, useInsets } from '@/components/ui/theme';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
+import { fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { canEditTransaction } from '@/core/services/transaction-edit';
 import { useDashboard } from '@/context/DashboardContext';
@@ -128,45 +128,33 @@ export default function TransactionDetailScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      {/* Top Header */}
-      <View style={styles.topHeader}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.roundIconButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel={t('goBack')}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
-
-        <Text style={[styles.headerTitle, { color: colors.text }]}>{t('movementDetail')}</Text>
-
-        <Pressable
-          style={({ pressed }) => [
-            styles.roundIconButton,
-            { backgroundColor: colors.errorSoft, borderColor: colors.border },
-            pressed && styles.pressed,
-            isDeleting && styles.disabled,
-          ]}
-          onPress={handleDelete}
-          accessibilityRole="button"
-          accessibilityLabel={t('delete')}
-          accessibilityState={{ disabled: isDeleting, busy: isDeleting }}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          disabled={isDeleting}
-        >
-          {isDeleting ? (
-            <ActivityIndicator size="small" color={colors.errorText} />
-          ) : (
-            <Trash size={18} color={colors.errorText} strokeWidth={2} />
-          )}
-        </Pressable>
-      </View>
+      <ScreenHeader
+        title={t('movementDetail')}
+        right={
+          canEditTransaction(transaction) ? (
+            <Pressable
+              style={({ pressed }) => [
+                styles.iconAction,
+                pressed && styles.pressed,
+                isDeleting && styles.disabled,
+              ]}
+              onPress={() =>
+                router.push({
+                  pathname: '/transaction/edit',
+                  params: { id: transaction.id },
+                })
+              }
+              accessibilityRole="button"
+              accessibilityLabel={t('editMovement')}
+              accessibilityState={{ disabled: isDeleting }}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              disabled={isDeleting}
+            >
+              <Pencil size={18} color={colors.text} strokeWidth={2.2} />
+            </Pressable>
+          ) : undefined
+        }
+      />
 
       <ScrollView
         contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 40 }]}
@@ -175,14 +163,7 @@ export default function TransactionDetailScreen() {
         <TransactionDetailCard
           transaction={transaction}
           isDeleting={isDeleting}
-          canEdit={canEditTransaction(transaction)}
           onDelete={handleDelete}
-          onEdit={() =>
-            router.push({
-              pathname: '/transaction/edit',
-              params: { id: transaction.id },
-            })
-          }
         />
       </ScrollView>
     </View>
@@ -198,26 +179,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 14,
-  },
-  roundIconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  iconAction: {
+    padding: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-  },
-  headerTitle: {
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: -0.3,
   },
   scrollContent: {
     paddingHorizontal: 24,
@@ -225,7 +190,7 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: fontWeight.extraBold,
     marginBottom: 16,
   },
   backButtonPrompt: {
@@ -233,7 +198,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 20,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     borderWidth: 1,
   },
   backButtonPromptText: {

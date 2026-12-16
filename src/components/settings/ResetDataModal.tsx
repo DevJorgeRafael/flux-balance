@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -12,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import { Button } from '@/components/ui/atoms/Button';
 import { Card } from '@/components/ui/Card';
 import {
   fontSize,
@@ -30,59 +30,6 @@ interface ResetDataModalProps {
   visible: boolean;
   onClose: () => void;
   onConfirm: () => Promise<void>;
-}
-
-interface DialogButtonProps {
-  label: string;
-  onPress: () => void;
-  variant: 'secondary' | 'primary' | 'destructive';
-  disabled?: boolean;
-  loading?: boolean;
-}
-
-function DialogButton({
-  label,
-  onPress,
-  variant,
-  disabled = false,
-  loading = false,
-}: DialogButtonProps) {
-  const colors = useColors();
-  const backgroundColor =
-    variant === 'primary'
-      ? colors.primary
-      : variant === 'destructive'
-        ? colors.error
-        : colors.surfaceMuted;
-  const textColor =
-    variant === 'primary'
-      ? colors.onPrimary
-      : variant === 'destructive'
-        ? colors.onError
-        : colors.text;
-
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor },
-        variant === 'secondary' && { borderWidth: 1, borderColor: colors.border },
-        disabled && !loading && styles.buttonDisabled,
-        pressed && !disabled && styles.buttonPressed,
-      ]}
-    >
-      {loading ? (
-        <ActivityIndicator color={textColor} />
-      ) : (
-        <Text style={[styles.buttonLabel, { color: textColor }]}>{label}</Text>
-      )}
-    </Pressable>
-  );
 }
 
 export function ResetDataModal({ visible, onClose, onConfirm }: ResetDataModalProps) {
@@ -169,37 +116,42 @@ export function ResetDataModal({ visible, onClose, onConfirm }: ResetDataModalPr
             showsVerticalScrollIndicator={false}
           >
             <Card style={styles.dialog}>
-              <View style={[styles.iconCircle, { backgroundColor: colors.errorSoft }]}>
-                <TriangleAlert size={22} color={colors.errorText} strokeWidth={2.2} />
+              <View style={styles.header}>
+                <View style={[styles.iconCircle, { backgroundColor: colors.errorSoft }]}>
+                  <TriangleAlert size={22} color={colors.errorText} strokeWidth={2.2} />
+                </View>
+                <Text style={[styles.title, { color: colors.text }]}>
+                  {step === 'warning'
+                    ? t('resetDataWarningTitle')
+                    : t('resetDataConfirmTitle')}
+                </Text>
               </View>
 
               {step === 'warning' ? (
                 <>
-                  <Text style={[styles.title, { color: colors.text }]}>
-                    {t('resetDataWarningTitle')}
-                  </Text>
                   <Text style={[styles.message, { color: colors.textLight }]}>
                     {t('resetDataWarningMessage')}
                   </Text>
 
                   <View style={styles.actions}>
-                    <DialogButton
-                      label={t('cancel')}
-                      onPress={handleClose}
-                      variant="secondary"
-                    />
-                    <DialogButton
-                      label={t('resetDataContinue')}
+                    <Button
+                      title={t('resetDataContinue')}
                       onPress={() => setStep('confirm')}
                       variant="primary"
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
+                    />
+                    <Button
+                      title={t('cancel')}
+                      onPress={handleClose}
+                      variant="surfaceOutline"
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
                   </View>
                 </>
               ) : (
                 <>
-                  <Text style={[styles.title, { color: colors.text }]}>
-                    {t('resetDataConfirmTitle')}
-                  </Text>
                   <Text style={[styles.message, { color: colors.textLight }]}>
                     {t('resetDataConfirmMessage', { word: confirmationWord })}
                   </Text>
@@ -238,18 +190,22 @@ export function ResetDataModal({ visible, onClose, onConfirm }: ResetDataModalPr
                   ) : null}
 
                   <View style={styles.actions}>
-                    <DialogButton
-                      label={t('goBack')}
-                      onPress={handleBackToWarning}
-                      variant="secondary"
-                      disabled={isResetting}
-                    />
-                    <DialogButton
-                      label={t('resetData')}
+                    <Button
+                      title={t('resetData')}
                       onPress={() => void handleConfirm()}
-                      variant="destructive"
+                      variant="primary"
                       disabled={!canReset}
                       loading={isResetting}
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
+                    />
+                    <Button
+                      title={t('goBack')}
+                      onPress={handleBackToWarning}
+                      variant="surfaceOutline"
+                      disabled={isResetting}
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
                   </View>
                 </>
@@ -287,19 +243,25 @@ const styles = StyleSheet.create({
   dialog: {
     padding: spacing.xxl,
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
   iconCircle: {
     width: 44,
     height: 44,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.lg,
   },
   title: {
+    flex: 1,
     fontSize: fontSize.xl,
     fontWeight: '800',
     letterSpacing: -0.3,
-    marginBottom: spacing.sm,
+    textAlign: 'left',
   },
   message: {
     fontSize: fontSize.md,
@@ -323,26 +285,10 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   actions: {
-    flexDirection: 'row',
     gap: spacing.md,
-    marginTop: spacing.xxl,
+    marginTop: spacing.lg,
   },
   button: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-  },
-  buttonDisabled: {
-    opacity: 0.45,
-  },
-  buttonPressed: {
-    opacity: 0.75,
-  },
-  buttonLabel: {
-    fontSize: fontSize.md,
-    fontWeight: '800',
+    width: '100%',
   },
 });

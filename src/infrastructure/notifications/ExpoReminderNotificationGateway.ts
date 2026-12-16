@@ -66,7 +66,7 @@ export class ExpoReminderNotificationGateway
       await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
         name,
         importance: ANDROID_IMPORTANCE_HIGH,
-        sound: 'default',
+        sound: null,
         enableVibrate: false,
         showBadge: false,
         bypassDnd: false,
@@ -107,7 +107,6 @@ export class ExpoReminderNotificationGateway
       content: {
         title: request.title,
         body: request.body,
-        sound: 'default',
         data: {
           kind: 'reminder',
           reminderId: request.reminderId,

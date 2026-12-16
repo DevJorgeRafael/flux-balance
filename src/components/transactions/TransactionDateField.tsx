@@ -3,7 +3,7 @@ import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import { Button } from '@/components/ui/atoms/Button';
 import { DatePicker } from '@/components/ui/organisms/DatePicker';
-import { useColors } from '@/components/ui/theme';
+import { radius, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { isTodayLocalDateKey } from '@/core/services/transactionDate';
 import {
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   pickerWrap: {
     marginTop: 10,
     padding: 12,
-    borderRadius: 16,
+    borderRadius: radius.card,
     borderWidth: 1,
   },
   confirmButton: {

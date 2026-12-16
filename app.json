@@ -2,7 +2,7 @@
   "expo": {
     "name": "Flux Balance",
     "slug": "flux-balance",
-    "version": "2.6.3",
+    "version": "3.2.3",
     "orientation": "default",
     "icon": "./assets/images/logos-app/icon-1024.png",
     "scheme": "fluxbalance",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.devjorgerafael.flux_balance",
-      "versionCode": 12,
+      "versionCode": 13,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
@@ -38,6 +38,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/withSplashGradient.js",
       [
         "expo-splash-screen",
         {
@@ -70,7 +71,8 @@
           "faceIDPermission": "Permite a $(PRODUCT_NAME) usar Face ID para desbloquear la app."
         }
       ],
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      "./plugins/withBankNotificationListener"
     ],
     "extra": {
       "eas": {

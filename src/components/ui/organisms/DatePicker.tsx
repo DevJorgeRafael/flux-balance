@@ -104,7 +104,7 @@ const useStyles = createStyles((theme) => ({
   container: {
     // Raised, like Card: in dark the calendar reads as a panel, not only as a border.
     backgroundColor: theme.colors.surfaceRaised,
-    borderRadius: theme.tokens.radius.lg,
+    borderRadius: theme.tokens.radius.xl,
     borderWidth: 1,
     borderColor: theme.colors.border,
     padding: theme.tokens.spacing.md,

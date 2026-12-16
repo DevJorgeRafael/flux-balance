@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "bankId": "pichincha",
+  "event": {
+    "packageName": "com.android.shell",
+    "title": "Banco Pichincha",
+    "text": "Compra por USD 12,50 en LA TONDI el 07/12 ref REF-001",
+    "postedAt": 1796601600000,
+    "key": "fixture_pichincha_compra"
+  },
+  "expected": {
+    "ruleId": "pichincha_compra_sintetica",
+    "amount": 12.5,
+    "type": "EXPENSE",
+    "description": "la tondi",
+    "date": "2026-12-07",
+    "bankReference": "ref-001",
+    "needsReview": false,
+    "discarded": false
+  }
+}

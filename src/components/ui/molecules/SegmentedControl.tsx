@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   Easing,
@@ -20,6 +20,7 @@ export interface SegmentedControlOption<T extends string = string> {
   label: string;
   /** Disables only this segment. */
   disabled?: boolean;
+  icon?: ReactNode;
 }
 
 export interface SegmentedControlProps<T extends string = string> {
@@ -36,8 +37,8 @@ export interface SegmentedControlProps<T extends string = string> {
 }
 
 /** Inset between the track and the segments. */
-const TRACK_PADDING = 3;
-/** Minimum touch target (Fitts): the segment plus the track inset reach it. */
+const TRACK_PADDING = 4;
+/** Minimum touch target (Fitts) for each segment. */
 const MIN_TOUCH = 44;
 const DISABLED_OPACITY = 0.5;
 const HIT_SLOP = { top: TRACK_PADDING, bottom: TRACK_PADDING };
@@ -46,7 +47,7 @@ const useStyles = createStyles((theme) => ({
   track: {
     flexDirection: 'row',
     backgroundColor: theme.colors.inputBackground,
-    borderRadius: theme.tokens.radius.md,
+    borderRadius: theme.tokens.radius.xl,
     padding: TRACK_PADDING,
   },
   segment: {
@@ -54,7 +55,9 @@ const useStyles = createStyles((theme) => ({
     minHeight: MIN_TOUCH - TRACK_PADDING * 2,
     paddingVertical: theme.tokens.spacing.sm,
     paddingHorizontal: theme.tokens.spacing.xs,
-    borderRadius: theme.tokens.radius.sm,
+    borderRadius: theme.tokens.radius.lg,
+    flexDirection: 'row',
+    gap: theme.tokens.spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',
     // The indicator's elevation would otherwise paint over the labels on
@@ -71,7 +74,7 @@ const useStyles = createStyles((theme) => ({
     top: TRACK_PADDING,
     bottom: TRACK_PADDING,
     start: TRACK_PADDING,
-    borderRadius: theme.tokens.radius.sm,
+    borderRadius: theme.tokens.radius.lg,
   },
   segmentActive:
     theme.scheme === 'dark'
@@ -188,6 +191,7 @@ function SegmentedControlInner<T extends string>({
             accessibilityLabel={option.label}
             testID={testID && `${testID}-${option.value}`}
           >
+            {option.icon}
             <Text
               allowFontScaling={allowFontScaling}
               numberOfLines={1}

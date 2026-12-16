@@ -1,12 +1,12 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import { useFocusEffect } from 'expo-router';
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import type { LucideIcon } from 'lucide-react-native';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { Card } from '@/components/ui/Card';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { spacing, useColors, useInsets, useThemeMode } from '@/components/ui/theme';
 import type { TranslationKey } from '@/core/i18n/translations';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -177,25 +177,7 @@ export default function SecuritySettingsScreen() {
         { backgroundColor: colors.background, paddingTop: insets.top },
       ]}
     >
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel={t('goBack')}
-          hitSlop={8}
-          style={({ pressed }) => [
-            styles.roundButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('security')}
-        </Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={t('security')} />
 
       <ScrollView
         contentContainerStyle={[
@@ -240,28 +222,6 @@ export default function SecuritySettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  roundButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: spacing.md,
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  headerSpacer: { width: 40 },
   pressed: { opacity: 0.7 },
   content: { padding: spacing.lg, gap: spacing.md },
   intro: { fontSize: 13, lineHeight: 19 },

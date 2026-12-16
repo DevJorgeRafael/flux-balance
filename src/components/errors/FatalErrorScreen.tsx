@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
-  Pressable,
   StyleSheet,
   Text,
   useColorScheme,
@@ -15,8 +13,10 @@ import Share2 from 'lucide-react-native/icons/share-2';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { appAlert } from '@/components/ui/alert/appAlert';
+import { Button } from '@/components/ui/atoms/Button';
 import {
   darkPalette,
+  UIProvider,
   fontSize,
   fontWeight,
   lightPalette,
@@ -99,81 +99,52 @@ export function FatalErrorScreen({
       : copy.startupErrorBoundaryMessage;
 
   return (
-    <View
-      style={[
-        styles.screen,
-        {
-          backgroundColor: colors.background,
-          paddingTop: insets.top + spacing.xxxl,
-          paddingBottom: insets.bottom + spacing.xxl,
-        },
-      ]}
-    >
-      <View style={styles.content}>
-        <View style={[styles.iconCircle, { backgroundColor: colors.errorSoft }]}>
-          <AlertTriangle color={colors.error} size={32} />
-        </View>
+    <UIProvider insets={insets} mode={scheme === 'dark' ? 'dark' : 'light'}>
+      <View
+        style={[
+          styles.screen,
+          {
+            backgroundColor: colors.background,
+            paddingTop: insets.top + spacing.xxxl,
+            paddingBottom: insets.bottom + spacing.xxl,
+          },
+        ]}
+      >
+        <View style={styles.content}>
+          <View style={[styles.iconCircle, { backgroundColor: colors.errorSoft }]}>
+            <AlertTriangle color={colors.errorText} size={32} />
+          </View>
 
-        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
-        <Text style={[styles.message, { color: colors.textLight }]}>{message}</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+          <Text style={[styles.message, { color: colors.textLight }]}>{message}</Text>
 
-        <View style={styles.actions}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: retrying }}
-            disabled={retrying}
-            onPress={onRetry}
-            style={({ pressed }) => [
-              styles.button,
-              {
-                backgroundColor: colors.primary,
-                opacity: retrying ? 0.7 : pressed ? 0.85 : 1,
-              },
-            ]}
-          >
-            {retrying ? (
-              <ActivityIndicator color={colors.onPrimary} />
-            ) : (
-              <RefreshCw color={colors.onPrimary} size={18} />
-            )}
-            <Text style={[styles.buttonText, { color: colors.onPrimary }]}>
-              {retrying ? copy.startupErrorRetrying : copy.startupErrorRetry}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: sharing }}
-            disabled={sharing}
-            onPress={() => void handleShare()}
-            style={({ pressed }) => [
-              styles.button,
-              styles.secondaryButton,
-              {
-                borderColor: colors.border,
-                backgroundColor: colors.surface,
-                opacity: sharing ? 0.7 : pressed ? 0.85 : 1,
-              },
-            ]}
-          >
-            {sharing ? (
-              <ActivityIndicator color={colors.primaryText} />
-            ) : (
-              <Share2 color={colors.primaryText} size={18} />
-            )}
-            <Text style={[styles.buttonText, { color: colors.primaryText }]}>
-              {sharing
+          <View style={styles.actions}>
+            <Button
+              title={retrying ? copy.startupErrorRetrying : copy.startupErrorRetry}
+              onPress={onRetry}
+              variant="primary"
+              disabled={retrying}
+              loading={retrying}
+              leftIcon={<RefreshCw color={colors.onPrimary} size={18} />}
+            />
+            <Button
+              title={sharing
                 ? copy.startupErrorSharingReport
                 : copy.startupErrorShareReport}
-            </Text>
-          </Pressable>
-        </View>
+              onPress={() => void handleShare()}
+              variant="surfaceOutline"
+              disabled={sharing}
+              loading={sharing}
+              leftIcon={<Share2 color={colors.primaryText} size={18} />}
+            />
+          </View>
 
-        <Text style={[styles.hint, { color: colors.textLight }]}>
-          {copy.startupErrorReportHint}
-        </Text>
+          <Text style={[styles.hint, { color: colors.textLight }]}>
+            {copy.startupErrorReportHint}
+          </Text>
+        </View>
       </View>
-    </View>
+    </UIProvider>
   );
 }
 
@@ -213,22 +184,6 @@ const styles = StyleSheet.create({
   actions: {
     width: '100%',
     gap: spacing.md,
-  },
-  button: {
-    minHeight: 52,
-    borderRadius: radius.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.xl,
-  },
-  secondaryButton: {
-    borderWidth: 1,
-  },
-  buttonText: {
-    fontSize: fontSize.lg,
-    fontWeight: fontWeight.semibold,
   },
   hint: {
     fontSize: fontSize.sm,

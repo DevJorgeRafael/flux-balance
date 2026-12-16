@@ -9,8 +9,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import { useColors, useInsets } from '@/components/ui/theme';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
+import { fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import {
   SqliteAccountRepository,
@@ -21,6 +21,8 @@ import { Transaction } from '@/core/models/transaction';
 import { AccountDetailHero } from '@/components/accounts/AccountDetailHero';
 import { AccountProjectionCard } from '@/components/accounts/AccountProjectionCard';
 import { AccountTransactionsList } from '@/components/accounts/AccountTransactionsList';
+import { AccountDeleteButton } from '@/components/accounts/AccountDeleteButton';
+import { useDashboard } from '@/context/DashboardContext';
 
 const accountRepo = new SqliteAccountRepository();
 const transactionRepo = new SqliteTransactionRepository();
@@ -31,6 +33,7 @@ export default function AccountDetailScreen() {
   const colors = useColors();
   const insets = useInsets();
   const { t } = useTranslation();
+  const { refreshData, handleSelectAccountFilter, selectedFilterAccountId } = useDashboard();
 
   const [account, setAccount] = useState<Account | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -65,6 +68,14 @@ export default function AccountDetailScreen() {
     setIsRefreshing(true);
     loadAccountData();
   };
+
+  const handleDeleted = useCallback(() => {
+    if (selectedFilterAccountId === id) {
+      handleSelectAccountFilter(null);
+    }
+    refreshData();
+    router.back();
+  }, [handleSelectAccountFilter, id, refreshData, selectedFilterAccountId]);
 
   const totalIn = transactions
     .filter((t) => t.type === 'INCOME')
@@ -104,28 +115,16 @@ export default function AccountDetailScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      {/* Top Header */}
-      <View style={styles.topHeader}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.roundIconButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel={t('goBack')}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
-
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {account.name}
-        </Text>
-
-        <View style={{ width: 40 }} />
-      </View>
+      <ScreenHeader
+        title={account.name}
+        right={
+          <AccountDeleteButton
+            accountId={account.id}
+            accountName={account.name}
+            onDeleted={handleDeleted}
+          />
+        }
+      />
 
       <ScrollView
         contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 36 }]}
@@ -160,35 +159,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 12,
-  },
-  roundIconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  headerTitle: {
-    fontSize: 17,
-    fontWeight: '800',
-    flex: 1,
-    textAlign: 'center',
-    marginHorizontal: 12,
-  },
   scrollContent: {
     paddingHorizontal: 24,
   },
   errorTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: fontWeight.extraBold,
     marginBottom: 16,
   },
   backButtonPrompt: {
@@ -196,7 +172,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     borderWidth: 1,
   },
   backButtonPromptText: {

@@ -7,7 +7,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import Minus from 'lucide-react-native/icons/minus';
 import X from 'lucide-react-native/icons/x';
 import { Transaction } from '@/core/models/transaction';
-import { spacing, useColors } from '@/components/ui/theme';
+import { radius, spacing, useColors } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { DateRangeFilterSheet } from '@/components/accounts/DateRangeFilterSheet';
 import type { DateRange } from '@/components/ui/organisms/DatePicker';
@@ -89,13 +89,13 @@ export function AccountTransactionsList({ transactions }: AccountTransactionsLis
               ? colors.primaryText
               : type === 'INCOME'
                 ? colors.successText
-                : colors.errorText;
+                : colors.expenseText;
           const softAccent =
             type === 'ALL'
               ? colors.primarySoft
               : type === 'INCOME'
                 ? colors.successSoft
-                : colors.errorSoft;
+                : colors.expenseSoft;
           const text = `${label} (${count})`;
 
           return (
@@ -218,13 +218,13 @@ export function AccountTransactionsList({ transactions }: AccountTransactionsLis
                 <View
                   style={[
                     styles.transactionIconContainer,
-                    { backgroundColor: isIncome ? colors.successSoft : colors.errorSoft },
+                    { backgroundColor: isIncome ? colors.successSoft : colors.expenseSoft },
                   ]}
                 >
                   {isIncome ? (
                     <Plus size={16} color={colors.successText} strokeWidth={2.5} />
                   ) : (
-                    <Minus size={16} color={colors.errorText} strokeWidth={2.5} />
+                    <Minus size={16} color={colors.expenseText} strokeWidth={2.5} />
                   )}
                 </View>
 
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: radius.xl,
     borderWidth: 1,
   },
   filterPillWithIcon: {
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 14,
+    borderRadius: radius.lg,
     marginTop: spacing.md,
   },
   moreButtonText: {

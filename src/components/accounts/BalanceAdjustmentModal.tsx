@@ -3,7 +3,8 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
-import { useColors } from '@/components/ui/theme';
+import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
+import { fontSize, fontWeight, radius, spacing, useColors } from '@/components/ui/theme';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -93,11 +94,14 @@ export function BalanceAdjustmentModal({
   };
 
   return (
-    <BottomSheetModal visible={visible} onClose={onClose} maxHeight="55%">
+    <BottomSheetModal
+      visible={visible}
+      onClose={onClose}
+      maxHeight="55%"
+      bottomPaddingExtra={16}
+    >
+      <SheetHeader title={t('adjustBalance')} onClose={onClose} />
       <View style={styles.content}>
-        <Text style={[styles.title, { color: colors.text }]}>
-          {t('adjustBalance')}
-        </Text>
         <Text style={[styles.hint, { color: colors.textLight }]}>
           {t('realBalance')}
         </Text>
@@ -107,7 +111,6 @@ export function BalanceAdjustmentModal({
             {
               color: colors.text,
               backgroundColor: colors.inputBackground,
-              borderColor: colors.border,
             },
           ]}
           keyboardType="decimal-pad"
@@ -129,15 +132,14 @@ export function BalanceAdjustmentModal({
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 14, paddingBottom: 12 },
-  title: { fontSize: 20, fontWeight: '800' },
-  hint: { fontSize: 13, fontWeight: '600' },
+  content: { gap: spacing.md, paddingBottom: spacing.xl },
+  hint: { fontSize: fontSize.md, fontWeight: fontWeight.semibold },
   input: {
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 22,
-    fontWeight: '700',
+    minHeight: 52,
+    borderRadius: radius.xl,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
   },
 });

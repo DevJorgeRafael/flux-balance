@@ -2,6 +2,143 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.2.3] - 2026-12-15
+
+### Cambiado
+
+- Se alinearon los radios de segmentados, chips, botones, campos y del `DatePicker` anidado con los tokens del sistema.
+- El selector de ingresos y gastos de Stats usa el mismo track 16/12 que Categories/Trend/Balance.
+- Versión preparada para Play Store con `versionCode` 13.
+
+## [3.2.2] - 2026-12-15
+
+### Cambiado
+
+- Se consolidaron `ScreenHeader`, `SheetHeader`, `EmptyState` y la variante `surfaceOutline` de `Button` para compartir diseño y reducir código.
+- Los formularios usan inputs sin borde, radio 16 y altura 52; el placeholder de Meta ya no repite la etiqueta.
+- Se alinearon segmentados, avisos de color y `radius.full`; `fontWeight.extraBold` sustituye los pesos 800 sueltos.
+
+## [3.2.1] - 2026-12-15
+
+### Cambiado
+
+- Los diálogos de confirmación apilan la acción principal o destructiva a ancho completo sobre la acción secundaria, para que la jerarquía se lea de un vistazo.
+- El encabezado de esos diálogos, incluidos los alerts themed, alinea el ícono y el título en una sola fila, usa la misma separación entre encabezado, texto y acciones, y dibuja el botón secundario con borde sobre fondo transparente.
+- `Button` mide al menos 48 px por defecto; los alerts heredan esa altura y ya no necesitan un estilo local de botón.
+- Las confirmaciones destructivas usan el botón primario azul; el riesgo se comunica con el ícono `TriangleAlert` y el texto, igual que Delete account. Se eliminó el botón rojo.
+- Gasto y destructive comparten familia cromática pero tienen tokens separados (`expense*` y `error*`) para que el importe de gasto y el borrado se vean homogéneos sin acoplarlos.
+
+## [3.2.0] - 2026-12-14
+
+### Añadido
+
+- Eliminación de cuentas desde el detalle. Las cuentas sin datos ligados se borran con una confirmación destructiva; las que tienen movimientos, depósitos, recordatorios, metas o pendientes requieren escribir BORRAR/DELETE.
+- El borrado de una cuenta con datos se hace en una sola transacción: revierte saldos, elimina movimientos completos y depósitos, desvincula recordatorios y metas, y limpia los pendientes y sus eventos capturados.
+
+## [3.1.5] - 2026-12-14
+
+### Cambiado
+
+- Las indicaciones e informaciones de moneda, licencias, importación y exportación se muestran como texto plano, sin Card, con el mismo patrón que Seguridad.
+- Los avisos y ayudas contextuales de captura, recordatorios e importación de movimientos dejan de usar Cards cuando solo contienen texto.
+
+## [3.1.4] - 2026-12-14
+
+### Cambiado
+
+- La navegación hacia atrás usa la flecha chevron de iOS en toda la app.
+- Las acciones superiores ya no usan fondos circulares: back, ajustes y crear registro mantienen el mismo estilo plano.
+
+## [3.1.3] - 2026-12-14
+
+### Añadido
+
+- La bandeja de movimientos pendientes incluye un engranaje que abre la configuración de captura de notificaciones y un acceso a “Cómo funciona” desde el estado vacío.
+- El estado vacío de pendientes ofrece acciones directas para importar un CSV/Excel o activar la captura de notificaciones.
+
+## [3.1.2] - 2026-12-14
+
+### Añadido
+
+- El formulario de movimientos permite crear la primera cuenta desde el propio sheet y ofrece “Nueva cuenta” en el selector cuando hay 3 o más cuentas.
+- El borrador del movimiento se conserva al crear una cuenta, incluidos tipo, monto, fecha, descripción y categoría.
+- Las transferencias con una sola cuenta piden crear la segunda antes de guardar.
+
+## [3.1.1] - 2026-12-14
+
+### Corregido
+
+- La captura de notificaciones ya no depende de una variable de compilación: el servicio está disponible en release y solo se activa cuando el usuario concede acceso a notificaciones.
+
+## [3.1.0] - 2026-12-13
+
+### Cambiado
+
+- El proyecto usa pnpm con `pnpm-lock.yaml`, `nodeLinker: hoisted` y `packageManager` fijado; los scripts locales de AAB y APK se ejecutan con `pnpm run aab:local` y `pnpm run apk:local`.
+- El generador de licencias lee el lockfile de pnpm y la documentación de instalación usa pnpm.
+
+### Corregido
+
+- La captura vuelve a habilitarse con las reglas sintéticas de debug aunque no tengan `packagePattern`.
+- El aviso local de movimientos pendientes usa el singular cuando solo hay uno.
+- El splash nativo de Android usa el degradado como fondo de la ventana y oculta el logo y el fade nativos; el color obligatorio del splash del sistema se iguala al primer tono del degradado para reducir el destello inicial.
+- La animación del splash arranca en el primer frame de JS y solo espera a que estén listos los datos para revelar el home.
+
+## [3.0.5] - 2026-12-13
+
+### Cambiado
+
+- La captura de notificaciones queda desactivada por defecto en compilaciones publicadas y solo se habilita de forma explícita en desarrollo o con la variable `FLUX_BANK_CAPTURE_ENABLED=1`.
+- Los eventos capturados se conservan hasta que SQLite confirma su inserción; los fallos se reintentan hasta tres veces con un límite de 24 horas.
+- Las notificaciones bancarias recibidas con la app en primer plano se procesan sin esperar a cambiar de pantalla.
+- El aviso opcional de pendientes solicita el permiso de notificaciones antes de activarse y usa un canal propio.
+
+## [3.0.4] - 2026-12-13
+
+### Cambiado
+
+- El detalle del movimiento coloca Editar en el header y Eliminar como acción secundaria centrada al final, sin duplicar la acción destructiva.
+
+## [3.0.3] - 2026-12-13
+
+### Corregido
+
+- El selector de tipo mantiene su altura y expande solamente la opción de transferencia; las etiquetas usan Ingreso, Gasto y Transferencia en singular.
+- Cuenta origen, cuenta destino y categoría comparten la misma altura en el formulario, sin saltos al cambiar de tipo.
+- Se elimina el chip redundante «Confirmado en cuenta» del detalle del movimiento.
+
+## [3.0.2] - 2026-12-13
+
+### Corregido
+
+- Cualquier movimiento pendiente puede confirmarse como transferencia: el formulario ofrece Ingreso, Gasto y Transferencia para filas nuevas y existentes, y solicita cuenta origen y destino.
+
+## [3.0.1] - 2026-12-13
+
+### Corregido
+
+- Los movimientos pendientes detectados como transferencia se identifican con una etiqueta en la bandeja y muestran el importe sin signo de gasto.
+
+## [3.0.0] - 2026-12-13
+
+### Añadido
+
+- Bandeja de movimientos pendientes con importación desde CSV/Excel, confirmación o descarte atómico, deduplicación, detección de posibles duplicados y asignación de cuenta y categoría.
+- Captura local de movimientos desde notificaciones de Banco Pichincha y De Una, con reglas configurables por preset, pantalla de permiso y procesamiento sin envío a servidores.
+- Transferencias entre cuentas propias a partir de notificaciones de entrada y salida del mismo importe; la confirmación pide cuenta origen y destino y mantiene el saldo neto.
+- Aviso local opcional de movimientos pendientes y ayuda sobre la pausa de la captura cuando el sistema cierra la app.
+
+### Cambiado
+
+- El formulario de confirmación y la bandeja siguen el patrón visual del resto de pantallas; las acciones destructivas quedan como opciones secundarias.
+- Los movimientos pendientes viven en SQLite local, no entran en los respaldos y solo cambian el saldo cuando el usuario los confirma.
+
+### Corregido
+
+- La bandeja y los contadores se refrescan en vivo al llegar nuevos pendientes.
+- La cola privada conserva eventos recientes, evita duplicados y descarta texto innecesario.
+- Las fechas ambiguas quedan en revisión y el arranque entre Expo Go y development build queda diferenciado.
+
 ## [2.6.3] - 2026-12-01
 
 ### Añadido

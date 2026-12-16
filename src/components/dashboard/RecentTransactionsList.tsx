@@ -14,7 +14,7 @@ import Minus from 'lucide-react-native/icons/minus';
 import Animated, { Keyframe } from 'react-native-reanimated';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { Transaction } from '@/core/models/transaction';
-import { spacing, useColors, useThemeMode } from '@/components/ui/theme';
+import { radius, spacing, useColors, useThemeMode } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { useCurrency } from '@/core/currency/useCurrency';
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     borderWidth: 1,
   },
   seeMoreText: {

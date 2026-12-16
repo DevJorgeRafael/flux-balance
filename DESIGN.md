@@ -42,12 +42,15 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: en tema oscuro los iconos sin color caen al negro y casi no se ven.
   <!-- 2026-11-23: "los íconos casi ni se ven en dark" -->
 
-- **El botón destructive en tema oscuro usa `colors.error` (`#be123c`) con `colors.onError` (`#fff1f2`).** Nunca `#f43f5e`.
-  Why: el rojo saturado original no queda bien en dark y el usuario pidió mejor contraste; el par actual da 5.72:1.
-  <!-- 2026-11-23: "en dark el rojo no queda o no hace buen contraste" -->
+- **Las confirmaciones, incluso las destructivas, usan el botón primario azul (`colors.primary` / `colors.onPrimary`).** Nunca relleno rojo en el botón de confirmar.
+  Why: el usuario prefirió el patrón de Delete account; el riesgo se comunica con `TriangleAlert` en `errorSoft`/`errorText` y con el texto de la confirmación, no con el color del botón. Así se mantiene la homogeneidad con el resto de diálogos.
+  <!-- 2026-12-15: "el que me gusta es este de delete account, prefiero que sea así y ese sea el estilo para el DESIGN.md" -->
 
 - **El color de ingreso/gasto vive en el importe, no en el fondo del icono.** Los iconos de las cards van en `colors.primarySoft` sobre `colors.primaryText`.
   Why: los círculos verde/rojo competían entre sí y hacían ruido; el importe ya comunica el tipo con signo y color.
+
+- **Gasto usa `colors.expense*`; las acciones destructivas usan `colors.error*`. Conservan el mismo valor de paleta, pero nunca se comparten como token.**
+  Why: el rojo significa salida de dinero y peligro en la misma familia, pero son semánticas distintas; separar los tokens evita que ajustar una tiñe accidentalmente la otra.
   <!-- 2026-11-23: aprobado en el pulido del home -->
 
 - **El progreso usa `colors.primary` sobre `colors.controlTrack`.** No se introducen colores nuevos para barras ni anillos.
@@ -66,6 +69,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 
 - **Los formularios no envuelven los campos en `Card`, no repiten el título de la pantalla en un `SectionLabel`, y sus placeholders son valores de ejemplo, no la etiqueta del campo.** Los inputs usan `colors.inputBackground`, radio 16, `minHeight: 52` y `fontWeight: 600`.
   Why: *inferido* — el simulador seguía viéndose distinto de los formularios existentes pese a haber igualado tokens.
+
+- **Los controles equivalentes comparten radio:** segmentados `radius.xl`/`radius.lg`, chips de opción `radius.xl`, value pills y botones `radius.lg`. Los círculos usan `radius.full` y las cards `radius.card`. Un `DatePicker` anidado usa `radius.xl` y su contenedor `radius.card`.
+  Why: el mismo control no debe verse más cuadrado en una pantalla que en otra; los radios sueltos 8/10/14/18/20 rompían la familia visual y el picker anidado parecía más redondeado que su borde.
   <!-- 2026-11-23: "el formulario del simulador sigue siendo diferente", "aplica los mismos estilos" -->
 
 ## Interaction
@@ -80,6 +86,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 
 - **El texto respeta el escalado del sistema, las filas interactivas llevan etiqueta y los backdrops son invisibles al lector de pantalla.**
   Why: la accesibilidad no puede depender de que el usuario adivine qué anuncia cada control.
+
+- **`Button` mide al menos 48 px de alto por defecto; `size="sm"` y `variant="link"` son las únicas excepciones explícitas.**
+  Why: cumple el mínimo táctil de Android y mantiene alerts y diálogos alineados sin estilos locales. Quien necesite otro tamaño lo pide explícitamente.
   <!-- 2026-11-23: aprobado en la evaluación crítica (accesibilidad) -->
 
 - **Los formularios largos conservan un borrador en `app_settings`; los términos del dominio llevan ayuda contextual.**
@@ -89,6 +98,12 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 - **Las confirmaciones usan `appConfirm`. Está prohibido usar `appAlert` con botones de cancelar/confirmar.**
   Why: en Android `appAlert` con dos botones cae al diálogo nativo del sistema, que no sigue el tema de la app.
   <!-- 2026-11-23: "esto no debe ser el nativo mira los demás componentes" -->
+
+- **Los diálogos de confirmación apilan la acción principal o destructiva a ancho completo sobre la acción secundaria, alinean ícono y título en una sola fila, usan la misma separación entre encabezado, texto y acciones, y dibujan el botón secundario con borde sobre fondo transparente.**
+  Why: dos botones con distinta importancia no deben verse igual; el usuario pidió diferenciar claramente confirmar de cancelar.
+
+- **Las confirmaciones destructivas usan el ícono `TriangleAlert` de `lucide-react-native` con `colors.errorText`, igual que Delete account.**
+  Why: el usuario pidió que el ícono del alert themed fuera totalmente homogéneo con el del modal de eliminación de cuenta.
 
 - **Los campos de fecha usan `DatePicker` con `minDate={new Date()}`. Nunca un `TextInput` con formato `YYYY-MM-DD`.**
   Why: *inferido* — el usuario señaló el date-picker del formulario de recordatorios y pidió que no se pudiera elegir una fecha pasada.

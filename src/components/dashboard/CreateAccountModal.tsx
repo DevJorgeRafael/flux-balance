@@ -8,22 +8,26 @@ import {
   TextInput,
 } from 'react-native';
 import X from 'lucide-react-native/icons/x';
-import CreditCard from 'lucide-react-native/icons/credit-card';
-import TrendingUp from 'lucide-react-native/icons/trending-up';
-import Calendar from 'lucide-react-native/icons/calendar';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { AccountType } from '@/core/models/account';
-import { useColors, useThemeMode } from '@/components/ui/theme';
+import {
+  fontSize,
+  fontWeight,
+  radius,
+  spacing,
+  useColors,
+  useThemeMode,
+} from '@/components/ui/theme';
 import { Button } from '@/components/ui/atoms/Button';
 import { HelpButton } from '@/components/ui/HelpButton';
-import { Card } from '@/components/ui/Card';
 import { SqliteAccountRepository } from '@/infrastructure/repositories';
 import {
   calculateDailyProjection,
   calculateFixedTermMaturity,
 } from '@/core/services/interest-calculator';
 import { AccountProjectionPreview } from '@/components/dashboard/AccountProjectionPreview';
+import { AccountTypeSelector } from '@/components/dashboard/AccountTypeSelector';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
@@ -36,6 +40,10 @@ import {
 } from '@/core/constants/inputLimits';
 import { parseAmountInput } from '@/core/utils/money';
 import { validateAccountForm } from './accountFormValidation';
+import {
+  cancelAccountCreation,
+  publishCreatedAccount,
+} from './accountCreationHandoff';
 
 interface CreateAccountModalProps {
   visible: boolean;
@@ -114,7 +122,7 @@ export function CreateAccountModal({
             }
           : undefined;
 
-      await accountRepo.create({
+      const created = await accountRepo.create({
         name: validation.name,
         type: accType,
         initialBalance: validation.balance,
@@ -122,6 +130,7 @@ export function CreateAccountModal({
         initialFixedTermDeposit: fixedDeposit,
       });
 
+      publishCreatedAccount(created);
       resetForm();
       onClose();
       onAccountCreated();
@@ -180,10 +189,15 @@ export function CreateAccountModal({
       ? calculateDailyProjection(previewCapital, previewRate, 365).at(-1)?.balance ?? previewCapital
       : null;
 
+  const handleClose = () => {
+    cancelAccountCreation();
+    onClose();
+  };
+
   return (
     <BottomSheetModal
       visible={visible}
-      onClose={onClose}
+      onClose={handleClose}
       blurTarget={blurTarget}
       maxHeight="88%"
       bottomPaddingExtra={20}
@@ -191,7 +205,7 @@ export function CreateAccountModal({
       <View style={styles.modalTopBar}>
         <Text style={[styles.modalHeading, { color: colors.text }]}>{t('newAccountTitle')}</Text>
         <Pressable
-          onPress={onClose}
+          onPress={handleClose}
           accessibilityRole="button"
           accessibilityLabel={t('close')}
           hitSlop={14}
@@ -206,70 +220,14 @@ export function CreateAccountModal({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 32 }}
       >
-            {/* Selector de Tipo de Cuenta */}
-            <Text style={[styles.formLabel, { color: colors.textLight, marginTop: 4 }]}>{t('accountType')}</Text>
-            <View style={styles.accountTypeSelectorRow}>
-              <Card
-                backgroundColor={
-                  accType === 'CHECKING' ? colors.primarySoft : colors.surfaceMuted
-                }
-                borderColor={accType === 'CHECKING' ? colors.primary : colors.border}
-                borderWidth={1.5}
-                style={styles.accountTypeCardOption}
-                onPress={() => setAccType('CHECKING')}
-                accessibilityLabel={`${t('checking')}, ${t('operations')}`}
-                accessibilityState={{ selected: accType === 'CHECKING' }}
-              >
-                <CreditCard size={18} color={accType === 'CHECKING' ? colors.primaryText : colors.textLight} />
-                <Text style={[styles.accountTypeOptionTitle, { color: accType === 'CHECKING' ? colors.primaryText : colors.text }]}>
-                  {t('checking')}
-                </Text>
-                <Text style={[styles.accountTypeOptionDesc, { color: colors.textLight }]}>{t('operations')}</Text>
-              </Card>
-
-              <Card
-                backgroundColor={
-                  accType === 'FLEXIBLE_SAVINGS' ? colors.primarySoft : colors.surfaceMuted
-                }
-                borderColor={accType === 'FLEXIBLE_SAVINGS' ? colors.primary : colors.border}
-                borderWidth={1.5}
-                style={styles.accountTypeCardOption}
-                onPress={() => setAccType('FLEXIBLE_SAVINGS')}
-                accessibilityLabel={`${t('flexible')}, ${t('returnLabel')}`}
-                accessibilityState={{ selected: accType === 'FLEXIBLE_SAVINGS' }}
-              >
-                <TrendingUp size={18} color={accType === 'FLEXIBLE_SAVINGS' ? colors.primaryText : colors.textLight} />
-                <Text style={[styles.accountTypeOptionTitle, { color: accType === 'FLEXIBLE_SAVINGS' ? colors.primaryText : colors.text }]}>
-                  {t('flexible')}
-                </Text>
-                <Text style={[styles.accountTypeOptionDesc, { color: colors.textLight }]}>{t('returnLabel')}</Text>
-              </Card>
-
-              <Card
-                backgroundColor={
-                  accType === 'FIXED_TERM' ? colors.warningSoft : colors.surfaceMuted
-                }
-                borderColor={accType === 'FIXED_TERM' ? colors.warning : colors.border}
-                borderWidth={1.5}
-                style={styles.accountTypeCardOption}
-                onPress={() => setAccType('FIXED_TERM')}
-                accessibilityLabel={`${t('fixedTerm')}, ${t('atTerm')}`}
-                accessibilityState={{ selected: accType === 'FIXED_TERM' }}
-              >
-                <Calendar size={18} color={accType === 'FIXED_TERM' ? colors.warningText : colors.textLight} />
-                <Text style={[styles.accountTypeOptionTitle, { color: accType === 'FIXED_TERM' ? colors.warningText : colors.text }]}>
-                  {t('fixedTerm')}
-                </Text>
-                <Text style={[styles.accountTypeOptionDesc, { color: colors.textLight }]}>{t('atTerm')}</Text>
-              </Card>
-            </View>
+            <AccountTypeSelector value={accType} onChange={setAccType} />
 
             {/* Nombre de la Cuenta */}
             <Text style={[styles.formLabel, { color: colors.textLight, marginTop: 14 }]}>{t('accountName')}</Text>
             <TextInput
               style={[
                 styles.formTextInput,
-                { backgroundColor: colors.inputBackground, color: colors.text, borderColor: colors.border },
+                { backgroundColor: colors.inputBackground, color: colors.text },
               ]}
               placeholder={t('accountNamePlaceholder')}
               placeholderTextColor={colors.textLight}
@@ -287,7 +245,7 @@ export function CreateAccountModal({
             <TextInput
               style={[
                 styles.formTextInput,
-                { backgroundColor: colors.inputBackground, color: colors.text, borderColor: colors.border },
+                { backgroundColor: colors.inputBackground, color: colors.text },
               ]}
               placeholder="0.00"
               placeholderTextColor={colors.textLight}
@@ -311,7 +269,7 @@ export function CreateAccountModal({
                 <TextInput
                   style={[
                     styles.formTextInput,
-                    { backgroundColor: colors.inputBackground, color: colors.text, borderColor: colors.border },
+                    { backgroundColor: colors.inputBackground, color: colors.text },
                   ]}
                   placeholder={
                     accType === 'FLEXIBLE_SAVINGS'
@@ -401,28 +359,6 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '800',
   },
-  accountTypeSelectorRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 8,
-  },
-  accountTypeCardOption: {
-    flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-    gap: 4,
-  },
-  accountTypeOptionTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  accountTypeOptionDesc: {
-    fontSize: 10,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
   formLabel: {
     fontSize: 12,
     fontWeight: '700',
@@ -435,13 +371,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   formTextInput: {
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 15,
-    fontWeight: '600',
-    marginTop: 4,
+    minHeight: 52,
+    borderRadius: radius.xl,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+    marginTop: spacing.xs,
   },
   termMonthsRow: {
     flexDirection: 'row',

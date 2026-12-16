@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Settings from 'lucide-react-native/icons/settings';
 import Trash from 'lucide-react-native/icons/trash';
@@ -11,9 +10,10 @@ import { HelpButton } from '@/components/ui/HelpButton';
 import { IconButton } from '@/components/ui/atoms/IconButton';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
 import { Card } from '@/components/ui/Card';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { SelectField } from '@/components/ui/SelectField';
 import { SectionLabel } from '@/components/settings/SectionLabel';
-import { spacing, useColors, useInsets } from '@/components/ui/theme';
+import { fontWeight, spacing, useColors, useInsets } from '@/components/ui/theme';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useDashboard } from '@/context/DashboardContext';
@@ -122,37 +122,16 @@ export default function BudgetsScreen() {
         { backgroundColor: colors.background, paddingTop: insets.top },
       ]}
     >
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel={t('goBack')}
-          hitSlop={8}
-          style={({ pressed }) => [
-            styles.backButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('budgets')}
-        </Text>
-        <Pressable
-          onPress={() => router.push('/settings/home')}
-          accessibilityRole="button"
-          accessibilityLabel={t('customizeHome')}
-          hitSlop={8}
-          style={({ pressed }) => [
-            styles.backButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Settings size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
-      </View>
+      <ScreenHeader
+        title={t('budgets')}
+        right={
+          <IconButton
+            icon={<Settings size={20} color={colors.text} strokeWidth={2.5} />}
+            accessibilityLabel={t('customizeHome')}
+            onPress={() => router.push('/settings/home')}
+          />
+        }
+      />
 
       <ScrollView
         contentContainerStyle={[
@@ -226,6 +205,7 @@ export default function BudgetsScreen() {
         visible={isModalVisible}
         onClose={() => setIsModalVisible(false)}
         maxHeight="60%"
+        bottomPaddingExtra={16}
       >
         <View style={styles.form}>
           <Text style={[styles.title, { color: colors.text }]}>
@@ -285,30 +265,8 @@ export default function BudgetsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: spacing.md,
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  pressed: { opacity: 0.7 },
   content: { padding: spacing.lg, gap: spacing.md },
-  title: { fontSize: 22, fontWeight: '800' },
+  title: { fontSize: 22, fontWeight: fontWeight.extraBold },
   intro: { fontSize: 13, flex: 1 },
   introRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
   card: { paddingVertical: spacing.sm },
@@ -317,7 +275,7 @@ const styles = StyleSheet.create({
   rowInfo: { flex: 1 },
   rowLabel: { fontSize: 14, fontWeight: '700' },
   rowValue: { fontSize: 12 },
-  form: { gap: spacing.md, paddingBottom: spacing.lg },
+  form: { gap: spacing.md, paddingBottom: spacing.xl },
   formLabel: {
     fontSize: 12,
     fontWeight: '700',

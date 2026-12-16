@@ -14,3 +14,8 @@ test('define identificadores de tienda distintos por plataforma', () => {
   assert.equal(appConfig.expo.android.package, 'com.devjorgerafael.flux_balance');
   assert.equal(appConfig.expo.ios.bundleIdentifier, 'com.devjorgerafael.flux-balance');
 });
+
+test('el plugin de captura bancaria se declara sin gate de build', () => {
+  assert.ok(appConfig.expo.plugins.includes('./plugins/withBankNotificationListener'));
+  assert.equal(appConfig.expo.extra.bankCaptureEnabled, undefined);
+});

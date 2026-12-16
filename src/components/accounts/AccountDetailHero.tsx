@@ -7,7 +7,7 @@ import TrendingUp from 'lucide-react-native/icons/trending-up';
 import Clock from 'lucide-react-native/icons/clock';
 import Calendar from 'lucide-react-native/icons/calendar';
 import { Account, AccountType } from '@/core/models/account';
-import { useColors } from '@/components/ui/theme';
+import { radius, useColors } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -100,12 +100,12 @@ export function AccountDetailHero({ account, totalIn, totalOut }: AccountDetailH
           <View style={[styles.flowDivider, { backgroundColor: colors.border }]} />
 
           <View style={styles.flowItem}>
-            <View style={[styles.flowIconDot, { backgroundColor: colors.errorSoft }]}>
-              <Minus size={12} color={colors.errorText} strokeWidth={3} />
+            <View style={[styles.flowIconDot, { backgroundColor: colors.expenseSoft }]}>
+              <Minus size={12} color={colors.expenseText} strokeWidth={3} />
             </View>
             <View>
               <Text style={[styles.flowLabel, { color: colors.textLight }]}>{t('totalSpent')}</Text>
-              <Text style={[styles.flowValue, { color: colors.errorText }]}>
+              <Text style={[styles.flowValue, { color: colors.expenseText }]}>
                 {format(totalOut)}
               </Text>
             </View>
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   rateBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: radius.lg,
   },
   rateBadgeText: {
     fontSize: 11,
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   depositBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: radius.lg,
   },
   depositBadgeText: {
     fontSize: 11,

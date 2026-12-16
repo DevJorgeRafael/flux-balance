@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ActivityIndicator,
   Modal,
   Pressable,
   ScrollView,
@@ -10,6 +9,7 @@ import {
 } from 'react-native';
 import CircleAlert from 'lucide-react-native/icons/circle-alert';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import { Button } from '@/components/ui/atoms/Button';
 import { Card } from '@/components/ui/Card';
 import {
   fontSize,
@@ -60,51 +60,6 @@ function SummaryRow({ label, value, hint }: SummaryRowProps) {
       </View>
       <Text style={[styles.summaryValue, { color: colors.text }]}>{value}</Text>
     </View>
-  );
-}
-
-interface DialogButtonProps {
-  label: string;
-  onPress: () => void;
-  variant: 'secondary' | 'destructive';
-  disabled?: boolean;
-  loading?: boolean;
-}
-
-function DialogButton({
-  label,
-  onPress,
-  variant,
-  disabled = false,
-  loading = false,
-}: DialogButtonProps) {
-  const colors = useColors();
-  const backgroundColor =
-    variant === 'destructive' ? colors.error : colors.surfaceMuted;
-  const textColor =
-    variant === 'destructive' ? colors.onError : colors.text;
-
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor },
-        variant === 'secondary' && { borderWidth: 1, borderColor: colors.border },
-        disabled && !loading && styles.buttonDisabled,
-        pressed && !disabled && styles.buttonPressed,
-      ]}
-    >
-      {loading ? (
-        <ActivityIndicator color={textColor} />
-      ) : (
-        <Text style={[styles.buttonLabel, { color: textColor }]}>{label}</Text>
-      )}
-    </Pressable>
   );
 }
 
@@ -175,24 +130,28 @@ export function ImportBackupModal({
             showsVerticalScrollIndicator={false}
           >
             <Card style={styles.dialog}>
-              <View
-                style={[
-                  styles.iconCircle,
-                  { backgroundColor: hasErrors ? colors.errorSoft : colors.primarySoft },
-                ]}
-              >
-                {hasErrors ? (
-                  <CircleAlert size={22} color={colors.errorText} strokeWidth={2.2} />
-                ) : (
-                  <TriangleAlert size={22} color={colors.primaryText} strokeWidth={2.2} />
-                )}
+              <View style={styles.header}>
+                <View
+                  style={[
+                    styles.iconCircle,
+                    { backgroundColor: hasErrors ? colors.errorSoft : colors.primarySoft },
+                  ]}
+                >
+                  {hasErrors ? (
+                    <CircleAlert size={22} color={colors.errorText} strokeWidth={2.2} />
+                  ) : (
+                    <TriangleAlert size={22} color={colors.primaryText} strokeWidth={2.2} />
+                  )}
+                </View>
+                <Text style={[styles.title, { color: colors.text }]}>
+                  {hasErrors
+                    ? t('backupImportErrorsTitle')
+                    : t('backupImportSummaryTitle')}
+                </Text>
               </View>
 
               {hasErrors ? (
                 <>
-                  <Text style={[styles.title, { color: colors.text }]}>
-                    {t('backupImportErrorsTitle')}
-                  </Text>
                   <Text style={[styles.message, { color: colors.textLight }]}>
                     {t('backupImportErrorsMessage')}
                   </Text>
@@ -216,26 +175,27 @@ export function ImportBackupModal({
 
                   <View style={styles.actions}>
                     {canExportTemplate ? (
-                      <DialogButton
-                        label={t('backupExcelTemplate')}
+                      <Button
+                        title={t('backupExcelTemplate')}
                         onPress={onExportTemplate ?? (() => {})}
-                        variant="secondary"
+                        variant="surfaceOutline"
                         disabled={isExportingTemplate}
                         loading={isExportingTemplate}
+                        style={styles.button}
+                        textStyle={{ fontSize: 14, fontWeight: '800' }}
                       />
                     ) : null}
-                    <DialogButton
-                      label={t('close')}
+                    <Button
+                      title={t('close')}
                       onPress={handleClose}
-                      variant="secondary"
+                      variant="surfaceOutline"
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
                   </View>
                 </>
               ) : (
                 <>
-                  <Text style={[styles.title, { color: colors.text }]}>
-                    {t('backupImportSummaryTitle')}
-                  </Text>
                   <Text style={[styles.message, { color: colors.textLight }]}>
                     {t('backupImportSummaryMessage')}
                   </Text>
@@ -275,31 +235,27 @@ export function ImportBackupModal({
                     />
                   </View>
 
-                  <Text
-                    style={[
-                      styles.warning,
-                      {
-                        color: colors.errorText,
-                        backgroundColor: colors.errorSoft,
-                      },
-                    ]}
-                  >
+                  <Text style={[styles.warning, { color: colors.warningText }]}>
                     {t('backupImportWarning')}
                   </Text>
 
                   <View style={styles.actions}>
-                    <DialogButton
-                      label={t('cancel')}
-                      onPress={handleClose}
-                      variant="secondary"
-                      disabled={isImporting}
-                    />
-                    <DialogButton
-                      label={t('backupImportReplace')}
+                    <Button
+                      title={t('backupImportReplace')}
                       onPress={onConfirm}
-                      variant="destructive"
+                      variant="primary"
                       disabled={isImporting}
                       loading={isImporting}
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
+                    />
+                    <Button
+                      title={t('cancel')}
+                      onPress={handleClose}
+                      variant="surfaceOutline"
+                      disabled={isImporting}
+                      style={styles.button}
+                      textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
                   </View>
                 </>
@@ -337,19 +293,25 @@ const styles = StyleSheet.create({
   dialog: {
     padding: spacing.xxl,
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
   iconCircle: {
     width: 44,
     height: 44,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.lg,
   },
   title: {
+    flex: 1,
     fontSize: fontSize.xl,
     fontWeight: '800',
     letterSpacing: -0.3,
-    marginBottom: spacing.sm,
+    textAlign: 'left',
   },
   message: {
     fontSize: fontSize.md,
@@ -385,8 +347,6 @@ const styles = StyleSheet.create({
   },
   warning: {
     marginTop: spacing.lg,
-    borderRadius: radius.lg,
-    padding: spacing.md,
     fontSize: fontSize.sm,
     fontWeight: '700',
     lineHeight: lineHeight.md,
@@ -406,26 +366,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   actions: {
-    flexDirection: 'row',
     gap: spacing.md,
-    marginTop: spacing.xxl,
+    marginTop: spacing.lg,
   },
   button: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-  },
-  buttonDisabled: {
-    opacity: 0.45,
-  },
-  buttonPressed: {
-    opacity: 0.75,
-  },
-  buttonLabel: {
-    fontSize: fontSize.md,
-    fontWeight: '800',
+    width: '100%',
   },
 });

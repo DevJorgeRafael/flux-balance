@@ -21,6 +21,7 @@ export type ButtonVariant =
   | 'secondary'
   | 'success'
   | 'outline'
+  | 'surfaceOutline'
   | 'ghost'
   | 'link'
   | 'destructive';
@@ -49,13 +50,14 @@ const useStyles = createStyles((theme) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 48,
     borderRadius: theme.tokens.radius.lg,
     borderWidth: 0,
   },
-  sm: { paddingVertical: theme.tokens.spacing.sm, paddingHorizontal: theme.tokens.spacing.md },
+  sm: { minHeight: theme.tokens.spacing.xxxl, paddingVertical: theme.tokens.spacing.sm, paddingHorizontal: theme.tokens.spacing.md },
   md: { paddingVertical: theme.tokens.spacing.lg - 1, paddingHorizontal: theme.tokens.spacing.xl },
   lg: { paddingVertical: theme.tokens.spacing.lg + 2, paddingHorizontal: theme.tokens.spacing.xxl },
-  link: { paddingVertical: theme.tokens.spacing.xs, paddingHorizontal: 0, justifyContent: 'flex-start' },
+  link: { minHeight: theme.tokens.spacing.xxl, paddingVertical: theme.tokens.spacing.xs, paddingHorizontal: 0, justifyContent: 'flex-start' },
   outline: { borderWidth: 1 },
   filledShadow: { ...theme.tokens.shadow.md, shadowColor: theme.colors.shadow },
   text: { fontWeight: theme.tokens.fontWeight.semibold, textAlign: 'center' },
@@ -76,6 +78,8 @@ function resolveColors(variant: ButtonVariant, disabled: boolean, colors: Return
     // van con el rol `*Text`. Las rellenas van con `on*` sobre el acento.
     case 'outline':
       return { background: 'transparent', text: colors.primaryText, border: colors.primary };
+    case 'surfaceOutline':
+      return { background: 'transparent', text: colors.text, border: colors.border };
     case 'ghost':
       return { background: 'transparent', text: colors.primaryText, border: 'transparent' };
     case 'link':
@@ -138,7 +142,7 @@ export const Button = memo(
       styles.base,
       styles[size],
       variant === 'link' && styles.link,
-      variant === 'outline' && [styles.outline, { borderColor: resolved.border }],
+      (variant === 'outline' || variant === 'surfaceOutline') && [styles.outline, { borderColor: resolved.border }],
       { backgroundColor: resolved.background },
       isFilled && !disabled && styles.filledShadow,
       { opacity: isDisabled ? 0.7 : 1 },

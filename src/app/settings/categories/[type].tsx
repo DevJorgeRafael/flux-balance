@@ -8,11 +8,11 @@ import {
   View,
 } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Plus from 'lucide-react-native/icons/plus';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { CategoryListRow } from '@/components/categories/CategoryListRow';
-import { bestTextColor, useColors, useInsets } from '@/components/ui/theme';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
+import { bestTextColor, fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import {
   CATEGORY_TYPE_ACCENTS,
@@ -76,27 +76,7 @@ export default function CategoryListScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <View style={styles.topHeader}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.roundIconButton,
-            { backgroundColor: colors.surface },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel={t('goBack')}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
-
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {type ? title : t('categories')}
-        </Text>
-
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={type ? title : t('categories')} />
 
       {!type ? (
         <View style={styles.centered}>
@@ -183,32 +163,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 14,
-  },
-  roundIconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    marginHorizontal: 12,
-  },
-  headerSpacer: {
-    width: 40,
-  },
   centered: {
     flex: 1,
     alignItems: 'center',
@@ -237,7 +191,7 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     minHeight: 56,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -245,7 +199,7 @@ const styles = StyleSheet.create({
   },
   actionButtonText: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: fontWeight.extraBold,
     letterSpacing: -0.2,
   },
   pressed: {

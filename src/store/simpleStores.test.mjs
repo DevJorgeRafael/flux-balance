@@ -13,6 +13,7 @@ test.beforeEach(() => {
     anticipations: true,
     goals: true,
     upcomingReminders: true,
+    pendingMovements: true,
   });
   useSplashTransitionStore.getState().setState({
     isRevealing: true,
@@ -37,6 +38,7 @@ test('homeCards actualiza una sola tarjeta', () => {
     anticipations: true,
     goals: false,
     upcomingReminders: true,
+    pendingMovements: true,
   });
 });
 

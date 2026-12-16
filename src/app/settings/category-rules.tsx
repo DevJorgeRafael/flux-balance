@@ -1,11 +1,11 @@
 import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import { useFocusEffect } from 'expo-router';
 import Trash from 'lucide-react-native/icons/trash';
 import { appConfirm } from '@/components/ui/alert/appAlert';
 import { Card } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/atoms/IconButton';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { HelpButton } from '@/components/ui/HelpButton';
 import { SectionLabel } from '@/components/settings/SectionLabel';
 import { spacing, useColors, useInsets } from '@/components/ui/theme';
@@ -57,17 +57,7 @@ export default function CategoryRulesScreen() {
         { backgroundColor: colors.background, paddingTop: insets.top },
       ]}
     >
-      <View style={styles.header}>
-        <IconButton
-          icon={<ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />}
-          accessibilityLabel={t('goBack')}
-          onPress={() => router.back()}
-        />
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {t('categoryRules')}
-        </Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={t('categoryRules')} />
 
       <ScrollView
         contentContainerStyle={[
@@ -130,20 +120,6 @@ export default function CategoryRulesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  headerTitle: {
-    flex: 1,
-    marginHorizontal: spacing.md,
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  headerSpacer: { width: 40 },
   content: { padding: spacing.lg, gap: spacing.md },
   intro: { fontSize: 13, flex: 1 },
   introRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },

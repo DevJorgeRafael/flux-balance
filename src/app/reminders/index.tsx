@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,6 +11,7 @@ import Bell from 'lucide-react-native/icons/bell';
 import Plus from 'lucide-react-native/icons/plus';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
+import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
 import { spacing, useColors, useInsets } from '@/components/ui/theme';
 import { SectionLabel } from '@/components/settings/SectionLabel';
@@ -140,19 +140,11 @@ export default function RemindersScreen() {
         title={t('reminders')}
         onBack={() => router.back()}
         right={
-          <Pressable
-            onPress={() => openForm()}
-            accessibilityRole="button"
+          <IconButton
+            icon={<Plus size={22} color={colors.text} strokeWidth={2.2} />}
             accessibilityLabel={t('newReminder')}
-            hitSlop={8}
-            style={({ pressed }) => [
-              styles.addButton,
-              { backgroundColor: colors.primary },
-              pressed && styles.pressed,
-            ]}
-          >
-            <Plus size={20} color={colors.onPrimary} strokeWidth={2.8} />
-          </Pressable>
+            onPress={() => openForm()}
+          />
         }
       />
 
@@ -218,7 +210,7 @@ export default function RemindersScreen() {
               ) : null}
 
               {showBatteryTip ? (
-                <Card style={styles.batteryTip}>
+                <View style={styles.batteryTip}>
                   <Text style={[styles.batteryTipText, { color: colors.textLight }]}>
                     {t('reminderBatteryTipMessage')}
                   </Text>
@@ -229,7 +221,7 @@ export default function RemindersScreen() {
                     size="sm"
                     style={styles.batteryTipButton}
                   />
-                </Card>
+                </View>
               ) : null}
             </>
           )}
@@ -261,23 +253,13 @@ const styles = StyleSheet.create({
   batteryTip: {
     gap: spacing.sm,
     marginBottom: spacing.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.lg,
   },
   batteryTipText: {
     fontSize: 13,
-    fontWeight: '600',
     lineHeight: 19,
   },
   batteryTipButton: {
     alignSelf: 'flex-start',
-  },
-  addButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   emptyCard: {
     alignItems: 'center',
@@ -303,8 +285,5 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     textAlign: 'center',
     marginTop: 6,
-  },
-  pressed: {
-    opacity: 0.72,
   },
 });

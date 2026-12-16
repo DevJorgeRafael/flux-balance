@@ -1,11 +1,9 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Check from 'lucide-react-native/icons/check';
 import { useColors, useInsets } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
-import { useTranslation } from '@/core/i18n/useTranslation';
+import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 
 export interface PreferenceOption<T extends string> {
   value: T;
@@ -28,31 +26,10 @@ export function PreferenceSelectorScreen<T extends string>({
 }: PreferenceSelectorScreenProps<T>) {
   const colors = useColors();
   const insets = useInsets();
-  const { t } = useTranslation();
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <View style={styles.topHeader}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.roundIconButton,
-            { backgroundColor: colors.surface },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel={t('goBack')}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-        >
-          <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
-        </Pressable>
-
-        <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-          {title}
-        </Text>
-
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title={title} />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Card>
@@ -102,32 +79,6 @@ export function PreferenceSelectorScreen<T extends string>({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-  },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 14,
-  },
-  roundIconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    marginHorizontal: 12,
-  },
-  headerSpacer: {
-    width: 40,
   },
   content: {
     paddingHorizontal: 24,

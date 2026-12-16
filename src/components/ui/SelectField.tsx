@@ -13,7 +13,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
-import { isHexColor, useColors } from '@/components/ui/theme';
+import { isHexColor, radius, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { filterOptionsByName } from '@/core/services/option-filter';
 
@@ -38,6 +38,7 @@ interface SelectFieldProps {
   noResultsLabel?: string;
   footer?: (close: () => void) => React.ReactElement;
   openSignal?: number;
+  compact?: boolean;
 }
 
 const SEARCH_THRESHOLD = 8;
@@ -57,6 +58,7 @@ export function SelectField({
   noResultsLabel,
   footer,
   openSignal,
+  compact = false,
 }: SelectFieldProps) {
   const colors = useColors();
   const { t } = useTranslation();
@@ -117,6 +119,7 @@ export function SelectField({
         accessibilityState={{ expanded: isOpen }}
         style={({ pressed }) => [
           styles.selectRow,
+          compact && styles.selectRowCompact,
           { backgroundColor: colors.inputBackground },
           pressed && styles.pressed,
         ]}
@@ -256,12 +259,16 @@ const styles = StyleSheet.create({
   },
   selectRow: {
     minHeight: 52,
-    borderRadius: 16,
+    borderRadius: radius.xl,
     paddingHorizontal: 16,
     paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+  },
+  selectRowCompact: {
+    minHeight: 44,
+    paddingVertical: 8,
   },
   selectText: {
     flex: 1,
@@ -300,7 +307,7 @@ const styles = StyleSheet.create({
   },
   searchBox: {
     minHeight: 44,
-    borderRadius: 14,
+    borderRadius: radius.xl,
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',

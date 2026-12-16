@@ -116,15 +116,6 @@
         font-size: 0.92em;
       }
 
-      .eyebrow {
-        margin: 0;
-        color: var(--accent);
-        font-size: 0.8rem;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-
       .updated {
         margin: 0;
         color: var(--muted);
@@ -177,10 +168,9 @@
   </head>
   <body>
     <header>
-      <p class="eyebrow">Flux Balance</p>
       <h1>Política de privacidad · Privacy Policy</h1>
       <p class="updated">
-        Última actualización: 1 de noviembre de 2026 · Last updated: November 1,
+        Última actualización: 8 de diciembre de 2026 · Last updated: December 8,
         2026
       </p>
       <nav class="language-nav" aria-label="Idioma / Language">
@@ -215,10 +205,42 @@
           limita el acceso a la app, pero no cifra la base de datos local.
         </p>
         <p>
-          <strong>Datos que se recopilan: ninguno.</strong> Flux Balance no
-          recopila datos personales para el desarrollador ni los envía a
-          servidores propios. No tiene cuentas de usuario, no muestra publicidad
-          y no usa analítica, telemetría ni rastreo.
+          <strong>Datos recopilados por Flux Balance: ninguno.</strong> No hay
+          cuentas de usuario, publicidad, analítica, telemetría ni rastreo. El
+          código de la app no contiene una capa de red: no realiza solicitudes
+          HTTP ni envía datos financieros o personales a servidores del
+          desarrollador ni de terceros. Los datos financieros y las preferencias
+          se guardan y se procesan solo en tu dispositivo. Si compartes un
+          respaldo o un informe técnico, lo haces tú mediante el diálogo del
+          sistema.
+        </p>
+
+        <h3>Captura de notificaciones bancarias (opcional)</h3>
+        <p>
+          La captura es opcional y depende de tu decisión. La app declara el
+          servicio de lectura de notificaciones, pero no puede activarlo por su
+          cuenta: solo procesa notificaciones si tú concedes acceso a
+          notificaciones desde los ajustes de Android. Si prefieres mantener tu
+          privacidad, no concedas el permiso; la importación y la entrada manual
+          siguen funcionando. El servicio solo conserva notificaciones de los
+          paquetes y patrones configurados en la app, más el paquete de prueba
+          <code>com.android.shell</code> usado con <code>adb</code>. No existe un
+          modo que lea todas las apps. No lee SMS ni mensajes de texto.
+        </p>
+        <p>
+          El procesamiento ocurre solo en tu dispositivo. No se guarda el texto
+          original de la notificación: solo se conservan los campos parseados del
+          movimiento, la referencia del banco cuando existe y una huella para
+          evitar duplicados. El evento se mantiene en una cola local hasta que la
+          base de datos confirma el pendiente, con un número limitado de
+          reintentos. Nada de esto se envía a servidores de Flux Balance ni de
+          terceros. Si el permiso no se concede, la importación y la entrada
+          manual siguen funcionando.
+        </p>
+        <p>
+          <code>POST_NOTIFICATIONS</code> no se usa para leer notificaciones:
+          dentro de esta función solo permite el aviso local opcional de
+          movimientos pendientes.
         </p>
 
         <h3>Respaldos, hojas de cálculo e informes</h3>
@@ -246,35 +268,70 @@
 
         <h3>Permisos de Android</h3>
         <p>
-          El manifiesto final de la versión publicada declara los siguientes
+          El manifiesto fusionado de la compilación de producción declara estos
           permisos:
         </p>
         <ul>
           <li>
             <strong>Internet</strong> (<code>android.permission.INTERNET</code>):
-            permite conexiones de red. Flux Balance no envía datos financieros ni
-            realiza solicitudes a servidores propios; los enlaces externos se
-            abren en el navegador.
+            permite abrir enlaces externos en el navegador. El código de la app
+            no contiene cliente HTTP ni envía datos financieros a servidores.
           </li>
           <li>
             <strong>Estado de red</strong>
-            (<code>android.permission.ACCESS_NETWORK_STATE</code>): permite
-            consultar el estado de la conexión.
+            (<code>android.permission.ACCESS_NETWORK_STATE</code>): consulta el
+            estado de la conexión.
           </li>
           <li>
-            <strong>Permiso interno de AndroidX</strong>
-            (<code
-              >com.devjorgerafael.flux_balance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</code
-            >): es un permiso interno de nivel firma que no se concede al
-            usuario.
+            <strong>Biometría</strong> (<code>USE_BIOMETRIC</code> y
+            <code>USE_FINGERPRINT</code>): habilitan el bloqueo opcional con
+            huella, Face ID o PIN del dispositivo.
+          </li>
+          <li>
+            <strong>Notificaciones</strong> (<code>POST_NOTIFICATIONS</code>,
+            <code>RECEIVE_BOOT_COMPLETED</code>, <code>WAKE_LOCK</code> y permisos
+            de Firebase Cloud Messaging): permiten crear y restaurar las
+            notificaciones locales de recordatorios después de reiniciar el
+            dispositivo y el aviso local opcional de movimientos pendientes. Las
+            notificaciones remotas están desactivadas y la app no solicita tokens
+            push.
+          </li>
+          <li>
+            <strong>Acceso a notificaciones</strong>
+            (<code>BIND_NOTIFICATION_LISTENER_SERVICE</code>): permiso del
+            servicio, no solicitud en tiempo de ejecución. Con el gate actual el
+            servicio no se incluye en release: solo en compilaciones de
+            desarrollo y preview, y si tú lo activas en Ajustes del sistema,
+            permite leer notificaciones de los paquetes de bancos configurados.
+            Si el gate se habilitara, las compilaciones release también lo
+            incluirían y pedirían acceso. No lee SMS.
+          </li>
+          <li>
+            <strong>Detección de capturas</strong>
+            (<code>DETECT_SCREEN_CAPTURE</code>, Android 14+): permite ocultar
+            la información cuando se toma una captura de pantalla.
+          </li>
+          <li>
+            <strong>Permisos internos y de fabricantes</strong>
+            (<code>DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</code>,
+            <code>BIND_GET_INSTALL_REFERRER_SERVICE</code> y permisos de
+            insignias de Samsung, HTC, Sony, Huawei, OPPO y otros): los aportan
+            dependencias de Android y no dan acceso a tus datos financieros.
           </li>
         </ul>
         <p>
-          La app no solicita permiso de almacenamiento externo, ubicación,
-          cámara, micrófono, contactos ni superposición sobre otras apps. En
-          particular, no incluye <code>READ_EXTERNAL_STORAGE</code>,
-          <code>WRITE_EXTERNAL_STORAGE</code> ni
-          <code>SYSTEM_ALERT_WINDOW</code>.
+          La app no solicita SMS, ubicación, cámara, micrófono ni contactos. Con
+          el gate actual, la versión publicada no incluye el servicio ni solicita
+          acceso a notificaciones; solo en compilaciones de desarrollo y preview
+          se usa para los paquetes de bancos configurados. Si el gate se
+          habilitara, las compilaciones release sí lo solicitarían. La
+          configuración bloquea
+          explícitamente <code>READ_EXTERNAL_STORAGE</code>,
+          <code>WRITE_EXTERNAL_STORAGE</code>, <code>READ_MEDIA_IMAGES</code>,
+          <code>SYSTEM_ALERT_WINDOW</code> y <code>VIBRATE</code>, por lo que no
+          aparecen en el manifiesto final. La visibilidad de paquetes se limita
+          a intents para abrir documentos y enlaces <code>https</code>; no se
+          solicita <code>QUERY_ALL_PACKAGES</code>.
         </p>
 
         <h3>Retención y eliminación</h3>
@@ -329,10 +386,40 @@
           not encrypt the local database.
         </p>
         <p>
-          <strong>Data collected: none.</strong> Flux Balance does not collect
-          personal data for the developer or send it to its own servers. The app
-          has no user accounts, shows no advertising, and uses no analytics,
-          telemetry, or tracking.
+          <strong>Data collected by Flux Balance: none.</strong> There are no
+          user accounts, advertising, analytics, telemetry, or tracking. The app
+          code has no networking layer: it makes no HTTP requests and never
+          sends financial or personal data to the developer's or third-party
+          servers. Financial data and preferences are stored and processed only
+          on your device. If you share a backup or a technical report, you do so
+          through the system share sheet.
+        </p>
+
+        <h3>Optional bank notification capture</h3>
+        <p>
+          Capture is optional and controlled by you. The app declares the
+          notification listener service, but it cannot enable itself: it only
+          processes notifications if you grant notification access from Android
+          settings. If you prefer to keep your privacy, do not grant the
+          permission; importing and manual entry still work. The service only
+          keeps notifications from the packages and patterns configured in the
+          app, plus the <code>com.android.shell</code> test package used with
+          <code>adb</code>. There is no mode that reads all apps. It never reads
+          SMS or text messages.
+        </p>
+        <p>
+          Processing happens only on your device. The original notification text
+          is not stored: only parsed movement fields, the bank reference when
+          available, and a fingerprint to avoid duplicates are kept. The event
+          stays in a local queue until the database confirms the pending item,
+          with a capped number of retries. Nothing is sent to Flux Balance or
+          third-party servers. If access is not granted, importing and manual
+          entry still work.
+        </p>
+        <p>
+          <code>POST_NOTIFICATIONS</code> is not used to read notifications:
+          within this feature it only enables the optional local alert for
+          pending movements.
         </p>
 
         <h3>Backups, spreadsheets, and reports</h3>
@@ -360,35 +447,69 @@
 
         <h3>Android permissions</h3>
         <p>
-          The final manifest of the published version declares the following
+          The merged manifest of the production build declares these
           permissions:
         </p>
         <ul>
           <li>
             <strong>Internet</strong> (<code>android.permission.INTERNET</code>):
-            allows network connections. Flux Balance does not send financial data
-            or make requests to its own servers; external links open in the
-            browser.
+            allows external links to open in the browser. The app code has no
+            HTTP client and does not send financial data to servers.
           </li>
           <li>
             <strong>Network state</strong>
-            (<code>android.permission.ACCESS_NETWORK_STATE</code>): allows the app
-            to check connectivity status.
+            (<code>android.permission.ACCESS_NETWORK_STATE</code>): checks
+            connectivity status.
           </li>
           <li>
-            <strong>AndroidX internal permission</strong>
-            (<code
-              >com.devjorgerafael.flux_balance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</code
-            >): a signature-level internal permission that is not granted to
-            users.
+            <strong>Biometrics</strong> (<code>USE_BIOMETRIC</code> and
+            <code>USE_FINGERPRINT</code>): enable the optional app lock with
+            fingerprint, Face ID, or the device passcode.
+          </li>
+          <li>
+            <strong>Notifications</strong> (<code>POST_NOTIFICATIONS</code>,
+            <code>RECEIVE_BOOT_COMPLETED</code>, <code>WAKE_LOCK</code>, and
+            Firebase Cloud Messaging permissions): create and restore local
+            reminder notifications after the device restarts and the optional
+            local alert for pending movements. Remote notifications are disabled
+            and the app does not request push tokens.
+          </li>
+          <li>
+            <strong>Notification access</strong>
+            (<code>BIND_NOTIFICATION_LISTENER_SERVICE</code>): a permission on the
+            service, not a runtime request. With the current gate the service is
+            not included in release builds: only in dev and preview builds, and
+            only if you enable it in system settings, it allows reading
+            notifications from the configured bank packages. If the gate were
+            enabled, release builds would include it and request access too. It
+            never reads SMS.
+          </li>
+          <li>
+            <strong>Screen-capture detection</strong>
+            (<code>DETECT_SCREEN_CAPTURE</code>, Android 14+): hides information
+            when a screenshot is taken.
+          </li>
+          <li>
+            <strong>Internal and manufacturer permissions</strong>
+            (<code>DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</code>,
+            <code>BIND_GET_INSTALL_REFERRER_SERVICE</code>, and badge permissions
+            from Samsung, HTC, Sony, Huawei, OPPO, and others): added by Android
+            dependencies; they do not grant access to your financial data.
           </li>
         </ul>
         <p>
-          The app does not request external storage, location, camera,
-          microphone, contacts, or overlay permissions. In particular, it does
-          not include <code>READ_EXTERNAL_STORAGE</code>,
-          <code>WRITE_EXTERNAL_STORAGE</code>, or
-          <code>SYSTEM_ALERT_WINDOW</code>.
+          The app does not request SMS, location, camera, microphone, or
+          contacts. With the current gate, the published version does not
+          include the service or request notification access; dev and preview
+          builds use it only for configured bank packages. If the gate were
+          enabled, release builds would request it too. The configuration
+          explicitly
+          blocks <code>READ_EXTERNAL_STORAGE</code>,
+          <code>WRITE_EXTERNAL_STORAGE</code>, <code>READ_MEDIA_IMAGES</code>,
+          <code>SYSTEM_ALERT_WINDOW</code>, and <code>VIBRATE</code>, so they do
+          not appear in the final manifest. Package visibility is limited to
+          intents for opening documents and <code>https</code> links;
+          <code>QUERY_ALL_PACKAGES</code> is not requested.
         </p>
 
         <h3>Retention and deletion</h3>

@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "bankId": "pichincha",
+  "event": {
+    "packageName": "com.android.shell",
+    "title": "Banco Pichincha",
+    "text": "Su estado de cuenta está disponible en la app.",
+    "postedAt": 1796342400000,
+    "key": "fixture_pichincha_aviso"
+  },
+  "expected": {
+    "discarded": true
+  }
+}

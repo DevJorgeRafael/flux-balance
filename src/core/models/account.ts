@@ -25,6 +25,15 @@ export interface Account {
   fixedTermDeposits?: FixedTermDeposit[]; // Optional populated list for FIXED_TERM
 }
 
+export interface AccountDeletionSummary {
+  accountId: string;
+  transactionCount: number;
+  depositCount: number;
+  reminderCount: number;
+  goalCount: number;
+  pendingCount: number;
+}
+
 export interface CreateAccountDTO {
   name: string;
   type: AccountType;
