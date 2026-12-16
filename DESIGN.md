@@ -42,15 +42,14 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: en tema oscuro los iconos sin color caen al negro y casi no se ven.
   <!-- 2026-11-23: "los íconos casi ni se ven en dark" -->
 
-- **Las confirmaciones, incluso las destructivas, usan el botón primario azul (`colors.primary` / `colors.onPrimary`).** Nunca relleno rojo en el botón de confirmar.
-  Why: el usuario prefirió el patrón de Delete account; el riesgo se comunica con `TriangleAlert` en `errorSoft`/`errorText` y con el texto de la confirmación, no con el color del botón. Así se mantiene la homogeneidad con el resto de diálogos.
-  <!-- 2026-12-15: "el que me gusta es este de delete account, prefiero que sea así y ese sea el estilo para el DESIGN.md" -->
+- **En Android themed, las confirmaciones destructivas usan `colors.destructive` (`#cc4841`) con `colors.onDestructive` (`#ffffff`); iOS conserva el alert nativo del sistema.** Nunca `#dc2626` ni `#ef4444` como relleno.
+  Why: la psicología del color exige rojo para eliminar, pero limitar la saturación evita que brille demasiado en dark. Este rojo apagado da 4.59:1 con texto blanco y 3.50:1 sobre `surface`; el riesgo además se comunica con `TriangleAlert` y el texto. El primer paso de Delete account también usa destructive porque ya pertenece al flujo de eliminación.
 
 - **El color de ingreso/gasto vive en el importe, no en el fondo del icono.** Los iconos de las cards van en `colors.primarySoft` sobre `colors.primaryText`.
   Why: los círculos verde/rojo competían entre sí y hacían ruido; el importe ya comunica el tipo con signo y color.
 
-- **Gasto usa `colors.expense*`; las acciones destructivas usan `colors.error*`. Conservan el mismo valor de paleta, pero nunca se comparten como token.**
-  Why: el rojo significa salida de dinero y peligro en la misma familia, pero son semánticas distintas; separar los tokens evita que ajustar una tiñe accidentalmente la otra.
+- **Gasto usa `colors.expense*`, errores usan `colors.error*` y acciones destructivas usan `colors.destructive*`. Nunca se comparten como token.**
+  Why: el rojo significa salida de dinero, error y peligro, pero son semánticas distintas; separar los tokens permite que el destructive sea más apagado sin teñir importes ni mensajes de error.
   <!-- 2026-11-23: aprobado en el pulido del home -->
 
 - **El progreso usa `colors.primary` sobre `colors.controlTrack`.** No se introducen colores nuevos para barras ni anillos.

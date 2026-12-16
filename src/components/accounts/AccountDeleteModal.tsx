@@ -147,7 +147,7 @@ export function AccountDeleteModal({
                     <Button
                       title={t('resetDataContinue')}
                       onPress={() => setStep('confirm')}
-                      variant="primary"
+                      variant="destructive"
                       style={styles.button}
                       textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
@@ -201,7 +201,7 @@ export function AccountDeleteModal({
                     <Button
                       title={t('deleteAccount')}
                       onPress={() => void handleConfirm()}
-                      variant="primary"
+                      variant="destructive"
                       disabled={!canDelete}
                       loading={isDeleting}
                       style={styles.button}

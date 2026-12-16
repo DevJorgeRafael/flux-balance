@@ -32,6 +32,9 @@ export interface ThemeColors {
   expenseSoft: string;
   expenseText: string;
 
+  destructive: string;
+  onDestructive: string;
+
   error: string;
   onError: string;
   errorSoft: string;
@@ -124,6 +127,9 @@ export const lightPalette: ThemeColors = {
   expenseSoft: '#fee2e2',
   expenseText: '#b91c1c',
 
+  destructive: '#cc4841',
+  onDestructive: '#ffffff',
+
   error: '#9f1d1d',
   onError: '#ffffff',
   errorSoft: '#fee2e2',
@@ -182,6 +188,9 @@ export const darkPalette: ThemeColors = {
   onExpense: '#ffffff',
   expenseSoft: 'rgba(248, 113, 113, 0.16)',
   expenseText: '#fca5a5',
+
+  destructive: '#cc4841',
+  onDestructive: '#ffffff',
 
   error: '#9f1d1d',
   onError: '#ffffff',
