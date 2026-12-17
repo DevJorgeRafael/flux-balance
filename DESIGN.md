@@ -81,6 +81,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 - **El cambio entre pestañas mantiene un fundido breve de 150 ms con ease-out; el stack desliza en 380 ms al entrar y 340 ms al salir, y usa fundido de 150 ms con reduce motion.** No se introducen slides entre pestañas.
   Why: las pestañas son pares y el deslizamiento sugiere una jerarquía que no existe. Corregir la curva del fundido existente devuelve respuesta sin añadir movimiento nuevo; acortar el slide del stack evita que la navegación se sienta lenta y reduce motion conserva la continuidad con opacidad.
 
+- **Los movimientos pendientes vienen solo de la captura de notificaciones; no hay importación CSV/Excel ni guías largas en la bandeja.**
+  Why: el usuario se cansaba leyendo formatos y opciones para una función que no convencía. La bandeja ofrece una sola acción clara —activar la captura— y explica el resto en una frase corta.
+
 - **Las acciones de fila (editar/borrar) usan `IconButton` con nodo de icono, nunca botones de texto.**
   Why: *inferido* — los botones de texto rompían la homogeneidad con el resto de la app.
   <!-- 2026-11-23: "en el edit y el delete en lugar de texto sería mejor con íconos" -->

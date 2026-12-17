@@ -7,16 +7,10 @@ import { fontSize, lineHeight, spacing, useColors } from '@/components/ui/theme'
 import { useTranslation } from '@/core/i18n/useTranslation';
 
 interface PendingEmptyStateProps {
-  onImport: () => void;
   onCapture: () => void;
-  onHelp: () => void;
 }
 
-export function PendingEmptyState({
-  onImport,
-  onCapture,
-  onHelp,
-}: PendingEmptyStateProps) {
+export function PendingEmptyState({ onCapture }: PendingEmptyStateProps) {
   const colors = useColors();
   const { t } = useTranslation();
 
@@ -27,19 +21,7 @@ export function PendingEmptyState({
       hint={t('pendingEmptyOnboardingHint')}
       actions={
         <>
-          <Button title={t('importMovementsAction')} onPress={onImport} />
-          <Button
-            title={t('notificationCaptureTitle')}
-            variant="outline"
-            onPress={onCapture}
-          />
-          <Button
-            title={t('pendingHowItWorks')}
-            variant="link"
-            size="sm"
-            onPress={onHelp}
-            style={styles.helpAction}
-          />
+          <Button title={t('notificationCaptureTitle')} onPress={onCapture} />
           <Text style={[styles.note, { color: colors.textLight }]}>
             {t('pendingBackupNote')}
           </Text>
@@ -50,9 +32,6 @@ export function PendingEmptyState({
 }
 
 const styles = StyleSheet.create({
-  helpAction: {
-    alignSelf: 'center',
-  },
   note: {
     marginTop: spacing.sm,
     fontSize: fontSize.sm,
