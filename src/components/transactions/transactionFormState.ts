@@ -1,6 +1,16 @@
 import type { Category } from '@/core/models/category';
 import type { TransactionType } from '@/core/models/transaction';
 
+export type TransactionFormField =
+  | 'date'
+  | 'amount'
+  | 'description'
+  | 'accountId'
+  | 'destinationAccountId'
+  | 'categoryId';
+
+export type TransactionFormErrors = Partial<Record<TransactionFormField, string>>;
+
 export interface TransactionFormValues {
   type: TransactionType;
   date: string;

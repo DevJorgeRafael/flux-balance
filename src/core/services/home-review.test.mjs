@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  getHomeReviewRoute,
   selectHomeReviewItems,
   selectTopAnticipation,
 } from './home-review.ts';
@@ -151,4 +152,43 @@ test('calcula el avance de la meta con la cuenta asociada', () => {
   assert.equal(items[0].goal.id, 'first');
   assert.equal(items[0].progress.ratio, 0.75);
   assert.equal(items[0].count, 2);
+});
+
+test('resuelve la ruta de cada fila de revisión', () => {
+  assert.deepEqual(getHomeReviewRoute({ kind: 'pending', count: 1 }), {
+    pathname: '/pending',
+  });
+  assert.deepEqual(
+    getHomeReviewRoute({ kind: 'reminder', reminder: makeReminder(), count: 1 }),
+    { pathname: '/reminders' }
+  );
+  assert.deepEqual(
+    getHomeReviewRoute({
+      kind: 'goal',
+      goal: makeGoal(),
+      progress: { ratio: 0, remaining: 1000, daysLeft: 1, status: 'onTrack' },
+      count: 1,
+    }),
+    { pathname: '/settings/goals' }
+  );
+
+  const anticipation = (event) =>
+    getHomeReviewRoute({ kind: 'anticipation', event, count: 1 });
+
+  assert.deepEqual(anticipation(makeEvent({ kind: 'BUDGET_WARNING' })), {
+    pathname: '/settings/budgets',
+  });
+  assert.deepEqual(anticipation(makeEvent({ kind: 'BUDGET_EXCEEDED' })), {
+    pathname: '/settings/budgets',
+  });
+  assert.deepEqual(
+    anticipation(makeEvent({ kind: 'DEPOSIT_MATURING', accountId: 'acc-1' })),
+    { pathname: '/account/[id]', params: { id: 'acc-1' } }
+  );
+  assert.deepEqual(anticipation(makeEvent({ kind: 'LOW_BALANCE' })), {
+    pathname: '/accounts',
+  });
+  assert.deepEqual(anticipation(makeEvent({ kind: 'SPENDING_SPIKE' })), {
+    pathname: '/stats',
+  });
 });

@@ -2,6 +2,31 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.2.8] - 2026-12-17
+
+### Añadido
+
+- Validación inline con `FieldError` y borde de error en movimientos, recordatorios, metas, presupuestos y simulador; los errores se limpian al corregir el campo y los datos inválidos ya no abren un alert global.
+- Borradores persistentes por entidad para movimientos y recordatorios, incluidos los borradores de edición por identificador.
+- Selección de la cuenta por defecto según su uso y recencia al crear movimientos.
+
+### Cambiado
+
+- El bloque de señales del inicio se llama «Avisos», mantiene las cuatro filas activas por defecto (pendientes → recordatorios → anticipaciones → metas), cada fila navega a su pantalla y queda debajo de Últimos movimientos con su separación superior.
+- En metas y presupuestos se conserva el engranaje de personalizar inicio; se retiran etiquetas duplicadas y los errores de sus formularios se muestran junto a cada campo.
+- El simulador conserva el último resultado válido si falla un cálculo, acepta inicial y mensual vacíos como cero, valida la tasa entre 0 y 1000 % y el plazo entero entre 1 y 1200 meses.
+- Los recordatorios y metas solo permiten fechas futuras; los movimientos admiten fechas pasadas. La edición de movimientos bloquea el cambio a transferencia y conserva su borrador.
+- El modo privacidad oculta los importes en detalle de cuenta, proyecciones, rendimientos y detalle de movimiento, además del inicio.
+- En el detalle de movimiento, «Información adicional» queda plegada por defecto, muestra notas solo si existen y elimina «Sin observaciones».
+- El desglose por categorías de Estadísticas usa una sola Card con divisores finos; la barra inferior muestra siempre icono y etiqueta en vertical con ajuste de fuente, y mantiene el botón circular de 56 px.
+- Mejoras de accesibilidad en switches, filas de ajustes, errores de formulario y navegación por pestañas.
+- Versión de la app actualizada a 3.2.8; `versionCode` se mantiene en 13.
+
+### Corregido
+
+- La edición de movimientos rechaza tipos no editables y ya no permite guardar una transferencia desde el formulario de edición.
+- Los borradores de edición quedan aislados por movimiento y por recordatorio, sin mezclarse con los de creación.
+
 ## [3.2.7] - 2026-12-16
 
 ### Añadido

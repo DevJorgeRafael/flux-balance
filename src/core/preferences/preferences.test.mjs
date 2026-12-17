@@ -101,12 +101,12 @@ test('resolveLanguage con una preferencia inválida se comporta como system', ()
   assert.equal(resolveLanguage('fr', 'de-DE'), 'en');
 });
 
-test('solo los recordatorios son visibles por defecto en el inicio', () => {
+test('todas las tarjetas de revisión son visibles por defecto en el inicio', () => {
   assert.deepEqual(DEFAULT_HOME_CARD_VISIBILITY, {
-    anticipations: false,
-    goals: false,
+    anticipations: true,
+    goals: true,
     upcomingReminders: true,
-    pendingMovements: false,
+    pendingMovements: true,
   });
   assert.equal(HOME_CARD_PREFERENCE_KEYS.anticipations, 'homeCardAnticipations');
   assert.equal(HOME_CARD_PREFERENCE_KEYS.goals, 'homeCardGoals');

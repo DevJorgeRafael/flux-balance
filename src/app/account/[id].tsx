@@ -33,7 +33,8 @@ export default function AccountDetailScreen() {
   const colors = useColors();
   const insets = useInsets();
   const { t } = useTranslation();
-  const { refreshData, handleSelectAccountFilter, selectedFilterAccountId } = useDashboard();
+  const { refreshData, handleSelectAccountFilter, selectedFilterAccountId, isBalanceVisible } =
+    useDashboard();
 
   const [account, setAccount] = useState<Account | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -139,12 +140,20 @@ export default function AccountDetailScreen() {
         }
       >
         {/* Hero & Métricas */}
-        <AccountDetailHero account={account} totalIn={totalIn} totalOut={totalOut} />
+        <AccountDetailHero
+          account={account}
+          totalIn={totalIn}
+          totalOut={totalOut}
+          isBalanceVisible={isBalanceVisible}
+        />
 
-        <AccountProjectionCard account={account} />
+        <AccountProjectionCard account={account} isBalanceVisible={isBalanceVisible} />
 
         {/* Historial de Movimientos */}
-        <AccountTransactionsList transactions={transactions} />
+        <AccountTransactionsList
+          transactions={transactions}
+          isBalanceVisible={isBalanceVisible}
+        />
       </ScrollView>
     </View>
   );

@@ -94,7 +94,7 @@ export default function HomeCustomizationScreen() {
                 onPress={() => setVisible(option.key, !visible)}
                 accessibilityRole="switch"
                 accessibilityState={{ checked: visible }}
-                accessibilityLabel={`${t(option.title)}: ${t('visibleOnHome')}`}
+                accessibilityLabel={`${t(option.title)}. ${t(option.description)}`}
                 style={({ pressed }) => [
                   styles.row,
                   !isLast && {

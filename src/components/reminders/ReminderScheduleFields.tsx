@@ -12,6 +12,7 @@ import Clock3 from 'lucide-react-native/icons/clock-3';
 import X from 'lucide-react-native/icons/x';
 import { Button } from '@/components/ui/atoms/Button';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
+import { FieldError } from '@/components/ui/FieldError';
 import { DatePicker } from '@/components/ui/organisms/DatePicker';
 import { TimePicker } from '@/components/ui/organisms/TimePicker';
 import { useColors } from '@/components/ui/theme';
@@ -27,6 +28,7 @@ import {
 interface ReminderScheduleFieldsProps {
   startDate: string;
   time: string;
+  errors?: Partial<Record<'startDate' | 'time', string>>;
   onChange: (key: 'startDate' | 'time', value: string) => void;
 }
 
@@ -34,17 +36,28 @@ type PickerKind = 'date' | 'time';
 
 const DEFAULT_TIME: ReminderTimeValue = { hour: 9, minute: 0 };
 
+function getToday(): Date {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function clampToToday(date: Date): Date {
+  const today = getToday();
+  return date.getTime() < today.getTime() ? today : date;
+}
+
 export function ReminderScheduleFields({
   startDate,
   time,
+  errors,
   onChange,
 }: ReminderScheduleFieldsProps) {
   const colors = useColors();
   const { language, t } = useTranslation();
   const [activePicker, setActivePicker] = useState<PickerKind>('date');
   const [isOpen, setIsOpen] = useState(false);
-  const [draftDate, setDraftDate] = useState(
-    () => localDateFromReminderDate(startDate) ?? new Date()
+  const [draftDate, setDraftDate] = useState(() =>
+    clampToToday(localDateFromReminderDate(startDate) ?? new Date())
   );
   const [draftTime, setDraftTime] = useState<ReminderTimeValue>(
     () => timeValueFromReminderTime(time) ?? DEFAULT_TIME
@@ -52,7 +65,7 @@ export function ReminderScheduleFields({
 
   const openDatePicker = () => {
     Keyboard.dismiss();
-    setDraftDate(localDateFromReminderDate(startDate) ?? new Date());
+    setDraftDate(clampToToday(localDateFromReminderDate(startDate) ?? new Date()));
     setActivePicker('date');
     setIsOpen(true);
   };
@@ -98,6 +111,9 @@ export function ReminderScheduleFields({
             style={({ pressed }) => [
               styles.fieldRow,
               { backgroundColor: colors.inputBackground },
+              errors?.startDate
+                ? { borderWidth: 1, borderColor: colors.errorText }
+                : null,
               pressed && styles.pressed,
             ]}
           >
@@ -112,6 +128,7 @@ export function ReminderScheduleFields({
               {dateText}
             </Text>
           </Pressable>
+          <FieldError message={errors?.startDate} />
         </View>
 
         <View style={styles.flex}>
@@ -127,6 +144,9 @@ export function ReminderScheduleFields({
             style={({ pressed }) => [
               styles.fieldRow,
               { backgroundColor: colors.inputBackground },
+              errors?.time
+                ? { borderWidth: 1, borderColor: colors.errorText }
+                : null,
               pressed && styles.pressed,
             ]}
           >
@@ -141,6 +161,7 @@ export function ReminderScheduleFields({
               {timeText}
             </Text>
           </Pressable>
+          <FieldError message={errors?.time} />
         </View>
       </View>
 
@@ -174,6 +195,7 @@ export function ReminderScheduleFields({
             <DatePicker
               value={draftDate}
               onChange={setDraftDate}
+              minDate={getToday()}
               firstDayOfWeek={firstDayOfWeek}
             />
           ) : (

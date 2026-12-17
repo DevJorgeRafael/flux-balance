@@ -20,13 +20,17 @@ import {
 
 interface AccountTransactionsListProps {
   transactions: Transaction[];
+  isBalanceVisible: boolean;
 }
 
 type FilterType = 'ALL' | 'INCOME' | 'EXPENSE';
 
 const PAGE_SIZE = 20;
 
-export function AccountTransactionsList({ transactions }: AccountTransactionsListProps) {
+export function AccountTransactionsList({
+  transactions,
+  isBalanceVisible,
+}: AccountTransactionsListProps) {
   const [filterType, setFilterType] = useState<FilterType>('ALL');
   const [dateRange, setDateRange] = useState<DateRange | null>(null);
   const [isDateSheetVisible, setIsDateSheetVisible] = useState(false);
@@ -243,7 +247,10 @@ export function AccountTransactionsList({ transactions }: AccountTransactionsLis
                     { color: isIncome ? colors.successText : colors.text },
                   ]}
                 >
-                  {format(isIncome ? tx.totalAmount : -tx.totalAmount, { showSign: isIncome })}
+                  {format(isIncome ? tx.totalAmount : -tx.totalAmount, {
+                    showSign: isIncome,
+                    hidden: !isBalanceVisible,
+                  })}
                 </Text>
               </Card>
             );

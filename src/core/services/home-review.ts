@@ -37,6 +37,35 @@ export type HomeReviewItem =
   | { kind: 'anticipation'; event: AnticipationEvent; count: number }
   | { kind: 'goal'; goal: Goal; progress: GoalProgress; count: number };
 
+export type HomeReviewRoute =
+  | { pathname: '/pending' }
+  | { pathname: '/reminders' }
+  | { pathname: '/settings/goals' }
+  | { pathname: '/settings/budgets' }
+  | { pathname: '/stats' }
+  | { pathname: '/accounts' }
+  | { pathname: '/account/[id]'; params: { id: string } };
+
+export function getHomeReviewRoute(item: HomeReviewItem): HomeReviewRoute {
+  if (item.kind === 'pending') return { pathname: '/pending' };
+  if (item.kind === 'reminder') return { pathname: '/reminders' };
+  if (item.kind === 'goal') return { pathname: '/settings/goals' };
+
+  const { event } = item;
+  switch (event.kind) {
+    case 'BUDGET_WARNING':
+    case 'BUDGET_EXCEEDED':
+      return { pathname: '/settings/budgets' };
+    case 'DEPOSIT_MATURING':
+    case 'LOW_BALANCE':
+      return event.accountId
+        ? { pathname: '/account/[id]', params: { id: event.accountId } }
+        : { pathname: '/accounts' };
+    case 'SPENDING_SPIKE':
+      return { pathname: '/stats' };
+  }
+}
+
 const SEVERITY_RANK: Record<AnticipationEvent['severity'], number> = {
   critical: 3,
   warning: 2,

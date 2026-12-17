@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import CreditCard from 'lucide-react-native/icons/credit-card';
 import Plus from 'lucide-react-native/icons/plus';
+import { FieldError } from '@/components/ui/FieldError';
 import { OptionChips } from '@/components/ui/OptionChips';
 import { SelectField } from '@/components/ui/SelectField';
 import { startAccountCreationFromTransaction } from '@/components/dashboard/accountCreationHandoff';
@@ -19,15 +20,15 @@ import type { TransactionType } from '@/core/models/transaction';
 import {
   resolveTransactionFormSelection,
   type TransactionAccountOption,
+  type TransactionFormErrors,
+  type TransactionFormField,
   type TransactionFormValues,
 } from './transactionFormState';
 
 interface TransactionFormFieldsProps {
   values: TransactionFormValues;
-  onChange: (
-    field: 'date' | 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
-    value: string
-  ) => void;
+  errors?: TransactionFormErrors;
+  onChange: (field: TransactionFormField, value: string) => void;
   onDateChange: (value: string) => void;
   onTypeChange: (type: TransactionType) => void;
   accounts: TransactionAccountOption[];
@@ -37,12 +38,14 @@ interface TransactionFormFieldsProps {
   allowEmptyCategory?: boolean;
   categoryEmptyLabel?: string;
   hideTypeControl?: boolean;
+  allowTransfer?: boolean;
   hideDateField?: boolean;
   allowAccountCreation?: boolean;
 }
 
 export function TransactionFormFields({
   values,
+  errors,
   onChange,
   onDateChange,
   onTypeChange,
@@ -53,6 +56,7 @@ export function TransactionFormFields({
   allowEmptyCategory = false,
   categoryEmptyLabel,
   hideTypeControl = false,
+  allowTransfer = true,
   hideDateField = false,
   allowAccountCreation = false,
 }: TransactionFormFieldsProps) {
@@ -83,21 +87,25 @@ export function TransactionFormFields({
               color: colors.expenseSoft,
               textColor: colors.expenseText,
             },
-            {
-              value: 'TRANSFER' as const,
-              label: t('transfer'),
-              shortLabel: t('transferShort'),
-              expandedLabel: t('transfer'),
-              color: colors.primarySoft,
-              textColor: colors.primaryText,
-            },
+            ...(allowTransfer
+              ? [
+                  {
+                    value: 'TRANSFER' as const,
+                    label: t('transfer'),
+                    shortLabel: t('transferShort'),
+                    expandedLabel: t('transfer'),
+                    color: colors.primarySoft,
+                    textColor: colors.primaryText,
+                  },
+                ]
+              : []),
           ]}
           onChange={onTypeChange}
         />
       ) : null}
 
       {!hideDateField ? (
-        <TransactionDateField value={values.date} onChange={onDateChange} />
+        <TransactionDateField value={values.date} onChange={onDateChange} error={errors?.date} />
       ) : null}
 
       <Text style={[styles.formLabel, { color: colors.textLight }]}>
@@ -109,7 +117,7 @@ export function TransactionFormFields({
           {
             color: colors.text,
             backgroundColor: colors.inputBackground,
-            borderColor: colors.border,
+            borderColor: errors?.amount ? colors.errorText : colors.border,
           },
         ]}
         placeholder={format(0, { showCurrency: false })}
@@ -119,6 +127,7 @@ export function TransactionFormFields({
         onChangeText={(value) => onChange('amount', value)}
         autoFocus={autoFocusAmount}
       />
+      <FieldError message={errors?.amount} />
 
       <Text style={[styles.formLabel, { color: colors.textLight, marginTop: 14 }]}>
         {t('description')}
@@ -130,6 +139,7 @@ export function TransactionFormFields({
             color: colors.text,
             backgroundColor: colors.inputBackground,
           },
+          errors?.description ? { borderWidth: 1, borderColor: colors.errorText } : null,
         ]}
         placeholder={t('descriptionPlaceholder')}
         placeholderTextColor={colors.textLight}
@@ -137,6 +147,7 @@ export function TransactionFormFields({
         onChangeText={(value) => onChange('description', value)}
         maxLength={MAX_TRANSACTION_DESCRIPTION_LENGTH}
       />
+      <FieldError message={errors?.description} />
 
       {accounts.length === 0 && allowAccountCreation ? (
         <View style={[styles.accountEmpty, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
@@ -187,6 +198,7 @@ export function TransactionFormFields({
               }))}
               selectedId={selection.effectiveAccountId}
               onSelect={(id) => onChange('accountId', id)}
+              error={errors?.accountId}
             />
           </View>
         ) : allowAccountCreation ? (
@@ -203,6 +215,7 @@ export function TransactionFormFields({
             selectedId={selection.effectiveAccountId}
             onSelect={(id) => onChange('accountId', id)}
             allowEmpty={false}
+            error={errors?.accountId}
           />
         ) : (
           <SelectField
@@ -217,6 +230,7 @@ export function TransactionFormFields({
             selectedId={selection.effectiveAccountId}
             onSelect={(id) => onChange('accountId', id)}
             allowEmpty={false}
+            error={errors?.accountId}
           />
         ))}
 
@@ -258,6 +272,7 @@ export function TransactionFormFields({
                     onSelect={(id) => onChange('destinationAccountId', id)}
                   />
                 )}
+                <FieldError message={errors?.destinationAccountId} />
               </View>
             ) : allowAccountCreation ? (
               <AccountSelectField
@@ -276,6 +291,7 @@ export function TransactionFormFields({
                 selectedId={values.destinationAccountId}
                 onSelect={(id) => onChange('destinationAccountId', id)}
                 allowEmpty={false}
+                error={errors?.destinationAccountId}
               />
             ) : (
               <SelectField
@@ -293,6 +309,7 @@ export function TransactionFormFields({
                 selectedId={values.destinationAccountId}
                 onSelect={(id) => onChange('destinationAccountId', id)}
                 allowEmpty={false}
+                error={errors?.destinationAccountId}
               />
             )}
           </View>
@@ -319,6 +336,7 @@ export function TransactionFormFields({
               selectedId={selection.activeCategoryId}
               onSelect={(id) => onChange('categoryId', id)}
               allowEmpty={allowEmptyCategory}
+              error={errors?.categoryId}
               showColor
               searchable
               searchPlaceholder={t('reminderSearch')}

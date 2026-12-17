@@ -16,6 +16,7 @@ interface AccountDetailHeroProps {
   account: Account;
   totalIn: number;
   totalOut: number;
+  isBalanceVisible: boolean;
 }
 
 function formatDateOnly(value: string, locale: string): string {
@@ -33,10 +34,16 @@ function formatDateOnly(value: string, locale: string): string {
   });
 }
 
-export function AccountDetailHero({ account, totalIn, totalOut }: AccountDetailHeroProps) {
+export function AccountDetailHero({
+  account,
+  totalIn,
+  totalOut,
+  isBalanceVisible,
+}: AccountDetailHeroProps) {
   const colors = useColors();
   const { format, locale } = useCurrency();
   const { t } = useTranslation();
+  const hidden = !isBalanceVisible;
 
   const getAccountTypeLabel = (type: AccountType) => {
     switch (type) {
@@ -80,7 +87,7 @@ export function AccountDetailHero({ account, totalIn, totalOut }: AccountDetailH
 
         {/* Saldo Masivo */}
         <Text style={[styles.heroBalanceText, { color: colors.text }]} adjustsFontSizeToFit numberOfLines={1}>
-          {format(account.balance)}
+          {format(account.balance, { hidden })}
         </Text>
 
         {/* Tarjeta de Resumen Rápido de Flujos */}
@@ -92,7 +99,7 @@ export function AccountDetailHero({ account, totalIn, totalOut }: AccountDetailH
             <View>
               <Text style={[styles.flowLabel, { color: colors.textLight }]}>{t('totalIncome')}</Text>
               <Text style={[styles.flowValue, { color: colors.successText }]}>
-                {format(totalIn)}
+                {format(totalIn, { hidden })}
               </Text>
             </View>
           </View>
@@ -106,7 +113,7 @@ export function AccountDetailHero({ account, totalIn, totalOut }: AccountDetailH
             <View>
               <Text style={[styles.flowLabel, { color: colors.textLight }]}>{t('totalSpent')}</Text>
               <Text style={[styles.flowValue, { color: colors.expenseText }]}>
-                {format(totalOut)}
+                {format(totalOut, { hidden })}
               </Text>
             </View>
           </View>
@@ -141,14 +148,14 @@ export function AccountDetailHero({ account, totalIn, totalOut }: AccountDetailH
             <View style={styles.yieldStatCol}>
               <Text style={[styles.yieldStatLabel, { color: colors.textLight }]}>{t('dailyEstimated')}</Text>
               <Text style={[styles.yieldStatNumber, { color: colors.successText }]}>
-                {format((account.balance * account.annualRate) / 365, { showSign: true })}
+                {format((account.balance * account.annualRate) / 365, { showSign: true, hidden })}
               </Text>
             </View>
 
             <View style={styles.yieldStatCol}>
               <Text style={[styles.yieldStatLabel, { color: colors.textLight }]}>{t('monthlyEstimated')}</Text>
               <Text style={[styles.yieldStatNumber, { color: colors.primaryText }]}>
-                {format((account.balance * account.annualRate) / 12, { showSign: true })}
+                {format((account.balance * account.annualRate) / 12, { showSign: true, hidden })}
               </Text>
             </View>
           </View>
@@ -168,7 +175,7 @@ export function AccountDetailHero({ account, totalIn, totalOut }: AccountDetailH
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <TrendingUp size={16} color={colors.warningText} />
                   <Text style={[styles.depositCapital, { color: colors.text }]}>
-                    {format(dep.principalAmount)}
+                    {format(dep.principalAmount, { hidden })}
                   </Text>
                 </View>
                 <View style={[styles.depositBadge, { backgroundColor: colors.warningSoft }]}>

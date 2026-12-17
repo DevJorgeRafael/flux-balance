@@ -17,16 +17,17 @@ import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
 import { IconButton } from '@/components/ui/atoms/IconButton';
 import { Card } from '@/components/ui/Card';
+import { FieldError } from '@/components/ui/FieldError';
 import { SelectField } from '@/components/ui/SelectField';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
 import { DatePicker } from '@/components/ui/organisms/DatePicker';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
-import { SectionLabel } from '@/components/settings/SectionLabel';
 import { GoalProgressRing } from '@/components/goals/GoalProgressRing';
 import { radius, spacing, useColors, useInsets } from '@/components/ui/theme';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useDashboard } from '@/context/DashboardContext';
 import { useTranslation } from '@/core/i18n/useTranslation';
+import { getAmountInputErrorKey } from '@/core/i18n/validationMessages';
 import type { Goal } from '@/core/models/goal';
 import { getGoalProgress } from '@/core/services/financial-twin';
 import {
@@ -34,10 +35,13 @@ import {
   reminderDateFromLocalDate,
 } from '@/core/services/reminder-schedule';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
+import { MAX_ACCOUNT_NAME_LENGTH, MAX_AMOUNT } from '@/core/constants/inputLimits';
 import { parseAmountInput } from '@/core/utils/money';
 import { SqliteGoalRepository } from '@/infrastructure/repositories';
 
 const repository = new SqliteGoalRepository();
+
+type GoalFormErrors = Partial<Record<'name' | 'amount' | 'deadline', string>>;
 
 export default function GoalsScreen() {
   const colors = useColors();
@@ -53,9 +57,20 @@ export default function GoalsScreen() {
   const [amount, setAmount] = useState('');
   const [deadline, setDeadline] = useState('');
   const [accountId, setAccountId] = useState('');
+  const [errors, setErrors] = useState<GoalFormErrors>({});
   const [isSaving, setIsSaving] = useState(false);
   const [isDateSheetOpen, setIsDateSheetOpen] = useState(false);
   const [draftDate, setDraftDate] = useState(() => new Date());
+  const errorBorder = { borderWidth: 1, borderColor: colors.errorText };
+
+  const clearError = (field: keyof GoalFormErrors) => {
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  };
 
   const openDatePicker = () => {
     Keyboard.dismiss();
@@ -65,6 +80,7 @@ export default function GoalsScreen() {
 
   const confirmDate = () => {
     setDeadline(reminderDateFromLocalDate(draftDate));
+    clearError('deadline');
     setIsDateSheetOpen(false);
   };
 
@@ -87,26 +103,37 @@ export default function GoalsScreen() {
     setAmount(goal ? format(goal.targetAmount, { showCurrency: false }) : '');
     setDeadline(goal?.deadline ?? '');
     setAccountId(goal?.accountId ?? '');
+    setErrors({});
     setVisible(true);
   };
 
   const handleSave = async () => {
     if (isSaving) return;
+    const nextErrors: GoalFormErrors = {};
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      nextErrors.name = t('goalNameRequired');
+    } else if (trimmedName.length > MAX_ACCOUNT_NAME_LENGTH) {
+      nextErrors.name = t('goalNameTooLong', { max: MAX_ACCOUNT_NAME_LENGTH });
+    }
     const parsed = parseAmountInput(amount, locale, decimals);
-    if (!parsed.ok || !name.trim() || !deadline) {
-      void appAlert({
-        type: 'error',
-        title: t('error'),
-        message: t('transferInvalidInput'),
-        buttons: [{ text: t('accept') }],
+    if (!parsed.ok) {
+      nextErrors.amount = t(getAmountInputErrorKey(parsed.error), {
+        decimals,
+        max: format(MAX_AMOUNT, { showCurrency: false }),
       });
+    }
+    if (!deadline) nextErrors.deadline = t('goalDeadlineRequired');
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
+    if (!parsed.ok) return;
 
     setIsSaving(true);
     try {
       const data = {
-        name: name.trim(),
+        name: trimmedName,
         targetAmount: parsed.value,
         deadline,
         accountId: accountId || null,
@@ -186,7 +213,6 @@ export default function GoalsScreen() {
           </Text>
         </Pressable>
 
-        <SectionLabel>{t('goals')}</SectionLabel>
         <Card style={styles.card}>
           {goals.length === 0 ? (
             <Text style={[styles.empty, { color: colors.textLight }]}>
@@ -263,51 +289,76 @@ export default function GoalsScreen() {
           <Text style={[styles.formTitle, { color: colors.text }]}>
             {editing ? t('editGoal') : t('newGoal')}
           </Text>
-          <Text style={[styles.formLabel, { color: colors.textLight }]}>
-            {t('goalName')}
-          </Text>
-          <TextInput
-            style={[styles.input, { color: colors.text, backgroundColor: colors.inputBackground }]}
-            value={name}
-            onChangeText={setName}
-            placeholder={t('goalName')}
-            placeholderTextColor={colors.textLight}
-          />
-          <Text style={[styles.formLabel, { color: colors.textLight }]}>
-            {t('goalTarget')} ({currency})
-          </Text>
-          <TextInput
-            style={[styles.input, { color: colors.text, backgroundColor: colors.inputBackground }]}
-            keyboardType="decimal-pad"
-            value={amount}
-            onChangeText={setAmount}
-            placeholder={format(0, { showCurrency: false })}
-            placeholderTextColor={colors.textLight}
-          />
-          <Text style={[styles.formLabel, { color: colors.textLight }]}>
-            {t('goalDeadline')}
-          </Text>
-          <Pressable
-            onPress={openDatePicker}
-            accessibilityRole="button"
-            accessibilityLabel={`${t('goalDeadline')}: ${deadline || t('datePlaceholder')}`}
-            accessibilityHint={t('selectDate')}
-            style={({ pressed }) => [
-              styles.dateField,
-              { backgroundColor: colors.inputBackground },
-              pressed && styles.pressed,
-            ]}
-          >
-            <CalendarDays size={18} color={colors.textLight} strokeWidth={2.2} />
-            <Text
+          <View>
+            <Text style={[styles.formLabel, { color: colors.textLight }]}>
+              {t('goalName')}
+            </Text>
+            <TextInput
               style={[
-                styles.dateText,
-                { color: deadline ? colors.text : colors.textLight },
+                styles.input,
+                { color: colors.text, backgroundColor: colors.inputBackground },
+                errors.name ? errorBorder : null,
+              ]}
+              value={name}
+              onChangeText={(value) => {
+                setName(value);
+                clearError('name');
+              }}
+              placeholder={t('goalNamePlaceholder')}
+              placeholderTextColor={colors.textLight}
+              maxLength={MAX_ACCOUNT_NAME_LENGTH}
+            />
+            <FieldError message={errors.name} />
+          </View>
+          <View>
+            <Text style={[styles.formLabel, { color: colors.textLight }]}>
+              {t('goalTarget')} ({currency})
+            </Text>
+            <TextInput
+              style={[
+                styles.input,
+                { color: colors.text, backgroundColor: colors.inputBackground },
+                errors.amount ? errorBorder : null,
+              ]}
+              keyboardType="decimal-pad"
+              value={amount}
+              onChangeText={(value) => {
+                setAmount(value);
+                clearError('amount');
+              }}
+              placeholder={format(0, { showCurrency: false })}
+              placeholderTextColor={colors.textLight}
+            />
+            <FieldError message={errors.amount} />
+          </View>
+          <View>
+            <Text style={[styles.formLabel, { color: colors.textLight }]}>
+              {t('goalDeadline')}
+            </Text>
+            <Pressable
+              onPress={openDatePicker}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('goalDeadline')}: ${deadline || t('datePlaceholder')}`}
+              accessibilityHint={t('selectDate')}
+              style={({ pressed }) => [
+                styles.dateField,
+                { backgroundColor: colors.inputBackground },
+                errors.deadline ? errorBorder : null,
+                pressed && styles.pressed,
               ]}
             >
-              {deadline || t('datePlaceholder')}
-            </Text>
-          </Pressable>
+              <CalendarDays size={18} color={colors.textLight} strokeWidth={2.2} />
+              <Text
+                style={[
+                  styles.dateText,
+                  { color: deadline ? colors.text : colors.textLight },
+                ]}
+              >
+                {deadline || t('datePlaceholder')}
+              </Text>
+            </Pressable>
+            <FieldError message={errors.deadline} />
+          </View>
           <SelectField
             label={t('goalAccount')}
             title={t('goalAccount')}
@@ -396,6 +447,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.3,
     textTransform: 'uppercase',
+    marginBottom: 8,
   },
   input: {
     minHeight: 52,

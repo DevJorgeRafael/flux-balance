@@ -27,7 +27,7 @@ export default function TransactionDetailScreen() {
   const colors = useColors();
   const insets = useInsets();
   const { t } = useTranslation();
-  const { refreshData } = useDashboard();
+  const { refreshData, isBalanceVisible } = useDashboard();
 
   const [transaction, setTransaction] = useState<Transaction | null>(null);
   const [isLoading, setIsLoading] = useState(() => Boolean(id));
@@ -162,6 +162,7 @@ export default function TransactionDetailScreen() {
       >
         <TransactionDetailCard
           transaction={transaction}
+          isBalanceVisible={isBalanceVisible}
           isDeleting={isDeleting}
           onDelete={handleDelete}
         />
