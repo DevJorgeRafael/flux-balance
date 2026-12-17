@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
     letterSpacing: -0.3,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.lg,
   },
   card: {
     paddingHorizontal: spacing.md,

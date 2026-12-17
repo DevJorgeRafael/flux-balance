@@ -38,7 +38,7 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 - **Por defecto el home muestra las cuatro filas de «Avisos» cuando tienen datos: pendientes → recordatorios → anticipaciones → metas.** «Personalizar inicio» usa ese mismo orden.
   Why: ocultar pendientes de entrada hacía que una señal accionable no apareciera hasta entrar a personalización; el bloque sigue sin mostrarse si no hay ninguna señal.
 
-- **Las señales secundarias del home comparten un único bloque «Avisos» debajo de Últimos movimientos, con `marginTop: spacing.xl`.** Una fila por señal activa y con datos (pendientes → recordatorios → anticipaciones → metas), sin encabezados ni Cards independientes; si no hay señales, el bloque no se muestra.
+- **Las señales secundarias del home comparten un único bloque «Avisos» debajo de Últimos movimientos, con `marginTop: spacing.xl` y `spacing.lg` entre el encabezado y su Card.** Una fila por señal activa y con datos (pendientes → recordatorios → anticipaciones → metas), sin encabezados ni Cards independientes; si no hay señales, el bloque no se muestra.
   Why: cuatro secciones apiladas convertían el inicio en un segundo feed y competían con Últimos movimientos; el título «Avisos» no promete revisión para recordatorios, anticipaciones ni metas, y la separación superior mantiene el ritmo entre secciones.
 
 - **Si una sección muestra más de un elemento, el encabezado incluye el conteo.**
@@ -48,6 +48,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 - **Las Cards del carrusel de cuentas son compactas y no repiten etiquetas ni badges decorativos.**
   Why: «Todas las cuentas» aparecía dos veces y, al quitar la insignia de rendimiento, quedaban huecos muertos por una altura fija antigua.
   <!-- 2026-11-23: aprobado en la simplificación del home y cuentas -->
+
+- **«Todas las cuentas» solo aparece en el carrusel cuando hay más de una cuenta.**
+  Why: con una sola cuenta duplicaba el mismo saldo y añadía una Card que no ofrecía una vista distinta.
 
 ## Color
 
@@ -64,6 +67,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 - **Gasto usa `colors.expense*`, errores usan `colors.error*` y acciones destructivas usan `colors.destructive*`. Nunca se comparten como token.**
   Why: el rojo significa salida de dinero, error y peligro, pero son semánticas distintas; separar los tokens permite que el destructive sea más apagado sin teñir importes ni mensajes de error.
   <!-- 2026-11-23: aprobado en el pulido del home -->
+
+- **Las acciones de crear o guardar una categoría usan `Button` con `colors.primary`/`colors.onPrimary`; el color de la categoría no pinta el botón.**
+  Why: crear una categoría no es un gasto ni un ingreso; el acento fijo por tipo no seguía el tema oscuro y competía con el color elegido en la cuadrícula.
 
 - **El progreso usa `colors.primary` sobre `colors.controlTrack`.** No se introducen colores nuevos para barras ni anillos.
   Why: el usuario pidió usar solo los colores del tema y organizar los existentes.

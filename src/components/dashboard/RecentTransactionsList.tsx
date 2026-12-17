@@ -227,6 +227,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
+    marginTop: spacing.xs,
     marginBottom: spacing.lg,
   },
   sectionTitleBlock: {

@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,14 +9,11 @@ import {
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import Plus from 'lucide-react-native/icons/plus';
 import { appAlert } from '@/components/ui/alert/appAlert';
+import { Button } from '@/components/ui/atoms/Button';
 import { CategoryListRow } from '@/components/categories/CategoryListRow';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
-import { bestTextColor, fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
+import { spacing, useColors, useInsets } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
-import {
-  CATEGORY_TYPE_ACCENTS,
-  type CategoryPaletteType,
-} from '@/core/constants/categoryPalettes';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import type { Category } from '@/core/models/category';
 import { parseCategoryType } from '@/core/services/category-management';
@@ -86,7 +82,7 @@ export default function CategoryListScreen() {
         </View>
       ) : categories === null ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color={CATEGORY_TYPE_ACCENTS[type]} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : (
         <>
@@ -117,45 +113,20 @@ export default function CategoryListScreen() {
               { paddingBottom: insets.bottom + 16, backgroundColor: colors.background },
             ]}
           >
-            <ActionButton
-              type={type}
-              label={t('newCategory')}
+            <Button
+              title={t('newCategory')}
               onPress={handleCreate}
+              leftIcon={
+                <View style={styles.buttonIcon}>
+                  <Plus size={19} color={colors.onPrimary} strokeWidth={2.8} />
+                </View>
+              }
+              style={styles.actionButton}
             />
           </View>
         </>
       )}
     </View>
-  );
-}
-
-function ActionButton({
-  type,
-  label,
-  onPress,
-}: {
-  type: CategoryPaletteType;
-  label: string;
-  onPress: () => void;
-}) {
-  const colors = useColors();
-  const accent = CATEGORY_TYPE_ACCENTS[type];
-  const labelColor = bestTextColor(accent, colors.white, colors.black);
-
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [
-        styles.actionButton,
-        { backgroundColor: accent },
-        pressed && styles.pressed,
-      ]}
-    >
-      <Plus size={19} color={labelColor} strokeWidth={2.8} />
-      <Text style={[styles.actionButtonText, { color: labelColor }]}>{label}</Text>
-    </Pressable>
   );
 }
 
@@ -191,18 +162,8 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     minHeight: 56,
-    borderRadius: radius.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
   },
-  actionButtonText: {
-    fontSize: 16,
-    fontWeight: fontWeight.extraBold,
-    letterSpacing: -0.2,
-  },
-  pressed: {
-    opacity: 0.72,
+  buttonIcon: {
+    marginRight: spacing.sm,
   },
 });

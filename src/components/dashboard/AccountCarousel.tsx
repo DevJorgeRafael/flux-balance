@@ -113,7 +113,7 @@ export function AccountCarousel({
           style={styles.horizontalCardsScroll}
           contentContainerStyle={styles.horizontalCardsTrack}
         >
-          {showAllFilter && (
+          {showAllFilter && accounts.length > 1 && (
             <Card
               variant={selectedFilterAccountId === null ? 'raised' : 'default'}
               shadowSize="sm"
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     // Margen de reposo: la primera y la última card alinean con el resto.
     paddingHorizontal: 24,
     // 16px verticales: aire para la sombra (offsetY 2 + blur 6) para que el
-    // ScrollView no la recorte y el ritmo entre secciones siga en 16px.
+    // ScrollView no la recorte.
     paddingVertical: spacing.lg,
     gap: 14,
   },
