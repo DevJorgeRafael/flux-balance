@@ -17,13 +17,22 @@ import { TransactionFormFields } from '@/components/transactions/TransactionForm
 import {
   resolveTransactionFormSelection,
   type TransactionAccountOption,
+  type TransactionFormErrors,
+  type TransactionFormField,
   type TransactionFormValues,
 } from '@/components/transactions/transactionFormState';
+import {
+  hasTransactionFormErrors,
+  validateTransactionForm,
+} from '@/components/transactions/transactionValidation';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
-import { MAX_AMOUNT } from '@/core/constants/inputLimits';
 import { useCurrency } from '@/core/currency/useCurrency';
-import { getAmountInputErrorKey } from '@/core/i18n/validationMessages';
 import { useTranslation } from '@/core/i18n/useTranslation';
+import {
+  clearTransactionDraft,
+  loadTransactionDraft,
+  saveTransactionDraft,
+} from '@/core/services/transactionDraftStorage';
 import type {
   Transaction,
   TransactionType,
@@ -34,11 +43,7 @@ import {
   validateTransactionUpdate,
   type TransactionEditBlockReason,
 } from '@/core/services/transaction-edit';
-import {
-  isoFromLocalDateKey,
-  localDateKeyFromIso,
-} from '@/core/services/transactionDate';
-import { parseAmountInput } from '@/core/utils/money';
+import { isoFromLocalDateKey, localDateKeyFromIso } from '@/core/services/transactionDate';
 import { useDashboard } from '@/context/DashboardContext';
 import { SqliteTransactionRepository } from '@/infrastructure/repositories';
 
@@ -84,8 +89,10 @@ export default function EditTransactionScreen() {
 
   const [transaction, setTransaction] = useState<Transaction | null>(null);
   const [values, setValues] = useState<TransactionFormValues>(EMPTY_VALUES);
+  const [errors, setErrors] = useState<TransactionFormErrors>({});
   const [isLoading, setIsLoading] = useState(Boolean(id));
   const [notFound, setNotFound] = useState(!id);
+  const [isDraftReady, setIsDraftReady] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const submittingRef = useRef(false);
 
@@ -94,9 +101,8 @@ export default function EditTransactionScreen() {
 
     let isCancelled = false;
 
-    transactionRepo
-      .getById(id)
-      .then((loaded) => {
+    Promise.all([transactionRepo.getById(id), loadTransactionDraft(id)])
+      .then(([loaded, draft]) => {
         if (isCancelled) return;
         if (!loaded) {
           setNotFound(true);
@@ -104,7 +110,7 @@ export default function EditTransactionScreen() {
         }
 
         setTransaction(loaded);
-        setValues({
+        const baseValues: TransactionFormValues = {
           type: loaded.type === 'INCOME' ? 'INCOME' : 'EXPENSE',
           date: localDateKeyFromIso(loaded.date),
           amount: format(loaded.totalAmount, { showCurrency: false }),
@@ -112,7 +118,10 @@ export default function EditTransactionScreen() {
           accountId: loaded.splits[0]?.accountId ?? '',
           destinationAccountId: '',
           categoryId: loaded.splits[0]?.categoryId ?? '',
-        });
+        };
+        setValues(draft && draft.type !== 'TRANSFER' ? draft : baseValues);
+        setErrors({});
+        setIsDraftReady(true);
       })
       .catch((error) => {
         console.error('Error loading transaction:', error);
@@ -163,14 +172,27 @@ export default function EditTransactionScreen() {
     ? getTransactionEditBlockReason(transaction)
     : null;
 
-  const updateField = (
-    field: 'date' | 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
-    value: string
-  ) => {
+  useEffect(() => {
+    if (!id || !isDraftReady || isLoading || blockReason) return;
+    void saveTransactionDraft(values, id);
+  }, [blockReason, id, isDraftReady, isLoading, values]);
+
+  const clearFieldErrors = (...fields: TransactionFormField[]) => {
+    setErrors((current) => {
+      if (!fields.some((field) => current[field])) return current;
+      const next = { ...current };
+      fields.forEach((field) => delete next[field]);
+      return next;
+    });
+  };
+
+  const updateField = (field: TransactionFormField, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
+    clearFieldErrors(field);
   };
 
   const handleTypeChange = (type: TransactionType) => {
+    setErrors({});
     setValues((current) => ({
       ...current,
       type,
@@ -181,52 +203,49 @@ export default function EditTransactionScreen() {
   const handleSave = async () => {
     if (!transaction || submittingRef.current || blockReason) return;
 
-    const decimals = getCurrencyDecimals(currency);
-    const amountResult = parseAmountInput(values.amount, locale, decimals);
-    if (!amountResult.ok) {
+    const validation = validateTransactionForm({
+      values,
+      accounts: accountOptions,
+      categories,
+      decimals: getCurrencyDecimals(currency),
+      locale,
+      format,
+      t,
+    });
+    if (hasTransactionFormErrors(validation.errors)) {
+      setErrors(validation.errors);
+      return;
+    }
+    if (validation.amount === null) return;
+
+    const selection = validation.selection;
+    if (values.type !== 'INCOME' && values.type !== 'EXPENSE') {
       void appAlert({
         type: 'error',
         title: t('error'),
-        message: t(getAmountInputErrorKey(amountResult.error), {
-          decimals,
-          max: format(MAX_AMOUNT, { showCurrency: false }),
-        }),
+        message: t('transactionUpdateInvalid'),
         buttons: [{ text: t('accept') }],
       });
-      return;
-    }
-
-    if (!selection.effectiveAccountId) {
-      void appAlert({
-        type: 'warning',
-        title: t('error'),
-        message: t('noAccountsForMovement'),
-        buttons: [{ text: t('accept') }],
-      });
-      return;
-    }
-
-    if (values.type !== 'INCOME' && values.type !== 'EXPENSE') {
       return;
     }
 
     const payload: UpdateTransactionDTO = {
       type: values.type,
-      totalAmount: amountResult.value,
+      totalAmount: validation.amount,
       description: values.description.trim() || null,
       date: isoFromLocalDateKey(values.date),
       splits: [
         {
           accountId: selection.effectiveAccountId,
           categoryId: selection.activeCategoryId,
-          amount: amountResult.value,
+          amount: validation.amount,
           notes: transaction.splits[0]?.notes ?? undefined,
         },
       ],
     };
 
-    const validation = validateTransactionUpdate(payload);
-    if (!validation.ok) {
+    const updateValidation = validateTransactionUpdate(payload);
+    if (!updateValidation.ok) {
       void appAlert({
         type: 'error',
         title: t('error'),
@@ -240,6 +259,9 @@ export default function EditTransactionScreen() {
     try {
       setIsSaving(true);
       await transactionRepo.updateWithSplits(transaction.id, payload);
+      await clearTransactionDraft(transaction.id).catch((error) => {
+        console.error('Error clearing transaction draft:', error);
+      });
       refreshData();
       router.back();
     } catch (error) {
@@ -300,6 +322,7 @@ export default function EditTransactionScreen() {
           >
             <TransactionFormFields
               values={values}
+              errors={errors}
               onChange={updateField}
               onDateChange={(value) => updateField('date', value)}
               onTypeChange={handleTypeChange}
@@ -309,6 +332,7 @@ export default function EditTransactionScreen() {
               fallbackToFirstCategory={false}
               allowEmptyCategory
               categoryEmptyLabel={t('uncategorized')}
+              allowTransfer={false}
             />
 
             {isAccountChanged ? (

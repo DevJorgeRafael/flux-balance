@@ -12,6 +12,10 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: los bordes repetidos y las sombras múltiples hacían que el home pareciera generado y desordenado.
   <!-- 2026-11-23: aprobado en el pulido de "Próximos recordatorios", "Anticipaciones" y "Metas" -->
 
+- **Las listas de estadísticas y desgloses también usan una sola `Card` con divisores finos entre filas.**
+  Why: apilar una Card por categoría multiplicaba bordes y sombras; el desglose debe leerse como una lista continua.
+  <!-- 2026-12-17: auditoría UX, desglose por categorías en Estadísticas -->
+
 - **Las listas largas se paginan en bloques de 20 con «Ver más movimientos».**
   Why: renderizar cientos de filas de una vez castiga el scroll en Android.
   <!-- 2026-11-23: aprobado en la evaluación crítica (rendimiento) -->
@@ -27,15 +31,15 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: el azul acompaña al balance arriba, pero estorba cuando el contenido ya scrolleó; el cambio sigue al dedo en vez de ser decoración.
   <!-- 2026-11-23: "ese azul superior es molestoso" / "asimilar el comportamiento de Flutter" -->
 
-- **En el home, cada fila de «Para revisar» navega a su pantalla; la Card contenedora no es un botón.** Las tarjetas de sección que abren una sola pantalla siguen siendo navegables en su conjunto y no llevan un enlace adicional.
+- **En el home, cada fila de «Avisos» navega a su pantalla; la Card contenedora no es un botón.** Las tarjetas de sección que abren una sola pantalla siguen siendo navegables en su conjunto y no llevan un enlace adicional.
   Why: el bloque agrupa destinos distintos; hacer cada fila accionable evita una Card con una navegación que no tiene un único destino.
   <!-- 2026-11-23: "quitar eso de esas 3 y que tenga la misma funcionalidad que el de metas navegar a su pantalla" -->
 
-- **Por defecto el home solo muestra la fila de recordatorios dentro de «Para revisar»; Pendientes se activa manualmente y aparece antes de los recordatorios, seguido de Anticipaciones y Metas.** «Customize home» usa ese mismo orden.
-  Why: los pendientes solo existen cuando el usuario activa la captura, así que mostrarlos vacíos de entrada ensucia el inicio. El orden va de lo que pide acción a lo informativo.
+- **Por defecto el home muestra las cuatro filas de «Avisos» cuando tienen datos: pendientes → recordatorios → anticipaciones → metas.** «Personalizar inicio» usa ese mismo orden.
+  Why: ocultar pendientes de entrada hacía que una señal accionable no apareciera hasta entrar a personalización; el bloque sigue sin mostrarse si no hay ninguna señal.
 
-- **Las señales secundarias del home comparten un único bloque «Para revisar» debajo de Últimos movimientos.** Una fila por señal activa y con datos (pendientes → recordatorios → anticipaciones → metas), sin encabezados ni Cards independientes; si no hay señales, el bloque no se muestra.
-  Why: cuatro secciones apiladas convertían el inicio en un segundo feed y competían con Últimos movimientos.
+- **Las señales secundarias del home comparten un único bloque «Avisos» debajo de Últimos movimientos, con `marginTop: spacing.xl` y `spacing.lg` entre el encabezado y su Card.** Una fila por señal activa y con datos (pendientes → recordatorios → anticipaciones → metas), sin encabezados ni Cards independientes; si no hay señales, el bloque no se muestra.
+  Why: cuatro secciones apiladas convertían el inicio en un segundo feed y competían con Últimos movimientos; el título «Avisos» no promete revisión para recordatorios, anticipaciones ni metas, y la separación superior mantiene el ritmo entre secciones.
 
 - **Si una sección muestra más de un elemento, el encabezado incluye el conteo.**
   Why: el usuario necesita saber cuántos avisos hay sin leerlos uno por uno.
@@ -44,6 +48,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 - **Las Cards del carrusel de cuentas son compactas y no repiten etiquetas ni badges decorativos.**
   Why: «Todas las cuentas» aparecía dos veces y, al quitar la insignia de rendimiento, quedaban huecos muertos por una altura fija antigua.
   <!-- 2026-11-23: aprobado en la simplificación del home y cuentas -->
+
+- **«Todas las cuentas» solo aparece en el carrusel cuando hay más de una cuenta.**
+  Why: con una sola cuenta duplicaba el mismo saldo y añadía una Card que no ofrecía una vista distinta.
 
 ## Color
 
@@ -61,6 +68,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: el rojo significa salida de dinero, error y peligro, pero son semánticas distintas; separar los tokens permite que el destructive sea más apagado sin teñir importes ni mensajes de error.
   <!-- 2026-11-23: aprobado en el pulido del home -->
 
+- **Las acciones de crear o guardar una categoría usan `Button` con `colors.primary`/`colors.onPrimary`; el color de la categoría no pinta el botón.**
+  Why: crear una categoría no es un gasto ni un ingreso; el acento fijo por tipo no seguía el tema oscuro y competía con el color elegido en la cuadrícula.
+
 - **El progreso usa `colors.primary` sobre `colors.controlTrack`.** No se introducen colores nuevos para barras ni anillos.
   Why: el usuario pidió usar solo los colores del tema y organizar los existentes.
   <!-- 2026-11-23: aprobado en el pulido del home -->
@@ -77,6 +87,18 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 
 - **Los formularios no envuelven los campos en `Card`, no repiten el título de la pantalla en un `SectionLabel`, y sus placeholders son valores de ejemplo, no la etiqueta del campo.** Los inputs usan `colors.inputBackground`, radio 16, `minHeight: 52` y `fontWeight: 600`.
   Why: *inferido* — el simulador seguía viéndose distinto de los formularios existentes pese a haber igualado tokens.
+
+- **La etiqueta, el control y `FieldError` van juntos: 8 px entre etiqueta y control y 4 px entre control y error.**
+  Why: el error debe leerse como parte del campo que lo causó, no como un aviso suelto al final del formulario.
+
+- **Los formularios validan al guardar de forma inline: cada error pinta el borde con `colors.errorText`, usa `FieldError` y se limpia al editar el campo; los datos inválidos nunca abren un `appAlert`.**
+  Why: un alert global obliga a recordar qué campo falló y rompe el contexto de edición; `FieldError` anuncia el error con `accessibilityLiveRegion`.
+
+- **El simulador conserva el último resultado válido si el nuevo intento falla; inicial y mensual vacíos valen 0, la tasa debe estar entre 0 y 1000 % y el plazo es un entero entre 1 y 1200 meses.**
+  Why: borrar el resultado anterior castigaba un error de tipeo y obligaba a recalcular; los límites evitan bucles y valores no finitos.
+
+- **Las pantallas de metas y presupuestos mantienen el engranaje de personalizar inicio en la cabecera; el acceso de Ajustes > Inicio se conserva como alternativa.**
+  Why: el engranaje da acceso directo desde las pantallas que alimentan las filas del inicio sin obligar a volver a Ajustes.
 
 - **Los controles equivalentes comparten radio:** segmentados `radius.xl`/`radius.lg`, chips de opción `radius.xl`, value pills y botones `radius.lg`. Los círculos usan `radius.full` y las cards `radius.card`. Un `DatePicker` anidado usa `radius.xl` y su contenedor `radius.card`.
   Why: el mismo control no debe verse más cuadrado en una pantalla que en otra; los radios sueltos 8/10/14/18/20 rompían la familia visual y el picker anidado parecía más redondeado que su borde.
@@ -98,15 +120,27 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: un botón con solo `+` obliga a adivinar; nombrarlo hace la interfaz predecible y profesional.
   <!-- 2026-11-23: aprobado en el pulido del home -->
 
+- **El botón circular de nuevo movimiento de la barra inferior conserva 56 px de diámetro y `accessibilityLabel`; las pestañas muestran siempre icono y etiqueta en vertical, con `flex: 1` y ajuste de fuente para pantallas de 320 px.**
+  Why: las etiquetas solo en la pestaña activa obligaban a memorizar iconos; el ajuste evita truncar «Estadísticas» en equipos compactos.
+
 - **El texto respeta el escalado del sistema, las filas interactivas llevan etiqueta y los backdrops son invisibles al lector de pantalla.**
   Why: la accesibilidad no puede depender de que el usuario adivine qué anuncia cada control.
+
+- **`SettingsRow` anuncia etiqueta y valor (`Etiqueta: valor`) cuando existe; los switches de personalización usan título y descripción como etiqueta accesible y `accessibilityState.checked`.**
+  Why: el lector de pantalla debe oír el valor actual y el estado del interruptor sin depender de textos decorativos repetidos.
+
+- **El modo privacidad propaga `isBalanceVisible` a detalle de cuenta y de movimiento y aplica `format(..., { hidden: true })` a todos los importes, incluidos flujos, rendimientos, proyecciones, depósitos, divisiones y el hero del movimiento.**
+  Why: ocultar saldos solo en el home filtraba las cifras reales al entrar a una cuenta o transacción.
+
+- **La hora registrada, las notas (solo si existen) y el identificador interno de un movimiento viven en «Información adicional», una sección plegable con `accessibilityState.expanded`; nunca se muestra «Sin observaciones».**
+  Why: es metadato de baja utilidad que alargaba el detalle y empujaba la acción de eliminar; mostrar el vacío de notas añadía ruido sin información.
 
 - **`Button` mide al menos 48 px de alto por defecto; `size="sm"` y `variant="link"` son las únicas excepciones explícitas.**
   Why: cumple el mínimo táctil de Android y mantiene alerts y diálogos alineados sin estilos locales. Quien necesite otro tamaño lo pide explícitamente.
   <!-- 2026-11-23: aprobado en la evaluación crítica (accesibilidad) -->
 
-- **Los formularios largos conservan un borrador en `app_settings`; los términos del dominio llevan ayuda contextual.**
-  Why: una interrupción no debe destruir lo escrito y «anticipaciones», «cerebro local» o «TNA» no deben exigir memoria previa.
+- **Los formularios largos conservan un borrador por entidad en `app_settings` (`transactionDraft`, `transactionEditDraft:<id>`, `reminderDraft:new`, `reminderDraft:edit:<id>`); los términos del dominio llevan ayuda contextual.**
+  Why: una interrupción no debe destruir lo escrito, y editar un movimiento o recordatorio no debe mezclar su borrador con el de otro; «anticipaciones», «cerebro local» o «TNA» no deben exigir memoria previa.
   <!-- 2026-11-23: aprobado en la evaluación crítica (borrador y ayuda) -->
 
 - **Las confirmaciones usan `appConfirm`. Está prohibido usar `appAlert` con botones de cancelar/confirmar.**
@@ -119,6 +153,6 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 - **Las confirmaciones destructivas usan el ícono `TriangleAlert` de `lucide-react-native` con `colors.errorText`, igual que Delete account.**
   Why: el usuario pidió que el ícono del alert themed fuera totalmente homogéneo con el del modal de eliminación de cuenta.
 
-- **Los campos de fecha usan `DatePicker` con `minDate={new Date()}`. Nunca un `TextInput` con formato `YYYY-MM-DD`.**
-  Why: *inferido* — el usuario señaló el date-picker del formulario de recordatorios y pidió que no se pudiera elegir una fecha pasada.
+- **Los campos de fecha con fechas futuras (recordatorios y metas) usan `DatePicker` con `minDate={new Date()}`; la fecha de un movimiento permite fechas pasadas y no aplica `minDate`.** Nunca un `TextInput` con formato `YYYY-MM-DD`.
+  Why: *inferido* — el usuario señaló el date-picker del formulario de recordatorios y pidió que no se pudiera elegir una fecha pasada; un movimiento histórico sí debe poder registrarse con su fecha real.
   <!-- 2026-11-23: "fíjate en el formulario de reminders ahí tengo un componente de calendario… que no le deje seleccionar una fecha del pasado" -->

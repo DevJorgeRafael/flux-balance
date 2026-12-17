@@ -13,6 +13,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
+import { FieldError } from '@/components/ui/FieldError';
 import { isHexColor, radius, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { filterOptionsByName } from '@/core/services/option-filter';
@@ -39,6 +40,7 @@ interface SelectFieldProps {
   footer?: (close: () => void) => React.ReactElement;
   openSignal?: number;
   compact?: boolean;
+  error?: string;
 }
 
 const SEARCH_THRESHOLD = 8;
@@ -59,6 +61,7 @@ export function SelectField({
   footer,
   openSignal,
   compact = false,
+  error,
 }: SelectFieldProps) {
   const colors = useColors();
   const { t } = useTranslation();
@@ -121,6 +124,7 @@ export function SelectField({
           styles.selectRow,
           compact && styles.selectRowCompact,
           { backgroundColor: colors.inputBackground },
+          error ? { borderWidth: 1, borderColor: colors.errorText } : null,
           pressed && styles.pressed,
         ]}
       >
@@ -136,6 +140,8 @@ export function SelectField({
         </Text>
         <ChevronRight size={18} color={colors.textLight} strokeWidth={2.2} />
       </Pressable>
+
+      <FieldError message={error} />
 
       <BottomSheetModal
         visible={isOpen}

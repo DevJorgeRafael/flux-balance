@@ -213,6 +213,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
               initialType={transactionType}
               initialPrefill={transactionPrefill}
               accounts={accounts}
+              transactions={transactions}
               categories={categories}
               blurTarget={blurTarget}
               onClose={closeTransactionModal}

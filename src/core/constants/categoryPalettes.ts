@@ -22,11 +22,6 @@ export const CATEGORY_COLOR_PALETTES: Record<CategoryPaletteType, CategoryColorP
 
 export const CATEGORY_PALETTE_ROW_ORDER = [3, 4, 2, 5, 1, 0] as const;
 
-export const CATEGORY_TYPE_ACCENTS: Record<CategoryPaletteType, string> = {
-  INCOME: '#2767B0',
-  EXPENSE: '#B45D22',
-};
-
 export function isPaletteColor(type: CategoryPaletteType, color: string): boolean {
   const normalized = color.toLowerCase();
   return CATEGORY_COLOR_PALETTES[type].some((row) =>

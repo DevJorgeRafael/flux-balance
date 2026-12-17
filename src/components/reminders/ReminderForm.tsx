@@ -16,31 +16,29 @@ import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
 import { useColors, useInsets } from '@/components/ui/theme';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
-import {
-  MAX_AMOUNT,
-  MAX_REMINDER_TITLE_LENGTH,
-  MAX_TRANSACTION_DESCRIPTION_LENGTH,
-} from '@/core/constants/inputLimits';
 import { useCurrency } from '@/core/currency/useCurrency';
-import { getAmountInputErrorKey } from '@/core/i18n/validationMessages';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import type { ReminderType } from '@/core/models/reminder';
 import {
-  isValidReminderDate,
-  isValidReminderTime,
-} from '@/core/services/reminder-schedule';
-import { parseReminderAmount } from '@/core/services/reminder-amount';
+  clearReminderDraft,
+  loadReminderDraft,
+  saveReminderDraft,
+} from '@/core/services/reminderDraftStorage';
 import { useDashboard } from '@/context/DashboardContext';
 import { useReminderNotifications } from '@/context/ReminderNotificationsProvider';
-import {
-  ReminderValidationError,
-  SqliteReminderRepository,
-} from '@/infrastructure/repositories';
+import { SqliteReminderRepository } from '@/infrastructure/repositories';
 import {
   ReminderFormFields,
+  type ReminderFormErrors,
+  type ReminderFieldKey,
   type ReminderFormValues,
 } from './ReminderFormFields';
 import { ReminderScreenHeader } from './ReminderScreenHeader';
+import {
+  getReminderSaveError,
+  hasReminderFormErrors,
+  validateReminderForm,
+} from './reminderFormValidation';
 
 const reminderRepo = new SqliteReminderRepository();
 
@@ -76,14 +74,16 @@ export function ReminderForm() {
   const { refreshReminderNotifications } = useReminderNotifications();
 
   const [values, setValues] = useState<ReminderFormValues>(defaultFormValues);
+  const [errors, setErrors] = useState<ReminderFormErrors>({});
   const [hasReminder, setHasReminder] = useState(false);
   const [isArchived, setIsArchived] = useState(false);
-  const [isReady, setIsReady] = useState(!id);
+  const [isReady, setIsReady] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isArchiving, setIsArchiving] = useState(false);
   const [footerHeight, setFooterHeight] = useState(0);
   const submittingRef = useRef(false);
+  const draftClearedRef = useRef(false);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const handleFieldFocus = (
@@ -102,34 +102,44 @@ export function ReminderForm() {
   };
 
   useEffect(() => {
-    if (!id) return;
     let isCancelled = false;
+    draftClearedRef.current = false;
 
     const load = async () => {
       try {
-        const reminder = await reminderRepo.getById(id);
+        const draft = await loadReminderDraft(id);
         if (isCancelled) return;
-        if (!reminder) {
-          setNotFound(true);
-          return;
-        }
 
-        setValues({
-          title: reminder.title,
-          description: reminder.description ?? '',
-          amount:
-            reminder.amount != null
-              ? format(reminder.amount, { showCurrency: false })
-              : '',
-          type: reminder.type,
-          accountId: reminder.accountId ?? '',
-          categoryId: reminder.categoryId ?? '',
-          recurrence: reminder.recurrence,
-          startDate: reminder.startDate,
-          time: reminder.time,
-        });
-        setIsArchived(reminder.isArchived);
-        setHasReminder(true);
+        if (id) {
+          const reminder = await reminderRepo.getById(id);
+          if (isCancelled) return;
+          if (!reminder) {
+            setNotFound(true);
+            return;
+          }
+
+          setValues(
+            draft ?? {
+              title: reminder.title,
+              description: reminder.description ?? '',
+              amount:
+                reminder.amount != null
+                  ? format(reminder.amount, { showCurrency: false })
+                  : '',
+              type: reminder.type,
+              accountId: reminder.accountId ?? '',
+              categoryId: reminder.categoryId ?? '',
+              recurrence: reminder.recurrence,
+              startDate: reminder.startDate,
+              time: reminder.time,
+            }
+          );
+          setIsArchived(reminder.isArchived);
+          setHasReminder(true);
+        } else if (draft) {
+          setValues(draft);
+        }
+        setErrors({});
       } catch (error) {
         console.error('Error loading reminder:', error);
         if (!isCancelled) setNotFound(true);
@@ -144,14 +154,32 @@ export function ReminderForm() {
     };
   }, [format, id]);
 
+  useEffect(() => {
+    if (!isReady || notFound || draftClearedRef.current) return;
+    void saveReminderDraft(values, id);
+  }, [id, isReady, notFound, values]);
+
+  const clearFieldError = (key: ReminderFieldKey) => {
+    setErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
+
   const updateField = <K extends keyof ReminderFormValues>(
     key: K,
     value: ReminderFormValues[K]
   ) => {
     setValues((current) => ({ ...current, [key]: value }));
+    if (key !== 'type' && key !== 'recurrence') {
+      clearFieldError(key as ReminderFieldKey);
+    }
   };
 
   const handleTypeChange = (type: ReminderType) => {
+    setErrors({});
     setValues((current) => ({
       ...current,
       type,
@@ -175,41 +203,17 @@ export function ReminderForm() {
   };
 
   const showSaveError = (error: unknown) => {
-    let message = t('errorSavingReminder');
-    if (error instanceof ReminderValidationError) {
-      switch (error.code) {
-        case 'TITLE_REQUIRED':
-          message = t('reminderTitleRequired');
-          break;
-        case 'TITLE_TOO_LONG':
-          message = t('reminderTitleTooLong', {
-            max: MAX_REMINDER_TITLE_LENGTH,
-          });
-          break;
-        case 'DESCRIPTION_TOO_LONG':
-          message = t('reminderDescriptionTooLong', {
-            max: MAX_TRANSACTION_DESCRIPTION_LENGTH,
-          });
-          break;
-        case 'AMOUNT_INVALID':
-          message = t('reminderAmountInvalid');
-          break;
-        case 'TIME_INVALID':
-          message = t('reminderTimeInvalid');
-          break;
-        case 'START_DATE_INVALID':
-          message = t('reminderDateInvalid');
-          break;
-        case 'START_DATE_IN_PAST':
-          message = t('reminderDateInPast');
-          break;
-      }
+    const result = getReminderSaveError(error, t);
+    if (result.field) {
+      const field = result.field;
+      setErrors((current) => ({ ...current, [field]: result.message }));
+      return;
     }
 
     void appAlert({
       type: 'error',
       title: t('error'),
-      message,
+      message: result.message,
       buttons: [{ text: t('accept') }],
     });
   };
@@ -217,40 +221,18 @@ export function ReminderForm() {
   const handleSave = async () => {
     if (submittingRef.current || isSaving || isArchiving) return;
 
-    const decimals = getCurrencyDecimals(currency);
-    const amountResult = parseReminderAmount(values.amount, locale, decimals);
-    if (!amountResult.ok) {
-      void appAlert({
-        type: 'error',
-        title: t('error'),
-        message: t(getAmountInputErrorKey(amountResult.error), {
-          decimals,
-          max: format(MAX_AMOUNT, { showCurrency: false }),
-        }),
-        buttons: [{ text: t('accept') }],
-      });
+    const validation = validateReminderForm(
+      values,
+      getCurrencyDecimals(currency),
+      locale,
+      format,
+      t
+    );
+    if (hasReminderFormErrors(validation.errors)) {
+      setErrors(validation.errors);
       return;
     }
-    const parsedAmount = amountResult.value;
-
-    if (!isValidReminderDate(values.startDate)) {
-      void appAlert({
-        type: 'error',
-        title: t('error'),
-        message: t('reminderDateInvalid'),
-        buttons: [{ text: t('accept') }],
-      });
-      return;
-    }
-    if (!isValidReminderTime(values.time)) {
-      void appAlert({
-        type: 'error',
-        title: t('error'),
-        message: t('reminderTimeInvalid'),
-        buttons: [{ text: t('accept') }],
-      });
-      return;
-    }
+    const parsedAmount = validation.amount;
 
     const payload = {
       title: values.title,
@@ -270,6 +252,10 @@ export function ReminderForm() {
       const saved = hasReminder
         ? await reminderRepo.update(id!, payload)
         : await reminderRepo.create(payload);
+      draftClearedRef.current = true;
+      await clearReminderDraft(id).catch((error) => {
+        console.error('Error clearing reminder draft:', error);
+      });
       const permission = await refreshReminderNotifications(saved.id, {
         requestPermission: !hasReminder,
       });
@@ -348,6 +334,7 @@ export function ReminderForm() {
           >
             <ReminderFormFields
               values={values}
+              errors={errors}
               onChange={updateField}
               onTypeChange={handleTypeChange}
               accounts={accounts}

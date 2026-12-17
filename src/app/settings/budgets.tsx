@@ -6,6 +6,7 @@ import Settings from 'lucide-react-native/icons/settings';
 import Trash from 'lucide-react-native/icons/trash';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
+import { FieldError } from '@/components/ui/FieldError';
 import { HelpButton } from '@/components/ui/HelpButton';
 import { IconButton } from '@/components/ui/atoms/IconButton';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
@@ -15,6 +16,7 @@ import { SelectField } from '@/components/ui/SelectField';
 import { SectionLabel } from '@/components/settings/SectionLabel';
 import { fontWeight, spacing, useColors, useInsets } from '@/components/ui/theme';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
+import { MAX_AMOUNT } from '@/core/constants/inputLimits';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useDashboard } from '@/context/DashboardContext';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -27,6 +29,8 @@ import {
 import { useAnticipation } from '@/hooks/useAnticipation';
 
 const repository = new SqliteBudgetRepository();
+
+type BudgetFormErrors = Partial<Record<'categoryId' | 'amount', string>>;
 
 export default function BudgetsScreen() {
   const colors = useColors();
@@ -42,7 +46,9 @@ export default function BudgetsScreen() {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [categoryId, setCategoryId] = useState('');
   const [amount, setAmount] = useState('');
+  const [errors, setErrors] = useState<BudgetFormErrors>({});
   const [isSaving, setIsSaving] = useState(false);
+  const errorBorder = { borderWidth: 1, borderColor: colors.errorText };
 
   useFocusEffect(
     useCallback(() => {
@@ -50,29 +56,41 @@ export default function BudgetsScreen() {
     }, [reload])
   );
 
+  const clearError = (field: keyof BudgetFormErrors) => {
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  };
+
   const openModal = (budget: Budget | null) => {
     setEditing(budget);
     setCategoryId(budget?.categoryId ?? expenseCategories[0]?.id ?? '');
     setAmount(
       budget ? format(budget.limitAmount, { showCurrency: false }) : ''
     );
+    setErrors({});
     setIsModalVisible(true);
   };
 
   const handleSave = async () => {
     if (isSaving) return;
+    const nextErrors: BudgetFormErrors = {};
+    if (!categoryId.trim()) nextErrors.categoryId = t('budgetCategoryRequired');
     const parsed = parseAmountInput(amount, locale, decimals);
-    if (!parsed.ok || !categoryId.trim()) {
-      void appAlert({
-        type: 'error',
-        title: t('error'),
-        message: parsed.ok
-          ? t('reminderNoCategory')
-          : t(getAmountInputErrorKey(parsed.error), { decimals }),
-        buttons: [{ text: t('accept') }],
+    if (!parsed.ok) {
+      nextErrors.amount = t(getAmountInputErrorKey(parsed.error), {
+        decimals,
+        max: format(MAX_AMOUNT, { showCurrency: false }),
       });
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
+    if (!parsed.ok) return;
 
     setIsSaving(true);
     try {
@@ -211,9 +229,6 @@ export default function BudgetsScreen() {
           <Text style={[styles.title, { color: colors.text }]}>
             {editing ? t('editBudget') : t('newBudget')}
           </Text>
-          <Text style={[styles.formLabel, { color: colors.textLight }]}>
-            {t('category')}
-          </Text>
           <SelectField
             label={t('category')}
             title={t('category')}
@@ -227,30 +242,41 @@ export default function BudgetsScreen() {
               color: item.color,
             }))}
             selectedId={categoryId}
-            onSelect={setCategoryId}
+            onSelect={(value) => {
+              setCategoryId(value);
+              clearError('categoryId');
+            }}
+            error={errors.categoryId}
             allowEmpty={false}
             showColor
             searchable
             searchPlaceholder={t('reminderSearch')}
             noResultsLabel={t('reminderNoCategoriesFound')}
           />
-          <Text style={[styles.formLabel, { color: colors.textLight }]}>
-            {t('budgetLimit')} ({currency})
-          </Text>
-          <TextInput
-    style={[
-      styles.amountInput,
-      {
-        color: colors.text,
-        backgroundColor: colors.inputBackground,
-      },
-    ]}
-            keyboardType="decimal-pad"
-            value={amount}
-            onChangeText={setAmount}
-            placeholder={format(0, { showCurrency: false })}
-            placeholderTextColor={colors.textLight}
-          />
+          <View>
+            <Text style={[styles.formLabel, { color: colors.textLight }]}>
+              {t('budgetLimit')} ({currency})
+            </Text>
+            <TextInput
+              style={[
+                styles.amountInput,
+                {
+                  color: colors.text,
+                  backgroundColor: colors.inputBackground,
+                },
+                errors.amount ? errorBorder : null,
+              ]}
+              keyboardType="decimal-pad"
+              value={amount}
+              onChangeText={(value) => {
+                setAmount(value);
+                clearError('amount');
+              }}
+              placeholder={format(0, { showCurrency: false })}
+              placeholderTextColor={colors.textLight}
+            />
+            <FieldError message={errors.amount} />
+          </View>
           <Button
             title={t('accept')}
             onPress={() => void handleSave()}
@@ -281,6 +307,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.3,
     textTransform: 'uppercase',
+    marginBottom: 8,
   },
   amountInput: {
     minHeight: 52,

@@ -21,8 +21,8 @@ export function CategoryBreakdownList({
   const { format } = useCurrency();
 
   return (
-    <View style={styles.list}>
-      {items.map((item) => {
+    <Card>
+      {items.map((item, index) => {
         const chip = getReadableChipColors(item.color, colors.surface, isDark, colors.text);
 
         return (
@@ -32,34 +32,36 @@ export function CategoryBreakdownList({
             accessibilityRole="button"
             accessibilityLabel={`${item.name}, ${item.percentage}%, ${format(item.amount)}`}
             accessibilityState={{ selected: selectedId === item.id }}
-            style={({ pressed }) => [pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.row,
+              index > 0 && {
+                borderTopWidth: StyleSheet.hairlineWidth,
+                borderTopColor: colors.border,
+              },
+              pressed && styles.pressed,
+            ]}
           >
-            <Card style={styles.row}>
-              <View style={[styles.chip, { backgroundColor: chip.backgroundColor }]}>
-                <Text style={[styles.chipText, { color: chip.textColor }]}>
-                  {item.percentage}%
-                </Text>
-              </View>
-
-              <Text style={[styles.name, { color: colors.text }]} numberOfLines={2}>
-                {item.name}
+            <View style={[styles.chip, { backgroundColor: chip.backgroundColor }]}>
+              <Text style={[styles.chipText, { color: chip.textColor }]}>
+                {item.percentage}%
               </Text>
+            </View>
 
-              <Text style={[styles.amount, { color: colors.text }]} numberOfLines={1}>
-                {format(item.amount)}
-              </Text>
-            </Card>
+            <Text style={[styles.name, { color: colors.text }]} numberOfLines={2}>
+              {item.name}
+            </Text>
+
+            <Text style={[styles.amount, { color: colors.text }]} numberOfLines={1}>
+              {format(item.amount)}
+            </Text>
           </Pressable>
         );
       })}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  list: {
-    gap: 8,
-  },
   row: {
     minHeight: 54,
     flexDirection: 'row',

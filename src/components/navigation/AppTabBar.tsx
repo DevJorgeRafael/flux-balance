@@ -4,6 +4,7 @@ import {
   Platform,
   Pressable,
   StyleSheet,
+  Text,
   View,
   type ViewStyle,
 } from 'react-native';
@@ -102,21 +103,22 @@ function TabButton({
 
         <View style={styles.tabContent}>
           <Icon
-            size={21}
+            size={20}
             color={focused ? accentColor : inactiveColor}
             strokeWidth={focused ? 2.4 : 2}
           />
 
-          {focused && (
-            <Animated.Text
-              entering={FadeIn.duration(180)}
-              exiting={FadeOut.duration(120)}
-              numberOfLines={1}
-              style={[styles.tabLabel, { color: accentColor }]}
-            >
-              {label}
-            </Animated.Text>
-          )}
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+            style={[
+              styles.tabLabel,
+              { color: focused ? accentColor : inactiveColor },
+            ]}
+          >
+            {label}
+          </Text>
         </View>
       </Pressable>
     </Animated.View>
@@ -253,18 +255,16 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 6,
+    paddingHorizontal: 4,
   },
   tab: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flex: 1,
   },
   tabPressable: {
-    flexDirection: 'row',
+    flex: 1,
     alignItems: 'center',
-    height: 44,
-    paddingHorizontal: 10,
+    justifyContent: 'center',
+    height: 52,
     borderRadius: radius.full,
   },
   tabPill: {
@@ -279,14 +279,16 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   tabContent: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
+    gap: 2,
   },
   tabLabel: {
-    fontSize: 11.5,
+    maxWidth: '100%',
+    fontSize: 10,
     fontWeight: '700',
     letterSpacing: -0.1,
+    textAlign: 'center',
   },
   action: {
     width: TAB_BAR_ACTION_SIZE,

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
@@ -6,19 +6,22 @@ import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
 import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
 import { spacing } from '@/components/ui/theme';
 import { TransactionFormFields } from '@/components/transactions/TransactionFormFields';
-import { resolveTransactionFormSelection } from '@/components/transactions/transactionFormState';
+import type { TransactionFormErrors, TransactionFormField } from '@/components/transactions/transactionFormState';
+import {
+  hasTransactionFormErrors,
+  validateTransactionForm,
+} from '@/components/transactions/transactionValidation';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
-import { MAX_AMOUNT } from '@/core/constants/inputLimits';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
-import { getAmountInputErrorKey } from '@/core/i18n/validationMessages';
+import { selectDefaultAccountId } from '@/core/services/default-account';
 import type { TransactionDraft } from '@/core/services/transactionDraft';
 import {
   clearTransactionDraft,
   loadTransactionDraft,
   saveTransactionDraft,
 } from '@/core/services/transactionDraftStorage';
-import { buildTransferDraft, validateTransferInput } from '@/core/services/transfer';
+import { buildTransferDraft } from '@/core/services/transfer';
 import { isoFromLocalDateKey } from '@/core/services/transactionDate';
 import { reminderDateFromLocalDate } from '@/core/services/reminder-schedule';
 import {
@@ -29,10 +32,10 @@ import {
 import type { Account } from '@/core/models/account';
 import type { Category } from '@/core/models/category';
 import type {
+  Transaction,
   TransactionPrefill,
   TransactionType,
 } from '@/core/models/transaction';
-import { parseAmountInput } from '@/core/utils/money';
 import {
   SqliteCategoryRuleRepository,
   SqliteTransactionRepository,
@@ -48,6 +51,7 @@ interface CreateTransactionModalProps {
   initialType?: TransactionType;
   initialPrefill?: TransactionPrefill | null;
   accounts: Account[];
+  transactions: readonly Transaction[];
   categories: Category[];
   onClose: () => void;
   onTransactionCreated: () => void;
@@ -62,6 +66,7 @@ export function CreateTransactionModal({
   initialType = 'EXPENSE',
   initialPrefill = null,
   accounts,
+  transactions,
   categories,
   onClose,
   onTransactionCreated,
@@ -70,10 +75,19 @@ export function CreateTransactionModal({
   const { currency, format, locale } = useCurrency();
   const { t } = useTranslation();
   const submittingRef = useRef(false);
+  const defaultAccountId = useMemo(
+    () => selectDefaultAccountId(accounts, transactions),
+    [accounts, transactions]
+  );
+  const defaultDestinationAccountId = useMemo(
+    () => accounts.find((account) => account.id !== defaultAccountId)?.id ?? '',
+    [accounts, defaultAccountId]
+  );
   const rulesRef = useRef<CategoryRule[]>([]);
   const categoryTouchedRef = useRef(false);
   const accountHandoffActiveRef = useRef(false);
   const [preserveFormOnRestore, setPreserveFormOnRestore] = useState(false);
+  const [errors, setErrors] = useState<TransactionFormErrors>({});
 
   useEffect(() => {
     return useAccountCreationStore.subscribe((state) => {
@@ -108,8 +122,8 @@ export function CreateTransactionModal({
     date: reminderDateFromLocalDate(new Date()),
     amount: '',
     description: '',
-    accountId: accounts[0]?.id ?? '',
-    destinationAccountId: accounts[1]?.id ?? '',
+    accountId: defaultAccountId,
+    destinationAccountId: defaultDestinationAccountId,
     categoryId: '',
   }));
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -135,33 +149,45 @@ export function CreateTransactionModal({
     void saveTransactionDraft(formValues);
   }, [formValues, visible]);
 
-  const updateField = (
-    field: 'date' | 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
-    value: string
-  ) => {
-    setFormValues((current) => ({ ...current, [field]: value }));
+  const clearFieldErrors = useCallback((...fields: TransactionFormField[]) => {
+    setErrors((current) => {
+      if (!fields.some((field) => current[field])) return current;
+      const next = { ...current };
+      fields.forEach((field) => delete next[field]);
+      return next;
+    });
+  }, [setErrors]);
+
+  const updateField = (field: TransactionFormField, value: string) => {
+    setFormValues((current) => {
+      if (field !== 'accountId' || current.type !== 'TRANSFER') {
+        return { ...current, [field]: value };
+      }
+      const destinationAccountId =
+        current.destinationAccountId === value || !current.destinationAccountId
+          ? (accounts.find((account) => account.id !== value)?.id ?? '')
+          : current.destinationAccountId;
+      return { ...current, accountId: value, destinationAccountId };
+    });
+    clearFieldErrors(field, ...(field === 'accountId' ? (['destinationAccountId'] as const) : []));
   };
 
-  const handleFieldChange = (
-    field: 'date' | 'amount' | 'description' | 'accountId' | 'destinationAccountId' | 'categoryId',
-    value: string
-  ) => {
+  const handleFieldChange = (field: TransactionFormField, value: string) => {
     if (field === 'categoryId') categoryTouchedRef.current = true;
     if (field === 'description') {
-      setFormValues((current) => {
-        const suggestion =
-          current.type === 'TRANSFER'
-            ? null
-            : suggestCategory(value, rulesRef.current, current.type);
-        return {
-          ...current,
-          description: value,
-          categoryId:
-            !categoryTouchedRef.current && suggestion
-              ? suggestion.categoryId
-              : current.categoryId,
-        };
-      });
+      const suggestion =
+        !categoryTouchedRef.current && formValues.type !== 'TRANSFER'
+          ? suggestCategory(value, rulesRef.current, formValues.type)
+          : null;
+      setFormValues((current) => ({
+        ...current,
+        description: value,
+        categoryId: suggestion ? suggestion.categoryId : current.categoryId,
+      }));
+      clearFieldErrors(
+        'description',
+        ...(suggestion ? (['categoryId'] as const) : [])
+      );
       return;
     }
     updateField(field, value);
@@ -170,7 +196,13 @@ export function CreateTransactionModal({
   const applyCreatedCategory = useCallback((categoryId: string) => {
     categoryTouchedRef.current = true;
     setFormValues((current) => ({ ...current, categoryId }));
-  }, []);
+    setErrors((current) => {
+      if (!current.categoryId) return current;
+      const next = { ...current };
+      delete next.categoryId;
+      return next;
+    });
+  }, [setErrors]);
 
   const applyCreatedAccount = useCallback(
     (account: Account, target: 'first' | 'source' | 'destination') => {
@@ -180,8 +212,9 @@ export function CreateTransactionModal({
         }
         return { ...current, accountId: account.id };
       });
+      clearFieldErrors(target === 'destination' ? 'destinationAccountId' : 'accountId');
     },
-    []
+    [clearFieldErrors]
   );
 
   useCreatedAccountHandoff(applyCreatedAccount);
@@ -201,13 +234,15 @@ export function CreateTransactionModal({
       date: reminderDateFromLocalDate(new Date()),
       amount: '',
       description: '',
-      accountId: accounts[0]?.id ?? '',
-      destinationAccountId: accounts[1]?.id ?? '',
+      accountId: defaultAccountId,
+      destinationAccountId: defaultDestinationAccountId,
       categoryId: '',
     }));
+    setErrors({});
   };
 
   const handleTypeChange = (type: TransactionType) => {
+    setErrors({});
     setFormValues((current) => ({
       ...current,
       type,
@@ -221,11 +256,13 @@ export function CreateTransactionModal({
 
   const applyPrefill = (prefill: TransactionPrefill, type: TransactionType) => {
     setAppliedPrefill(prefill);
+    setErrors({});
     applyTransactionPrefill(
       prefill,
       type,
       accounts,
       categories,
+      defaultAccountId,
       (value) => format(value, { showCurrency: false }),
       {
         amount: (value) => updateField('amount', value),
@@ -239,6 +276,7 @@ export function CreateTransactionModal({
   const [prevVisible, setPrevVisible] = useState(visible);
   if (visible !== prevVisible) {
     setPrevVisible(visible);
+    if (visible) setErrors({});
     if (visible && !preserveFormOnRestore) {
       setFormValues((current) => ({ ...current, type: initialType }));
       if (initialPrefill) {
@@ -247,7 +285,7 @@ export function CreateTransactionModal({
         setAppliedPrefill(null);
         resetForm();
       } else if (accounts.length > 0 && !formValues.accountId) {
-        setFormValues((current) => ({ ...current, accountId: accounts[0].id }));
+        setFormValues((current) => ({ ...current, accountId: defaultAccountId }));
       }
     } else if (visible && preserveFormOnRestore) {
       setPreserveFormOnRestore(false);
@@ -261,41 +299,25 @@ export function CreateTransactionModal({
     if (submittingRef.current) return;
 
     const decimals = getCurrencyDecimals(currency);
-    const amountResult = parseAmountInput(
-      formValues.amount,
-      locale,
-      decimals
-    );
-    if (!amountResult.ok) {
-      void appAlert({
-        type: 'error',
-        title: t('error'),
-        message: t(getAmountInputErrorKey(amountResult.error), {
-          decimals,
-          max: format(MAX_AMOUNT, { showCurrency: false }),
-        }),
-        buttons: [{ text: t('accept') }],
-      });
-      return;
-    }
-    const amountVal = amountResult.value;
-    const transactionDate = isoFromLocalDateKey(formValues.date);
-
-    const selection = resolveTransactionFormSelection(
-      formValues,
+    const validationResult = validateTransactionForm({
+      values: formValues,
       accounts,
-      categories
-    );
-    const accountId = selection.effectiveAccountId;
-    if (!accountId) {
-      void appAlert({
-        type: 'warning',
-        title: t('error'),
-        message: t('noAccountsForMovement'),
-        buttons: [{ text: t('accept') }],
-      });
+      categories,
+      decimals,
+      locale,
+      format,
+      t,
+    });
+    if (hasTransactionFormErrors(validationResult.errors)) {
+      setErrors(validationResult.errors);
       return;
     }
+    const amountVal = validationResult.amount;
+    if (amountVal === null) return;
+
+    const transactionDate = isoFromLocalDateKey(formValues.date);
+    const selection = validationResult.selection;
+    const accountId = selection.effectiveAccountId;
 
     if (formValues.type === 'TRANSFER') {
       const input = {
@@ -305,21 +327,6 @@ export function CreateTransactionModal({
         date: transactionDate,
         description: formValues.description,
       };
-      const validation = validateTransferInput(input);
-      if (validation) {
-        void appAlert({
-          type: 'warning',
-          title: t('error'),
-          message: t(
-            validation === 'invalidAccounts'
-              ? 'transferInvalidAccounts'
-              : 'transferInvalidInput'
-          ),
-          buttons: [{ text: t('accept') }],
-        });
-        return;
-      }
-
       const transfer = buildTransferDraft(input);
       if (!transfer.ok) return;
 
@@ -427,6 +434,7 @@ export function CreateTransactionModal({
       >
         <TransactionFormFields
           values={formValues}
+          errors={errors}
           onChange={handleFieldChange}
           onDateChange={(value) => updateField('date', value)}
           onTypeChange={handleTypeChange}

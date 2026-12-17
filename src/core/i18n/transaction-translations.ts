@@ -22,6 +22,10 @@ export const transactionTranslations = {
     editMovement: 'Editar movimiento',
     updateTransactionError: 'No se pudo actualizar el movimiento.',
     transactionUpdateInvalid: 'Revisa los datos del movimiento.',
+    transactionDateInvalid: 'Usa una fecha válida.',
+    transactionDescriptionTooLong:
+      'La descripción no puede superar {{max}} caracteres.',
+    transferInvalidAmount: 'El monto de la transferencia no es válido.',
     movementNotEditable: 'Este movimiento no se puede editar.',
     movementTransferNotEditable: 'Las transferencias no se pueden editar.',
     movementSplitNotEditable: 'Los movimientos divididos no se pueden editar.',
@@ -51,6 +55,10 @@ export const transactionTranslations = {
     editMovement: 'Edit movement',
     updateTransactionError: 'The movement could not be updated.',
     transactionUpdateInvalid: 'Check the movement details.',
+    transactionDateInvalid: 'Use a valid date.',
+    transactionDescriptionTooLong:
+      'Description cannot exceed {{max}} characters.',
+    transferInvalidAmount: 'The transfer amount is not valid.',
     movementNotEditable: 'This movement cannot be edited.',
     movementTransferNotEditable: 'Transfers cannot be edited.',
     movementSplitNotEditable: 'Split movements cannot be edited.',

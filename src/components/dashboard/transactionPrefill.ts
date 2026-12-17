@@ -17,6 +17,7 @@ export function applyTransactionPrefill(
   type: TransactionType,
   accounts: Account[],
   categories: Category[],
+  defaultAccountId: string | undefined,
   formatAmount: (amount: number) => string,
   setters: TransactionPrefillSetters
 ): void {
@@ -24,6 +25,7 @@ export function applyTransactionPrefill(
   setters.description(prefill.description ?? '');
   setters.accountId(
     accounts.find((account) => account.id === prefill.accountId)?.id ??
+      accounts.find((account) => account.id === defaultAccountId)?.id ??
       accounts[0]?.id ??
       ''
   );

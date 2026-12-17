@@ -17,6 +17,7 @@ import { useTranslation } from '@/core/i18n/useTranslation';
 import type { TranslationKey } from '@/core/i18n/translations';
 import type { AnticipationEvent } from '@/core/services/anticipation';
 import {
+  getHomeReviewRoute,
   selectHomeReviewItems,
   type HomeReviewItem,
 } from '@/core/services/home-review';
@@ -140,7 +141,7 @@ export function HomeReviewCard() {
           iconColor: colors.primaryText,
           title,
           meta,
-          onPress: () => router.push('/pending'),
+          onPress: () => router.push(getHomeReviewRoute(item)),
           accessibilityLabel: `${title}. ${meta}`,
         };
       }
@@ -157,7 +158,7 @@ export function HomeReviewCard() {
           iconColor: colors.primaryText,
           title,
           meta,
-          onPress: () => router.push('/reminders'),
+          onPress: () => router.push(getHomeReviewRoute(item)),
           accessibilityLabel: `${title}. ${meta}`,
         };
       }
@@ -192,7 +193,7 @@ export function HomeReviewCard() {
           iconColor,
           title,
           meta,
-          onPress: () => router.push('/settings/budgets'),
+          onPress: () => router.push(getHomeReviewRoute(item)),
           accessibilityLabel: `${title}. ${meta}`,
         };
       }
@@ -212,7 +213,7 @@ export function HomeReviewCard() {
           iconColor: colors.primaryText,
           title,
           meta,
-          onPress: () => router.push('/settings/goals'),
+          onPress: () => router.push(getHomeReviewRoute(item)),
           accessibilityLabel: `${title}. ${meta}`,
         };
       }
@@ -253,13 +254,13 @@ export function HomeReviewCard() {
               <View style={styles.copy}>
                 <Text
                   style={[styles.title, { color: colors.text }]}
-                  numberOfLines={1}
+                  numberOfLines={2}
                 >
                   {row.title}
                 </Text>
                 <Text
                   style={[styles.meta, { color: colors.textLight }]}
-                  numberOfLines={1}
+                  numberOfLines={2}
                 >
                   {row.meta}
                 </Text>
@@ -283,7 +284,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
     letterSpacing: -0.3,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.lg,
   },
   card: {
     paddingHorizontal: spacing.md,
