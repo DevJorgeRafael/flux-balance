@@ -58,7 +58,12 @@ export async function loadStoredPreferences(): Promise<StoredPreferences> {
       themePreference: parseThemePreference(savedTheme),
       languagePreference: parseLanguagePreference(savedLanguage),
       homeCardVisibility: Object.fromEntries(
-        HOME_CARD_KEYS.map((key, index) => [key, parseHomeCardVisibility(savedHomeCards[index])])
+        HOME_CARD_KEYS.map((key, index) => [
+          key,
+          savedHomeCards[index] == null
+            ? DEFAULT_HOME_CARD_VISIBILITY[key]
+            : parseHomeCardVisibility(savedHomeCards[index]),
+        ])
       ) as Record<HomeCardKey, boolean>,
       securityLockEnabled: parseSecurityLockEnabled(savedSecurityLock),
       screenCaptureProtectionEnabled: parseScreenCaptureProtectionEnabled(

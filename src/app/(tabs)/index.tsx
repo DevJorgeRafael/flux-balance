@@ -61,6 +61,7 @@ export default function DashboardScreen() {
     (state) => state.showDashboardSkeleton
   );
   const insightsKey = [
+    visibility.pendingMovements ? 'p' : '',
     visibility.upcomingReminders ? 'r' : '',
     visibility.anticipations ? 'a' : '',
     visibility.goals ? 'g' : '',
@@ -169,9 +170,8 @@ export default function DashboardScreen() {
                   defaultAccountId={accounts[0]?.id}
                 />
 
-                <PendingHomeCard />
-
                 <View key={insightsKey}>
+                  <PendingHomeCard />
                   <UpcomingRemindersCard />
                   <AnticipationCard />
                   <GoalProgressCard />

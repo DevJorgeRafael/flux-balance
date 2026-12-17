@@ -25,10 +25,10 @@ export const HOME_CARD_PREFERENCE_KEYS: Record<HomeCardKey, string> = {
 };
 
 export const DEFAULT_HOME_CARD_VISIBILITY: Record<HomeCardKey, boolean> = {
-  anticipations: true,
-  goals: true,
+  anticipations: false,
+  goals: false,
   upcomingReminders: true,
-  pendingMovements: true,
+  pendingMovements: false,
 };
 
 export const THEME_PREFERENCE_KEY = 'themePreference';

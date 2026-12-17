@@ -137,7 +137,7 @@ export function ResetDataModal({ visible, onClose, onConfirm }: ResetDataModalPr
                     <Button
                       title={t('resetDataContinue')}
                       onPress={() => setStep('confirm')}
-                      variant="primary"
+                      variant="destructive"
                       style={styles.button}
                       textStyle={{ fontSize: 14, fontWeight: '800' }}
                     />
@@ -193,7 +193,7 @@ export function ResetDataModal({ visible, onClose, onConfirm }: ResetDataModalPr
                     <Button
                       title={t('resetData')}
                       onPress={() => void handleConfirm()}
-                      variant="primary"
+                      variant="destructive"
                       disabled={!canReset}
                       loading={isResetting}
                       style={styles.button}

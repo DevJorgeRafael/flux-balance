@@ -243,7 +243,7 @@ export function ImportBackupModal({
                     <Button
                       title={t('backupImportReplace')}
                       onPress={onConfirm}
-                      variant="primary"
+                      variant="destructive"
                       disabled={isImporting}
                       loading={isImporting}
                       style={styles.button}

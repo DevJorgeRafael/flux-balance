@@ -12,7 +12,6 @@ import { fontWeight, useColors, useInsets, spacing } from '@/components/ui/theme
 import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
 import { ConfirmPendingSheet } from '@/components/pending/ConfirmPendingSheet';
 import { PendingEmptyState } from '@/components/pending/PendingEmptyState';
-import { PendingOptionsSheet } from '@/components/pending/PendingOptionsSheet';
 import { PendingTransactionList } from '@/components/pending/PendingTransactionList';
 import { shouldRefreshPending } from '@/core/capture/pending-refresh';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -32,7 +31,6 @@ export default function PendingScreen() {
   const [hasMore, setHasMore] = useState(false);
   const [selected, setSelected] = useState<CapturedMovement | null>(null);
   const [sheetVisible, setSheetVisible] = useState(false);
-  const [optionsVisible, setOptionsVisible] = useState(false);
   const revision = useBankCaptureStore((store) => store.pendingRevision);
   const seenRevision = useRef(revision);
 
@@ -83,11 +81,6 @@ export default function PendingScreen() {
     void load(0, true);
   }, [load]);
 
-  const navigateAfterClose = useCallback((path: '/settings/import-movements' | '/settings/notification-capture') => {
-    setOptionsVisible(false);
-    setTimeout(() => router.push(path), 260);
-  }, []);
-
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <ScreenHeader
@@ -118,9 +111,7 @@ export default function PendingScreen() {
         <ResponsiveContent>
           {movements.length === 0 ? (
             <PendingEmptyState
-              onImport={() => navigateAfterClose('/settings/import-movements')}
-              onCapture={() => navigateAfterClose('/settings/notification-capture')}
-              onHelp={() => setOptionsVisible(true)}
+              onCapture={() => router.push('/settings/notification-capture')}
             />
           ) : (
             <>
@@ -150,12 +141,6 @@ export default function PendingScreen() {
         </ResponsiveContent>
       </ScrollView>
       <BottomFade />
-      <PendingOptionsSheet
-        visible={optionsVisible}
-        onClose={() => setOptionsVisible(false)}
-        onImport={() => navigateAfterClose('/settings/import-movements')}
-        onCapture={() => navigateAfterClose('/settings/notification-capture')}
-      />
       <ConfirmPendingSheet
         key={selected?.id ?? 'none'}
         pending={selected}

@@ -152,14 +152,6 @@ adb shell "cmd notification post -S bigtext -t 'Banco Pichincha' fixture_revocad
 - **Debe pasar:** el pendiente se crea, pero queda marcado como **Revisar**.
 - **Estado en la app:** la fila muestra “Revisar” y la confirmación exige revisar fecha.
 
-### CSV y notificación del mismo gasto
-
-- **Qué hacer:** importar un CSV con un gasto, luego enviar la notificación equivalente sin confirmar ninguno.
-- **Debe pasar:** quedan dos pendientes (uno `CSV`, uno `NOTIFICATION`) y el de notificación muestra **Posible duplicado**.
-- **Estado en la app:** ninguno entra al balance hasta confirmación manual.
-- Nota: el contador de ocurrencias para notificaciones solo mira registros `NOTIFICATION` en `PENDING` o `CONFIRMED`.
-- **Resultado:** no probado en dispositivo; cubierto por prueba unitaria.
-
 ## Secciones por banco
 
 Los comandos usan `com.android.shell` como fixture de prueba; requieren que el usuario haya concedido acceso a notificaciones.

@@ -1,7 +1,0 @@
-fecha;descripcion;monto;tipo;referencia
-2026-12-07;Ton Grande;12,50;gasto;REF-001
-2026-12-06;De Una;8,75;gasto;REF-002
-07/12/2026;Supermercado;20;gasto;
-fecha-invalida;Comercio ambiguo;no-numero;;REF-004
-2026-12-05;Cafeteria;3,50;gasto;
-2026-12-05;Cafeteria;3,50;gasto;

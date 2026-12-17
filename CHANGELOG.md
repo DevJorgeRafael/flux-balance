@@ -2,12 +2,24 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.2.4] - 2026-12-16
+
+### Cambiado
+
+- La bandeja de movimientos pendientes se simplifica: ofrece una sola acción para activar la captura de notificaciones y explica el flujo en una frase breve.
+- Se eliminó la importación de movimientos CSV/Excel, junto con su ruta, su guía, el parser y las pruebas asociadas.
+- Por defecto el inicio solo muestra los próximos recordatorios; los movimientos pendientes se activan manualmente y aparecen antes de los recordatorios.
+- Versión de la app actualizada a 3.2.4; `versionCode` se mantiene en 13.
+
 ## [3.2.3] - 2026-12-15
 
 ### Cambiado
 
 - Se alinearon los radios de segmentados, chips, botones, campos y del `DatePicker` anidado con los tokens del sistema.
 - El selector de ingresos y gastos de Stats usa el mismo track 16/12 que Categories/Trend/Balance.
+- Las confirmaciones destructivas de Android recuperan un rojo apagado más marcado; el primer paso de «Delete account» usa el mismo botón destructivo y iOS conserva el alert nativo.
+- El fundido entre pestañas usa una curva ease-out de 150 ms; el stack usa `expo-router/js-stack` con slide de 380 ms al entrar y 340 ms al salir, y fundido de 150 ms con reduce motion.
+- Los estados vacíos de Pendientes, Stats y Cuentas quedan centrados dentro de su contenedor.
 - Versión preparada para Play Store con `versionCode` 13.
 
 ## [3.2.2] - 2026-12-15

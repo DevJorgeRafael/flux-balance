@@ -89,7 +89,7 @@ function resolveColors(variant: ButtonVariant, disabled: boolean, colors: Return
     case 'success':
       return { background: colors.success, text: colors.onSuccess, border: 'transparent' };
     case 'destructive':
-      return { background: colors.error, text: colors.onError, border: 'transparent' };
+      return { background: colors.destructive, text: colors.onDestructive, border: 'transparent' };
     case 'primary':
     default:
       return { background: colors.primary, text: colors.onPrimary, border: 'transparent' };
