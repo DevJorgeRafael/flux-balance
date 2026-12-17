@@ -8,6 +8,7 @@ Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
 - La bandeja de movimientos pendientes se simplifica: ofrece una sola acción para activar la captura de notificaciones y explica el flujo en una frase breve.
 - Se eliminó la importación de movimientos CSV/Excel, junto con su ruta, su guía, el parser y las pruebas asociadas.
+- Por defecto el inicio solo muestra los próximos recordatorios; los movimientos pendientes se activan manualmente y aparecen antes de los recordatorios.
 - Versión de la app actualizada a 3.2.4; `versionCode` se mantiene en 13.
 
 ## [3.2.3] - 2026-12-15

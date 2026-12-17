@@ -28,6 +28,18 @@ interface HomeCardOption {
 
 const HOME_CARD_OPTIONS: readonly HomeCardOption[] = [
   {
+    key: 'pendingMovements',
+    icon: Inbox,
+    title: 'homeCardPendingMovements',
+    description: 'homeCardPendingMovementsDescription',
+  },
+  {
+    key: 'upcomingReminders',
+    icon: Bell,
+    title: 'homeCardReminders',
+    description: 'homeCardRemindersDescription',
+  },
+  {
     key: 'anticipations',
     icon: TriangleAlert,
     title: 'homeCardAnticipations',
@@ -38,18 +50,6 @@ const HOME_CARD_OPTIONS: readonly HomeCardOption[] = [
     icon: Target,
     title: 'homeCardGoals',
     description: 'homeCardGoalsDescription',
-  },
-  {
-    key: 'upcomingReminders',
-    icon: Bell,
-    title: 'homeCardReminders',
-    description: 'homeCardRemindersDescription',
-  },
-  {
-    key: 'pendingMovements',
-    icon: Inbox,
-    title: 'homeCardPendingMovements',
-    description: 'homeCardPendingMovementsDescription',
   },
 ];
 

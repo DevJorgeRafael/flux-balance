@@ -31,6 +31,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: el usuario pidió simplificar: el mismo gesto que abre Metas debe abrir Recordatorios y Anticipaciones, sin un «Ver todos» ni «Ver presupuestos» separados.
   <!-- 2026-11-23: "quitar eso de esas 3 y que tenga la misma funcionalidad que el de metas navegar a su pantalla" -->
 
+- **Por defecto el home solo muestra Upcoming reminders; Pending movements se activa manualmente y aparece antes de los recordatorios, seguido de Anticipations y Goal progress.** «Customize home» usa ese mismo orden.
+  Why: los pendientes solo existen cuando el usuario activa la captura, así que mostrarlos vacíos de entrada ensucia el inicio. El orden va de lo que pide acción a lo informativo.
+
 - **Si una sección muestra más de un elemento, el encabezado incluye el conteo.**
   Why: el usuario necesita saber cuántos avisos hay sin leerlos uno por uno.
   <!-- 2026-11-23: aprobado en el pulido del home -->
