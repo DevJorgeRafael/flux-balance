@@ -27,6 +27,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 320,
+    alignSelf: 'center',
     alignItems: 'center',
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.xxl,

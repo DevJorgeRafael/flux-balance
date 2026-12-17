@@ -1,8 +1,10 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider, router } from 'expo-router';
+import { Stack } from 'expo-router/js-stack';
 import { isRunningInExpoGo } from 'expo';
-import { LogBox } from 'react-native';
-import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Easing, LogBox } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SystemUI from 'expo-system-ui';
 import * as DevClient from 'expo-dev-client';
 import * as SplashScreen from 'expo-splash-screen';
@@ -13,7 +15,9 @@ import { AppErrorBoundary } from '@/components/errors/AppErrorBoundary';
 import { FatalErrorScreen } from '@/components/errors/FatalErrorScreen';
 import {
   UIProvider,
+  duration,
   useColors,
+  useReduceMotion,
   useThemeMode,
   type EdgeInsets,
   type Labels,
@@ -42,6 +46,19 @@ import { useLanguagePreferenceStore } from '@/store/languagePreferenceStore';
 import { useCurrencyStore } from '@/store/currencyStore';
 
 const STARTUP_TIMEOUT_MS = 8000;
+const STACK_OPEN_MS = 380;
+const STACK_CLOSE_MS = 340;
+const STACK_EASING = Easing.bezier(0.23, 1, 0.32, 1);
+
+const STACK_TRANSITION_SPEC = {
+  open: { animation: 'timing', config: { duration: STACK_OPEN_MS, easing: STACK_EASING } },
+  close: { animation: 'timing', config: { duration: STACK_CLOSE_MS, easing: STACK_EASING } },
+} as const;
+
+const REDUCED_STACK_TRANSITION_SPEC = {
+  open: { animation: 'timing', config: { duration: duration.fast, easing: STACK_EASING } },
+  close: { animation: 'timing', config: { duration: duration.fast, easing: STACK_EASING } },
+} as const;
 
 const ReminderNotificationsProvider = lazy(() =>
   import('@/context/ReminderNotificationsProvider').then((module) => ({
@@ -66,10 +83,7 @@ if (!isRunningInExpoGo()) {
 }
 SplashScreen.preventAutoHideAsync();
 
-LogBox.ignoreLogs([
-  'SafeAreaView has been deprecated',
-  '[Reanimated] Dependencies should only be used on the web',
-]);
+LogBox.ignoreLogs(['[Reanimated] Dependencies should only be used on the web']);
 
 type StartupPreferences = StoredPreferences & { currency: string };
 
@@ -227,6 +241,7 @@ function RootWithTheme({
 }) {
   const { isDark } = useThemeMode();
   const colors = useColors();
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.background);
@@ -258,22 +273,24 @@ function RootWithTheme({
                 <Suspense fallback={null}>
                   <ReminderNotificationsProvider>
                     <BankCaptureProvider>
-                      <SafeAreaView
-                        edges={['left', 'right']}
+                      <GestureHandlerRootView
                         style={{ flex: 1, backgroundColor: colors.background }}
                       >
                         <CategoryCreationNavigator />
                         <Stack
                           screenOptions={{
                             headerShown: false,
-                            animation: 'slide_from_right',
+                            animation: reduceMotion ? 'fade' : 'slide_from_right',
+                            transitionSpec: reduceMotion
+                              ? REDUCED_STACK_TRANSITION_SPEC
+                              : STACK_TRANSITION_SPEC,
                             gestureEnabled: true,
-                            contentStyle: { backgroundColor: colors.background },
+                            cardStyle: { backgroundColor: colors.background },
                           }}
                         >
                           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                         </Stack>
-                      </SafeAreaView>
+                      </GestureHandlerRootView>
                     </BankCaptureProvider>
                   </ReminderNotificationsProvider>
                 </Suspense>

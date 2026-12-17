@@ -20,6 +20,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: en dark la cuenta seleccionada y las cards quedaban más claras que la navegación y rompían la paleta.
   <!-- 2026-11-23: "el color de las cards es igual al del seleccionada y diferente al del bottom navigationbar eso también hay que corregir" -->
 
+- **La Card de `EmptyState` se centra con `alignSelf: 'center'` aunque tenga `width: '100%'` y `maxWidth`.**
+  Why: con ancho explícito, Yoga no aplica stretch y la tarjeta quedaba pegada al borde izquierdo; los estados vacíos de Pendientes, Stats y Cuentas deben verse centrados.
+
 - **El azul del hero en la status bar se desvanece durante los primeros 100 px de scroll; luego el área usa el fondo del tema.**
   Why: el azul acompaña al balance arriba, pero estorba cuando el contenido ya scrolleó; el cambio sigue al dedo en vez de ser decoración.
   <!-- 2026-11-23: "ese azul superior es molestoso" / "asimilar el comportamiento de Flutter" -->
@@ -74,6 +77,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   <!-- 2026-11-23: "el formulario del simulador sigue siendo diferente", "aplica los mismos estilos" -->
 
 ## Interaction
+
+- **El cambio entre pestañas mantiene un fundido breve de 150 ms con ease-out; el stack desliza en 380 ms al entrar y 340 ms al salir, y usa fundido de 150 ms con reduce motion.** No se introducen slides entre pestañas.
+  Why: las pestañas son pares y el deslizamiento sugiere una jerarquía que no existe. Corregir la curva del fundido existente devuelve respuesta sin añadir movimiento nuevo; acortar el slide del stack evita que la navegación se sienta lenta y reduce motion conserva la continuidad con opacidad.
 
 - **Las acciones de fila (editar/borrar) usan `IconButton` con nodo de icono, nunca botones de texto.**
   Why: *inferido* — los botones de texto rompían la homogeneidad con el resto de la app.
