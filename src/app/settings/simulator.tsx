@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '@/components/ui/atoms/Button';
 import { Card } from '@/components/ui/Card';
+import { HelpButton } from '@/components/ui/HelpButton';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { spacing, useColors, useInsets } from '@/components/ui/theme';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
@@ -84,6 +85,7 @@ export default function SimulatorScreen() {
           value={rate}
           onChange={setRate}
           placeholder="5"
+          help={{ title: t('helpTnaTitle'), message: t('helpTnaMessage') }}
         />
         <FormField
           label={t('simulatorMonths')}
@@ -123,16 +125,21 @@ function FormField({
   value,
   onChange,
   placeholder,
+  help,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
+  help?: { title: string; message: string };
 }) {
   const colors = useColors();
   return (
     <View style={styles.fieldGroup}>
-      <Text style={[styles.label, { color: colors.textLight }]}>{label}</Text>
+      <View style={styles.labelRow}>
+        <Text style={[styles.label, { color: colors.textLight }]}>{label}</Text>
+        {help ? <HelpButton title={help.title} message={help.message} /> : null}
+      </View>
       <TextInput
         style={[
           styles.input,
@@ -163,7 +170,9 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
   intro: { fontSize: 13 },
   fieldGroup: { gap: spacing.sm },
+  labelRow: { flexDirection: 'row', alignItems: 'center' },
   label: {
+    flex: 1,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.3,

@@ -27,12 +27,15 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: el azul acompaña al balance arriba, pero estorba cuando el contenido ya scrolleó; el cambio sigue al dedo en vez de ser decoración.
   <!-- 2026-11-23: "ese azul superior es molestoso" / "asimilar el comportamiento de Flutter" -->
 
-- **La `Card` de una sección del home es navegable a su pantalla; no lleva un enlace adicional.**
-  Why: el usuario pidió simplificar: el mismo gesto que abre Metas debe abrir Recordatorios y Anticipaciones, sin un «Ver todos» ni «Ver presupuestos» separados.
+- **En el home, cada fila de «Para revisar» navega a su pantalla; la Card contenedora no es un botón.** Las tarjetas de sección que abren una sola pantalla siguen siendo navegables en su conjunto y no llevan un enlace adicional.
+  Why: el bloque agrupa destinos distintos; hacer cada fila accionable evita una Card con una navegación que no tiene un único destino.
   <!-- 2026-11-23: "quitar eso de esas 3 y que tenga la misma funcionalidad que el de metas navegar a su pantalla" -->
 
-- **Por defecto el home solo muestra Upcoming reminders; Pending movements se activa manualmente y aparece antes de los recordatorios, seguido de Anticipations y Goal progress.** «Customize home» usa ese mismo orden.
+- **Por defecto el home solo muestra la fila de recordatorios dentro de «Para revisar»; Pendientes se activa manualmente y aparece antes de los recordatorios, seguido de Anticipaciones y Metas.** «Customize home» usa ese mismo orden.
   Why: los pendientes solo existen cuando el usuario activa la captura, así que mostrarlos vacíos de entrada ensucia el inicio. El orden va de lo que pide acción a lo informativo.
+
+- **Las señales secundarias del home comparten un único bloque «Para revisar» debajo de Últimos movimientos.** Una fila por señal activa y con datos (pendientes → recordatorios → anticipaciones → metas), sin encabezados ni Cards independientes; si no hay señales, el bloque no se muestra.
+  Why: cuatro secciones apiladas convertían el inicio en un segundo feed y competían con Últimos movimientos.
 
 - **Si una sección muestra más de un elemento, el encabezado incluye el conteo.**
   Why: el usuario necesita saber cuántos avisos hay sin leerlos uno por uno.

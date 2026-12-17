@@ -2,6 +2,26 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.2.7] - 2026-12-16
+
+### Añadido
+
+- Ayuda contextual de TNA mediante el botón de información en el simulador de ahorro y en la tarjeta de proyección de rendimiento de la cuenta.
+
+### Cambiado
+
+- En Seguridad, cada interruptor muestra la descripción de lo que hace en lugar de repetir su estado; se conservan la nota de privacidad y el aviso de bloqueo no disponible.
+- Versión de la app actualizada a 3.2.7; `versionCode` se mantiene en 13.
+
+## [3.2.6] - 2026-12-16
+
+### Cambiado
+
+- El inicio reemplaza las tarjetas independientes de pendientes, recordatorios, anticipaciones y metas por un único bloque «Para revisar» debajo de Últimos movimientos, con una fila por señal activa y navegación directa a su pantalla.
+- Cada fila resume la señal en título y detalle con el mismo tratamiento visual, se oculta cuando no tiene datos y el bloque desaparece si no queda ninguna señal. Se retiraron del inicio el botón «Nuevo» de recordatorios y el anillo de progreso de metas.
+- Los pendientes solo aparecen cuando hay movimientos pendientes; la selección de señales sigue en Personalizar inicio.
+- Versión de la app actualizada a 3.2.6; `versionCode` se mantiene en 13.
+
 ## [3.2.5] - 2026-12-16
 
 ### Cambiado

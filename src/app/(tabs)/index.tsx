@@ -22,16 +22,12 @@ import { DashboardHero } from '@/components/dashboard/DashboardHero';
 import { DashboardSummaryCard } from '@/components/dashboard/DashboardSummaryCard';
 import { AccountCarousel } from '@/components/dashboard/AccountCarousel';
 import { RecentTransactionsList } from '@/components/dashboard/RecentTransactionsList';
-import { PendingHomeCard } from '@/components/pending/PendingHomeCard';
-import { UpcomingRemindersCard } from '@/components/reminders/UpcomingRemindersCard';
-import { AnticipationCard } from '@/components/anticipation/AnticipationCard';
-import { GoalProgressCard } from '@/components/goals/GoalProgressCard';
+import { HomeReviewCard } from '@/components/dashboard/HomeReviewCard';
 import { HomeReveal } from '@/components/dashboard/HomeReveal';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { BottomFade } from '@/components/ui/BottomFade';
 import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
 import { useDashboard } from '@/context/DashboardContext';
-import { useHomeCards } from '@/store/homeCardsStore';
 import { useUiPreviewStore } from '@/store/uiPreviewStore';
 import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
 
@@ -56,16 +52,9 @@ export default function DashboardScreen() {
     handleRefresh,
     openAccountModal,
   } = useDashboard();
-  const { visibility } = useHomeCards();
   const showSkeletonPreview = useUiPreviewStore(
     (state) => state.showDashboardSkeleton
   );
-  const insightsKey = [
-    visibility.pendingMovements ? 'p' : '',
-    visibility.upcomingReminders ? 'r' : '',
-    visibility.anticipations ? 'a' : '',
-    visibility.goals ? 'g' : '',
-  ].join('');
 
   const heroGradient = isDark ? heroGradientDark : heroGradientLight;
   const scrollY = useSharedValue(0);
@@ -170,12 +159,7 @@ export default function DashboardScreen() {
                   defaultAccountId={accounts[0]?.id}
                 />
 
-                <View key={insightsKey}>
-                  <PendingHomeCard />
-                  <UpcomingRemindersCard />
-                  <AnticipationCard />
-                  <GoalProgressCard />
-                </View>
+                <HomeReviewCard />
               </HomeReveal>
             </ResponsiveContent>
           </View>

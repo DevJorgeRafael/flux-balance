@@ -11,6 +11,7 @@ import {
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useColors } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
+import { HelpButton } from '@/components/ui/HelpButton';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
 interface AccountProjectionCardProps {
@@ -67,7 +68,10 @@ export function AccountProjectionCard({ account }: AccountProjectionCardProps) {
       </View>
 
       <View style={[styles.rateRow, { borderBottomColor: colors.border }]}>
-        <Text style={[styles.label, { color: colors.textLight }]}>{t('appliedRate')}</Text>
+        <View style={styles.rateLabelRow}>
+          <Text style={[styles.label, { color: colors.textLight }]}>{t('appliedRate')}</Text>
+          <HelpButton title={t('helpTnaTitle')} message={t('helpTnaMessage')} />
+        </View>
         <Text style={[styles.rate, { color: isFixed ? colors.warningText : colors.successText }]}>
           {rate.toFixed(2)}% {t('annualRateShort')}
         </Text>
@@ -136,6 +140,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     paddingBottom: 12,
     marginBottom: 12,
+  },
+  rateLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   label: {
     fontSize: 11,

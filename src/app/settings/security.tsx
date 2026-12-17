@@ -21,12 +21,13 @@ import { useLockStore } from '@/store/lockStore';
 interface ToggleRowProps {
   icon: LucideIcon;
   title: TranslationKey;
+  description: TranslationKey;
   value: boolean;
   isLast?: boolean;
   onToggle: () => void;
 }
 
-function ToggleRow({ icon: Icon, title, value, isLast, onToggle }: ToggleRowProps) {
+function ToggleRow({ icon: Icon, title, description, value, isLast, onToggle }: ToggleRowProps) {
   const colors = useColors();
   const { isDark } = useThemeMode();
   const { t } = useTranslation();
@@ -55,7 +56,7 @@ function ToggleRow({ icon: Icon, title, value, isLast, onToggle }: ToggleRowProp
       <View style={styles.rowText}>
         <Text style={[styles.rowTitle, { color: colors.text }]}>{t(title)}</Text>
         <Text style={[styles.rowDescription, { color: colors.textLight }]}>
-          {value ? t('appLockOn') : t('appLockOff')}
+          {t(description)}
         </Text>
       </View>
 
@@ -186,20 +187,18 @@ export default function SecuritySettingsScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={[styles.intro, { color: colors.textLight }]}>
-          {t('appLockDescription')}
-        </Text>
-
         <Card style={styles.card}>
           <ToggleRow
             icon={ShieldCheck}
             title="appLock"
+            description="appLockDescription"
             value={enabled}
             onToggle={() => void handleLockToggle()}
           />
           <ToggleRow
             icon={EyeOff}
             title="antiCapture"
+            description="antiCaptureDescription"
             value={captureProtection}
             isLast
             onToggle={() => void handleCaptureToggle()}
@@ -224,7 +223,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   pressed: { opacity: 0.7 },
   content: { padding: spacing.lg, gap: spacing.md },
-  intro: { fontSize: 13, lineHeight: 19 },
   card: { paddingHorizontal: spacing.md },
   row: {
     minHeight: 88,
@@ -242,7 +240,7 @@ const styles = StyleSheet.create({
   },
   rowText: { flex: 1, gap: 2 },
   rowTitle: { fontSize: 14, fontWeight: '800' },
-  rowDescription: { fontSize: 12 },
+  rowDescription: { fontSize: 12, lineHeight: 17 },
   switchTrack: {
     width: 46,
     height: 28,
