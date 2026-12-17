@@ -7,6 +7,7 @@ export interface PendingHomeVisibilityInput {
 export function shouldShowPendingHomeCard({
   isEnabled,
   isLoading,
+  count,
 }: PendingHomeVisibilityInput): boolean {
-  return isEnabled && !isLoading;
+  return isEnabled && !isLoading && count > 0;
 }
