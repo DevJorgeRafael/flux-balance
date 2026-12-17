@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.2.5] - 2026-12-16
+
+### Cambiado
+
+- Instrumentación de navegación en desarrollo, precarga de los módulos de los modales cuando el inicio ya es visible y arranque inmediato del bottom sheet sin modificar sus duraciones.
+- Versión de la app actualizada a 3.2.5; `versionCode` se mantiene en 13.
+
 ## [3.2.4] - 2026-12-16
 
 ### Cambiado

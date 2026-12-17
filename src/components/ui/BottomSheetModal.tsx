@@ -18,6 +18,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useColors, useInsets } from '@/components/ui/theme';
 import { BackdropBlur } from '@/components/ui/BackdropBlur';
+import { markPerfEnd } from '@/components/navigation/performanceMetrics';
 
 interface BottomSheetModalProps {
   visible: boolean;
@@ -47,17 +48,19 @@ export function BottomSheetModal({
   const insets = useInsets();
 
   const [isRendered, setIsRendered] = useState(false);
-  const [isAnimatingIn, setIsAnimatingIn] = useState(false);
+  const isAnimatingIn = visible && isRendered;
   const sheetProgress = useSharedValue(0);
 
   useEffect(() => {
+    if (!isRendered) return;
+    if (isAnimatingIn) markPerfEnd('transactionModalOpen');
     sheetProgress.set(
       withTiming(isAnimatingIn ? 1 : 0, {
         duration: isAnimatingIn ? OPEN_DURATION : CLOSE_DURATION,
         easing: isAnimatingIn ? OPEN_EASING : CLOSE_EASING,
       })
     );
-  }, [isAnimatingIn, sheetProgress]);
+  }, [isAnimatingIn, isRendered, sheetProgress]);
 
   const sheetAnimatedStyle = useAnimatedStyle(() => {
     const value = sheetProgress.get();
@@ -68,37 +71,14 @@ export function BottomSheetModal({
   });
 
   useEffect(() => {
-    let renderTimeout: ReturnType<typeof setTimeout>;
-    let animationTimeout: ReturnType<typeof setTimeout>;
-
-    if (visible) {
-      renderTimeout = setTimeout(() => {
-        setIsRendered(true);
-      }, 0);
-      animationTimeout = setTimeout(() => {
-        setIsAnimatingIn(true);
-      }, 20);
-    } else {
-      renderTimeout = setTimeout(() => {
-        setIsAnimatingIn(false);
-      }, 0);
-      animationTimeout = setTimeout(() => {
-        setIsRendered(false);
-      }, 250);
-    }
-
-    return () => {
-      clearTimeout(renderTimeout);
-      clearTimeout(animationTimeout);
-    };
+    const timeout = setTimeout(
+      () => setIsRendered(visible),
+      visible ? 0 : CLOSE_DURATION
+    );
+    return () => clearTimeout(timeout);
   }, [visible]);
 
-  const handleClose = () => {
-    setIsAnimatingIn(false);
-    setTimeout(() => {
-      onClose();
-    }, 220);
-  };
+  const handleClose = () => onClose();
 
   if (!isRendered) return null;
 
