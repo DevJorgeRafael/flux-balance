@@ -39,6 +39,7 @@ import {
   TAB_BAR_CONTENT_OFFSET,
   TAB_BAR_HEIGHT,
   TAB_BAR_HORIZONTAL_MARGIN,
+  TAB_BAR_TAB_HEIGHT,
 } from './tabBarLayout';
 
 const BAR_OPACITY = 0.94;
@@ -255,16 +256,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: (TAB_BAR_HEIGHT - TAB_BAR_TAB_HEIGHT) / 2,
   },
   tab: {
     flex: 1,
+    height: TAB_BAR_TAB_HEIGHT,
+    alignSelf: 'center',
   },
   tabPressable: {
     flex: 1,
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 52,
     borderRadius: radius.full,
   },
   tabPill: {

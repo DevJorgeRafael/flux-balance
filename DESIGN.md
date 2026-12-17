@@ -104,6 +104,9 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: el mismo control no debe verse más cuadrado en una pantalla que en otra; los radios sueltos 8/10/14/18/20 rompían la familia visual y el picker anidado parecía más redondeado que su borde.
   <!-- 2026-11-23: "el formulario del simulador sigue siendo diferente", "aplica los mismos estilos" -->
 
+- **La píldora del tab activo mide 52 px y es concéntrica con la barra inferior: su inset horizontal es igual al vertical (6 px), de modo que el radio interior sea el exterior menos el inset.**
+  Why: con 4 px laterales y 6 px verticales, las curvas no compartían centro; además el contenedor del tab no debe crecer con `flex` hasta la altura de la barra porque la píldora tocaría los bordes superior e inferior.
+
 ## Interaction
 
 - **El cambio entre pestañas mantiene un fundido breve de 150 ms con ease-out; el stack desliza en 380 ms al entrar y 340 ms al salir, y usa fundido de 150 ms con reduce motion.** No se introducen slides entre pestañas.

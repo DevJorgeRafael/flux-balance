@@ -7,6 +7,9 @@
 /** Alto de la píldora de la barra. */
 export const TAB_BAR_HEIGHT = 64;
 
+/** Alto de la píldora de cada pestaña; su inset debe ser igual en ambos ejes. */
+export const TAB_BAR_TAB_HEIGHT = 52;
+
 /** Separación entre la barra y el borde inferior de la pantalla. */
 export const TAB_BAR_BOTTOM_MARGIN = 12;
 
