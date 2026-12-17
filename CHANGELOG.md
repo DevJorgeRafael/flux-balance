@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.2.7] - 2026-12-16
+
+### Añadido
+
+- Ayuda contextual de TNA mediante el botón de información en el simulador de ahorro y en la tarjeta de proyección de rendimiento de la cuenta.
+
+### Cambiado
+
+- En Seguridad, cada interruptor muestra la descripción de lo que hace en lugar de repetir su estado; se conservan la nota de privacidad y el aviso de bloqueo no disponible.
+- Versión de la app actualizada a 3.2.7; `versionCode` se mantiene en 13.
+
 ## [3.2.6] - 2026-12-16
 
 ### Cambiado
