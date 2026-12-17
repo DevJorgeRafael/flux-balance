@@ -27,6 +27,8 @@ import { initDatabase } from '@/infrastructure/database/db';
 import { DashboardProvider } from '@/context/DashboardContext';
 import { SplashTransition } from '@/components/splash/SplashTransition';
 import { CategoryCreationNavigator } from '@/components/navigation/CategoryCreationNavigator';
+import { HomePrewarm } from '@/components/navigation/HomePrewarm';
+import { installPerformanceInstrumentation } from '@/components/navigation/performanceMetrics';
 import { AppLockGate } from '@/components/security/AppLockGate';
 import { useHomeCardsStore } from '@/store/homeCardsStore';
 import { useLockStore } from '@/store/lockStore';
@@ -84,6 +86,8 @@ if (!isRunningInExpoGo()) {
 SplashScreen.preventAutoHideAsync();
 
 LogBox.ignoreLogs(['[Reanimated] Dependencies should only be used on the web']);
+
+if (__DEV__) installPerformanceInstrumentation();
 
 type StartupPreferences = StoredPreferences & { currency: string };
 
@@ -267,6 +271,7 @@ function RootWithTheme({
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ThemeProvider value={navigationTheme}>
         <DashboardProvider>
+          <HomePrewarm />
           <SplashTransition startupReady={startupReady}>
             {preferences ? (
               <AppLockGate startupReady={startupReady}>

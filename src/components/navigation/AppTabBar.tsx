@@ -30,6 +30,7 @@ import {
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { useDashboard } from '@/context/DashboardContext';
 import { APP_TABS } from './tabConfig';
+import { markPerfStart } from './performanceMetrics';
 import {
   TAB_BAR_ACTION_GAP,
   TAB_BAR_ACTION_SIZE,
@@ -205,7 +206,10 @@ export function AppTabBar({ state, navigateToTab }: BottomTabBarProps) {
         </View>
 
         <Pressable
-          onPress={() => openTransactionModal('EXPENSE')}
+          onPress={() => {
+            markPerfStart('transactionModalOpen');
+            openTransactionModal('EXPENSE');
+          }}
           accessibilityRole="button"
           accessibilityLabel={t('newMovement')}
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
