@@ -45,6 +45,9 @@ export const TAB_PILL_SPRING = {
   dampingRatio: 0.75,
 } as const;
 
+/** Ancho extra de la píldora, repartido entre ambos lados del tab activo. */
+export const PILL_EXTRA_WIDTH = 16;
+
 /** Distancia que se transforma en estiramiento máximo de la píldora. */
 export const PILL_STRETCH_DISTANCE = 240;
 

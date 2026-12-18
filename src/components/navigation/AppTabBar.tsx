@@ -41,6 +41,7 @@ import { APP_TABS } from './tabConfig';
 import { TabButton } from './TabButton';
 import { markPerfStart } from './performanceMetrics';
 import {
+  PILL_EXTRA_WIDTH,
   PILL_SETTLE,
   PILL_SQUASH_DURATION,
   PILL_SQUASH_FACTOR,
@@ -65,6 +66,14 @@ const BAR_OPACITY = 0.94;
 const ACTIVE_PILL_TINT = 0.15;
 const KEYBOARD_ANIMATION_DURATION = 180;
 const TAB_BAR_INSET = (TAB_BAR_HEIGHT - TAB_BAR_TAB_HEIGHT) / 2;
+
+function getContentOffset(route: string, focused: boolean): number {
+  if (!focused) return 0;
+  const index = APP_TABS.findIndex((tab) => tab.route === route);
+  if (index === 0) return PILL_EXTRA_WIDTH / 4;
+  if (index === APP_TABS.length - 1) return -PILL_EXTRA_WIDTH / 4;
+  return 0;
+}
 
 function getFloatingShadow(isDark: boolean, shadowColor: string): ViewStyle {
   if (Platform.OS === 'android') {
@@ -112,6 +121,7 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
   const navigatedRouteRef = useRef<string | undefined>(undefined);
   const appliedLayoutRef = useRef<TabLayout | null>(null);
   const hasPillPositionRef = useRef(false);
+  const barWidthRef = useRef(0);
   const translateY = useSharedValue(0);
   const opacity = useSharedValue(1);
   const pillX = useSharedValue(0);
@@ -174,18 +184,50 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
     [reduceMotion, tabSelections],
   );
 
+  const getPillLayout = useCallback(
+    (layout: TabLayout): TabLayout => {
+      const half = PILL_EXTRA_WIDTH / 2;
+      const barWidth = barWidthRef.current;
+      if (!barWidth) {
+        return { x: layout.x - half, width: layout.width + PILL_EXTRA_WIDTH };
+      }
+      const left = Math.max(layout.x - half, TAB_BAR_INSET);
+      const right = Math.min(layout.x + layout.width + half, barWidth - TAB_BAR_INSET);
+      return { x: left, width: Math.max(layout.width, right - left) };
+    },
+    []
+  );
+
+  const handleBarLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const width = event.nativeEvent.layout.width;
+      if (barWidthRef.current === width) return;
+      barWidthRef.current = width;
+      const route = activeRouteRef.current;
+      if (!route || !hasPillPositionRef.current) return;
+      const layout = tabLayoutsRef.current[route];
+      if (!layout) return;
+      appliedLayoutRef.current = layout;
+      const pillLayout = getPillLayout(layout);
+      pillWidth.set(pillLayout.width);
+      pillX.set(pillLayout.x);
+    },
+    [getPillLayout, pillWidth, pillX],
+  );
+
   const movePillTo = useCallback(
     (layout: TabLayout) => {
+      const pillLayout = getPillLayout(layout);
       if (reduceMotion) {
         pillStretch.set(0);
-        pillWidth.set(layout.width);
-        pillX.set(layout.x);
+        pillWidth.set(pillLayout.width);
+        pillX.set(pillLayout.x);
         return;
       }
 
-      const travel = Math.abs(layout.x - pillX.get());
-      pillWidth.set(withSpring(layout.width, TAB_PILL_SPRING));
-      pillX.set(withSpring(layout.x, TAB_PILL_SPRING));
+      const travel = Math.abs(pillLayout.x - pillX.get());
+      pillWidth.set(withSpring(pillLayout.width, TAB_PILL_SPRING));
+      pillX.set(withSpring(pillLayout.x, TAB_PILL_SPRING));
 
       if (travel <= 1) {
         pillStretch.set(0);
@@ -207,7 +249,7 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
         ),
       );
     },
-    [pillStretch, pillWidth, pillX, reduceMotion],
+    [getPillLayout, pillStretch, pillWidth, pillX, reduceMotion],
   );
 
   const handleTabLayout = useCallback(
@@ -223,8 +265,9 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
         previousRouteRef.current = routeName;
         appliedLayoutRef.current = { x, width };
         hasPillPositionRef.current = true;
-        pillWidth.set(width);
-        pillX.set(x);
+        const pillLayout = getPillLayout({ x, width });
+        pillWidth.set(pillLayout.width);
+        pillX.set(pillLayout.x);
         return;
       }
 
@@ -234,7 +277,7 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
         movePillTo({ x, width });
       }
     },
-    [movePillTo, pillWidth, pillX],
+    [getPillLayout, movePillTo, pillWidth, pillX],
   );
 
   useLayoutEffect(() => {
@@ -251,8 +294,9 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
       previousRouteRef.current = activeRouteName;
       appliedLayoutRef.current = layout;
       hasPillPositionRef.current = true;
-      pillWidth.set(layout.width);
-      pillX.set(layout.x);
+      const pillLayout = getPillLayout(layout);
+      pillWidth.set(pillLayout.width);
+      pillX.set(pillLayout.x);
       return;
     }
 
@@ -262,7 +306,7 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
       appliedLayoutRef.current = layout;
       movePillTo(layout);
     }
-  }, [activeRouteName, applyTabSelection, movePillTo, pillWidth, pillX]);
+  }, [activeRouteName, applyTabSelection, getPillLayout, movePillTo, pillWidth, pillX]);
 
   const navigateToTabNow = useCallback(
     (routeKey: string) => {
@@ -322,6 +366,47 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
   const pillColor = isDark ? colors.cardRaised : withAlpha(colors.primary, ACTIVE_PILL_TINT);
   const barColor = withAlpha(colors.surface, BAR_OPACITY);
 
+  const renderTab = (tab: (typeof APP_TABS)[number]) => {
+    const route = state.routes.find((item) => item.name === tab.route);
+    if (!route) return null;
+
+    return (
+      <TabButton
+        key={tab.route}
+        label={t(tab.labelKey)}
+        icon={tab.icon}
+        focused={activeRouteName === tab.route}
+        selection={tabSelections[tab.route]}
+        contentOffset={getContentOffset(tab.route, activeRouteName === tab.route)}
+        accentColor={colors.primaryText}
+        inactiveColor={colors.textLight}
+        onPress={() => handleTabPress(tab.route, route.key)}
+        onPressIn={() => handleTabPressIn(tab.route, route.key)}
+        onLayout={(event) => handleTabLayout(tab.route, event)}
+      />
+    );
+  };
+
+  const actionButton = (
+    <Pressable
+      onPress={() => {
+        markPerfStart('transactionModalOpen');
+        openTransactionModal('EXPENSE');
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={t('newMovement')}
+      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+      style={({ pressed }) => [
+        styles.action,
+        { backgroundColor: colors.primary },
+        getFloatingShadow(isDark, colors.shadow),
+        pressed && styles.actionPressed,
+      ]}
+    >
+      <Plus size={28} color={colors.onPrimary} strokeWidth={2.6} />
+    </Pressable>
+  );
+
   return (
     <View pointerEvents="box-none" style={styles.overlay}>
       <Animated.View
@@ -334,6 +419,7 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
         ]}
       >
         <View
+          onLayout={handleBarLayout}
           style={[
             styles.bar,
             { backgroundColor: barColor },
@@ -344,44 +430,10 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
             pointerEvents="none"
             style={[styles.tabPill, { backgroundColor: pillColor }, pillStyle]}
           />
-          {APP_TABS.map((tab) => {
-            const route = state.routes.find((item) => item.name === tab.route);
-            if (!route) return null;
-
-            return (
-              <TabButton
-                key={tab.route}
-                label={t(tab.labelKey)}
-                icon={tab.icon}
-                focused={activeRouteName === tab.route}
-                selection={tabSelections[tab.route]}
-                accentColor={colors.primaryText}
-                inactiveColor={colors.textLight}
-                onPress={() => handleTabPress(tab.route, route.key)}
-                onPressIn={() => handleTabPressIn(tab.route, route.key)}
-                onLayout={(event) => handleTabLayout(tab.route, event)}
-              />
-            );
-          })}
+          {APP_TABS.slice(0, 2).map(renderTab)}
+          {actionButton}
+          {APP_TABS.slice(2).map(renderTab)}
         </View>
-
-        <Pressable
-          onPress={() => {
-            markPerfStart('transactionModalOpen');
-            openTransactionModal('EXPENSE');
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={t('newMovement')}
-          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-          style={({ pressed }) => [
-            styles.action,
-            { backgroundColor: colors.primary },
-            getFloatingShadow(isDark, colors.shadow),
-            pressed && styles.actionPressed,
-          ]}
-        >
-          <Plus size={28} color={colors.onPrimary} strokeWidth={2.6} />
-        </Pressable>
       </Animated.View>
     </View>
   );
@@ -400,7 +452,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: TAB_BAR_ACTION_GAP,
     paddingHorizontal: TAB_BAR_HORIZONTAL_MARGIN,
   },
   rowExpanded: {
@@ -426,6 +477,8 @@ const styles = StyleSheet.create({
     width: TAB_BAR_ACTION_SIZE,
     height: TAB_BAR_ACTION_SIZE,
     borderRadius: TAB_BAR_ACTION_SIZE / 2,
+    flexShrink: 0,
+    marginHorizontal: TAB_BAR_ACTION_GAP / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
