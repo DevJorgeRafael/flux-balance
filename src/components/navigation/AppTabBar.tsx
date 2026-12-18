@@ -106,7 +106,8 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
 
   const activeRouteName = state.routes[state.index]?.name;
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-  const [tabLayouts, setTabLayouts] = useState<Record<string, TabLayout>>({});
+  const tabLayoutsRef = useRef<Record<string, TabLayout>>({});
+  const activeRouteRef = useRef(activeRouteName);
   const previousRouteRef = useRef<string | undefined>(undefined);
   const navigatedRouteRef = useRef<string | undefined>(undefined);
   const appliedLayoutRef = useRef<TabLayout | null>(null);
@@ -156,15 +157,6 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
       duration: KEYBOARD_ANIMATION_DURATION,
     });
   }, [insets.bottom, isKeyboardVisible, opacity, translateY]);
-
-  const handleTabLayout = useCallback((routeName: string, event: LayoutChangeEvent) => {
-    const { x, width } = event.nativeEvent.layout;
-    setTabLayouts((current) => {
-      const existing = current[routeName];
-      if (existing && existing.x === x && existing.width === width) return current;
-      return { ...current, [routeName]: { x, width } };
-    });
-  }, []);
 
   const applyTabSelection = useCallback(
     (nextRoute: string) => {
@@ -221,10 +213,42 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
     [pillStretch, pillWidth, pillX, reduceMotion],
   );
 
+  const handleTabLayout = useCallback(
+    (routeName: string, event: LayoutChangeEvent) => {
+      const { x, width } = event.nativeEvent.layout;
+      const existing = tabLayoutsRef.current[routeName];
+      if (existing && existing.x === x && existing.width === width) return;
+      tabLayoutsRef.current[routeName] = { x, width };
+
+      if (routeName !== activeRouteRef.current || pendingMeasureRef.current) return;
+
+      if (!hasPillPositionRef.current) {
+        previousRouteRef.current = routeName;
+        appliedLayoutRef.current = { x, width };
+        hasPillPositionRef.current = true;
+        pillWidth.set(width);
+        pillX.set(x);
+        return;
+      }
+
+      const applied = appliedLayoutRef.current;
+      if (applied && (applied.width !== width || applied.x !== x)) {
+        appliedLayoutRef.current = { x, width };
+        movePillTo({ x, width });
+      }
+    },
+    [movePillTo, pillWidth, pillX],
+  );
+
+  useLayoutEffect(() => {
+    activeRouteRef.current = activeRouteName;
+  }, [activeRouteName]);
+
   useLayoutEffect(() => {
     if (!activeRouteName) return;
+    if (previousRouteRef.current === activeRouteName) return;
 
-    const cachedLayout = tabLayouts[activeRouteName];
+    const cachedLayout = tabLayoutsRef.current[activeRouteName];
     if (!hasPillPositionRef.current) {
       if (!cachedLayout) return;
       previousRouteRef.current = activeRouteName;
@@ -232,16 +256,6 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
       hasPillPositionRef.current = true;
       pillWidth.set(cachedLayout.width);
       pillX.set(cachedLayout.x);
-      return;
-    }
-
-    if (previousRouteRef.current === activeRouteName) {
-      if (pendingMeasureRef.current || !cachedLayout) return;
-      const applied = appliedLayoutRef.current;
-      if (applied && (applied.width !== cachedLayout.width || applied.x !== cachedLayout.x)) {
-        appliedLayoutRef.current = cachedLayout;
-        movePillTo(cachedLayout);
-      }
       return;
     }
 
@@ -271,15 +285,7 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
 
     if (cachedLayout) commitLayout(cachedLayout);
     else pendingMeasureRef.current = false;
-  }, [
-    activeRouteName,
-    applyTabSelection,
-    movePillTo,
-    pillWidth,
-    pillX,
-    reduceMotion,
-    tabLayouts,
-  ]);
+  }, [activeRouteName, applyTabSelection, movePillTo, pillWidth, pillX]);
 
   const navigateToTabNow = useCallback(
     (routeKey: string) => {

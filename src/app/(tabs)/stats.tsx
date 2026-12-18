@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
@@ -69,7 +69,7 @@ export default function StatsScreen() {
   const [isTransactionsLoading, setIsTransactionsLoading] = useState(true);
   const hasLoadedTransactions = useRef(false);
   const requestId = useRef(0);
-  const previousDashboardTransactions = useRef(dashboardTransactions);
+  const lastLoadedDashboardTransactions = useRef(dashboardTransactions);
 
   const loadTransactions = useCallback(async () => {
     const currentRequest = requestId.current + 1;
@@ -98,19 +98,19 @@ export default function StatsScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      if (
+        hasLoadedTransactions.current &&
+        lastLoadedDashboardTransactions.current === dashboardTransactions
+      ) {
+        return;
+      }
+      lastLoadedDashboardTransactions.current = dashboardTransactions;
       void loadTransactions();
       return () => {
         requestId.current += 1;
       };
-    }, [loadTransactions])
+    }, [dashboardTransactions, loadTransactions])
   );
-
-  useEffect(() => {
-    if (previousDashboardTransactions.current === dashboardTransactions) return;
-
-    previousDashboardTransactions.current = dashboardTransactions;
-    void loadTransactions();
-  }, [dashboardTransactions, loadTransactions]);
 
   const monthlyStats = useMemo(
     () =>

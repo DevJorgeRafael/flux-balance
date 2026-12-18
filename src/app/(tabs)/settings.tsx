@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import Bell from 'lucide-react-native/icons/bell';
@@ -37,13 +37,18 @@ export default function SettingsScreen() {
   const { language, languagePreference, t } = useTranslation();
   const { currency } = useCurrency();
   const { handleRefresh } = useDashboard();
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { reminders } = useReminderOverview();
   const securityLockEnabled = useLockStore((state) => state.enabled);
   const activeReminderCount = reminders.length;
 
   useFocusEffect(
     useCallback(() => {
-      handleRefresh();
+      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+      refreshTimerRef.current = setTimeout(() => {
+        refreshTimerRef.current = null;
+        handleRefresh();
+      }, 250);
     }, [handleRefresh])
   );
 
