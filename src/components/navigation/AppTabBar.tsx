@@ -1,4 +1,11 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Keyboard,
   Platform,
@@ -9,12 +16,10 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useSharedValue,
-  withSequence,
-  withSpring,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import Plus from 'lucide-react-native/icons/plus';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
@@ -29,11 +34,12 @@ import {
   withAlpha,
 } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
-import { useDashboard } from '@/context/DashboardContext';
+import { useDashboardStore } from '@/store/dashboardStore';
 import { APP_TABS } from './tabConfig';
-import { TabButton, TAB_SPRING } from './TabButton';
+import { TabButton } from './TabButton';
 import { markPerfStart } from './performanceMetrics';
 import {
+  TAB_ANIMATION_DURATION,
   TAB_BAR_ACTION_GAP,
   TAB_BAR_ACTION_SIZE,
   TAB_BAR_BOTTOM_MARGIN,
@@ -41,18 +47,14 @@ import {
   TAB_BAR_HEIGHT,
   TAB_BAR_HORIZONTAL_MARGIN,
   TAB_BAR_TAB_HEIGHT,
+  TAB_EASE_OUT,
+  TAB_SELECTION_DURATION,
 } from './tabBarLayout';
 
 const BAR_OPACITY = 0.94;
 /** Tinte del acento para la píldora del tab activo en modo claro. */
 const ACTIVE_PILL_TINT = 0.15;
 const KEYBOARD_ANIMATION_DURATION = 180;
-const PILL_STRETCH_EASING = Easing.bezier(0.23, 1, 0.32, 1);
-const PILL_STRETCH_DURATION = 90;
-const PILL_STRETCH_RETURN = { duration: 240, dampingRatio: 0.7 };
-const PILL_STRETCH_DISTANCE = 360;
-const PILL_STRETCH_X = 0.06;
-const PILL_STRETCH_Y = 0.03;
 const TAB_BAR_INSET = (TAB_BAR_HEIGHT - TAB_BAR_TAB_HEIGHT) / 2;
 
 function getFloatingShadow(isDark: boolean, shadowColor: string): ViewStyle {
@@ -77,29 +79,49 @@ interface TabLayout {
   width: number;
 }
 
-export function AppTabBar({ state, navigateToTab }: BottomTabBarProps) {
+interface SyncDispatchNavigation {
+  dispatchSync?: (action: {
+    type: 'NAVIGATE';
+    payload: { name: string; params?: object };
+  }) => void;
+}
+
+export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const colors = useColors();
   const { isDark } = useThemeMode();
   const { isExpanded } = useResponsiveLayout();
   const reduceMotion = useReduceMotion();
   const { t } = useTranslation();
-  const { openTransactionModal } = useDashboard();
+  const openTransactionModal = useDashboardStore((state) => state.openTransactionModal);
   const insets = useSafeAreaInsets();
 
   const activeRouteName = state.routes[state.index]?.name;
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const [tabLayouts, setTabLayouts] = useState<Record<string, TabLayout>>({});
-  const [previewRoute, setPreviewRoute] = useState<string | undefined>(undefined);
   const previousRouteRef = useRef<string | undefined>(undefined);
-  const pendingRouteRef = useRef<string | undefined>(undefined);
-  const pressCommittedRef = useRef(false);
+  const navigatedRouteRef = useRef<string | undefined>(undefined);
+  const appliedLayoutRef = useRef<TabLayout | null>(null);
   const hasPillPositionRef = useRef(false);
+  const pendingMeasureRef = useRef(false);
+  const barRef = useRef<React.ComponentRef<typeof View>>(null);
+  const tabRefs = useRef<Record<string, React.ComponentRef<typeof View> | null>>({});
   const translateY = useSharedValue(0);
   const opacity = useSharedValue(1);
   const pillX = useSharedValue(0);
   const pillWidth = useSharedValue(0);
-  const pillStretch = useSharedValue(0);
-  const highlightedRoute = previewRoute ?? activeRouteName;
+  const indexSelection = useSharedValue(activeRouteName === 'index' ? 1 : 0);
+  const accountsSelection = useSharedValue(activeRouteName === 'accounts' ? 1 : 0);
+  const statsSelection = useSharedValue(activeRouteName === 'stats' ? 1 : 0);
+  const settingsSelection = useSharedValue(activeRouteName === 'settings' ? 1 : 0);
+  const tabSelections = useMemo<Record<string, SharedValue<number>>>(
+    () => ({
+      index: indexSelection,
+      accounts: accountsSelection,
+      stats: statsSelection,
+      settings: settingsSelection,
+    }),
+    [accountsSelection, indexSelection, settingsSelection, statsSelection],
+  );
 
   useEffect(() => {
     const showSubscription = Keyboard.addListener('keyboardDidShow', () => {
@@ -134,110 +156,134 @@ export function AppTabBar({ state, navigateToTab }: BottomTabBarProps) {
     });
   }, []);
 
+  const applyTabSelection = useCallback(
+    (nextRoute: string) => {
+      for (const tab of APP_TABS) {
+        const selection = tabSelections[tab.route];
+        if (!selection) continue;
+        const target = tab.route === nextRoute ? 1 : 0;
+        selection.set(
+          reduceMotion
+            ? target
+            : withTiming(target, {
+                duration: TAB_SELECTION_DURATION,
+                easing: TAB_EASE_OUT,
+              }),
+        );
+      }
+    },
+    [reduceMotion, tabSelections],
+  );
+
   const movePillTo = useCallback(
     (layout: TabLayout) => {
-      const currentX = pillX.get();
-      pillWidth.set(layout.width);
       if (reduceMotion) {
-        pillStretch.set(0);
+        pillWidth.set(layout.width);
         pillX.set(layout.x);
         return;
       }
 
-      const travel = Math.abs(layout.x - currentX);
-      if (travel > 1) {
-        const strength = Math.min(travel / PILL_STRETCH_DISTANCE, 1);
-        pillStretch.set(
-          withSequence(
-            withTiming(strength, {
-              duration: PILL_STRETCH_DURATION,
-              easing: PILL_STRETCH_EASING,
-            }),
-            withSpring(0, PILL_STRETCH_RETURN),
-          ),
-        );
-        pillX.set(withSpring(layout.x, TAB_SPRING));
-      } else {
-        pillStretch.set(withSpring(0, { duration: 200, dampingRatio: 1 }));
-      }
+      const timing = { duration: TAB_ANIMATION_DURATION, easing: TAB_EASE_OUT };
+      pillWidth.set(withTiming(layout.width, timing));
+      pillX.set(withTiming(layout.x, timing));
     },
-    [pillWidth, pillX, pillStretch, reduceMotion],
+    [pillWidth, pillX, reduceMotion],
   );
 
   useLayoutEffect(() => {
     if (!activeRouteName) return;
-    const layout = tabLayouts[activeRouteName];
-    if (!layout) return;
 
-    const routeChanged = previousRouteRef.current !== activeRouteName;
-    if (!routeChanged && pendingRouteRef.current) return;
+    const cachedLayout = tabLayouts[activeRouteName];
+    if (!hasPillPositionRef.current) {
+      if (!cachedLayout) return;
+      previousRouteRef.current = activeRouteName;
+      appliedLayoutRef.current = cachedLayout;
+      hasPillPositionRef.current = true;
+      pillWidth.set(cachedLayout.width);
+      pillX.set(cachedLayout.x);
+      return;
+    }
+
+    if (previousRouteRef.current === activeRouteName) {
+      if (pendingMeasureRef.current || !cachedLayout) return;
+      const applied = appliedLayoutRef.current;
+      if (applied && (applied.width !== cachedLayout.width || applied.x !== cachedLayout.x)) {
+        appliedLayoutRef.current = cachedLayout;
+        movePillTo(cachedLayout);
+      }
+      return;
+    }
 
     previousRouteRef.current = activeRouteName;
-    if (routeChanged) {
-      const wasPreviewed = pendingRouteRef.current === activeRouteName;
-      pendingRouteRef.current = undefined;
-      setPreviewRoute(undefined);
-      if (wasPreviewed) {
-        hasPillPositionRef.current = true;
-        pillWidth.set(layout.width);
-        return;
-      }
-    }
+    pendingMeasureRef.current = true;
+    applyTabSelection(activeRouteName);
 
-    const shouldAnimate = routeChanged && hasPillPositionRef.current && !reduceMotion;
-    hasPillPositionRef.current = true;
-
-    if (shouldAnimate) {
+    const commitLayout = (layout: TabLayout) => {
+      pendingMeasureRef.current = false;
+      appliedLayoutRef.current = layout;
       movePillTo(layout);
-    } else {
-      pillWidth.set(layout.width);
-      pillX.set(layout.x);
-      pillStretch.set(0);
+    };
+
+    const tabRef = tabRefs.current[activeRouteName];
+    const bar = barRef.current;
+    if (tabRef && bar) {
+      tabRef.measureLayout(
+        bar,
+        (x, _y, width) => commitLayout({ x, width }),
+        () => {
+          if (cachedLayout) commitLayout(cachedLayout);
+          else pendingMeasureRef.current = false;
+        },
+      );
+      return;
     }
+
+    if (cachedLayout) commitLayout(cachedLayout);
+    else pendingMeasureRef.current = false;
   }, [
     activeRouteName,
+    applyTabSelection,
     movePillTo,
-    pillStretch,
     pillWidth,
     pillX,
     reduceMotion,
     tabLayouts,
   ]);
 
-  const handleTabPressIn = (routeName: string) => {
-    pressCommittedRef.current = false;
+  const navigateToTabNow = useCallback(
+    (routeKey: string) => {
+      const route = state.routes.find((item) => item.key === routeKey);
+      const focusedRouteKey = state.routes[state.index]?.key;
+      const focusedDescriptor = focusedRouteKey ? descriptors[focusedRouteKey] : undefined;
+      const dispatchSync = (
+        focusedDescriptor?.navigation as unknown as SyncDispatchNavigation | undefined
+      )?.dispatchSync;
+      if (route && dispatchSync) {
+        dispatchSync({
+          type: 'NAVIGATE',
+          payload: { name: route.name, params: route.params },
+        });
+        return;
+      }
+      navigateToTab(routeKey);
+    },
+    [descriptors, navigateToTab, state.index, state.routes],
+  );
+
+  const handleTabPressIn = (routeName: string, routeKey: string) => {
+    navigatedRouteRef.current = undefined;
     if (routeName === activeRouteName) return;
 
-    const layout = tabLayouts[routeName];
-    if (!layout) return;
+    navigatedRouteRef.current = routeName;
+    navigateToTabNow(routeKey);
+  };
 
-    pendingRouteRef.current = routeName;
-    setPreviewRoute(routeName);
-    if (hasPillPositionRef.current) {
-      movePillTo(layout);
-    } else {
-      hasPillPositionRef.current = true;
-      pillWidth.set(layout.width);
-      pillX.set(layout.x);
-      pillStretch.set(0);
+  const handleTabPress = (routeName: string, routeKey: string) => {
+    if (navigatedRouteRef.current === routeName) {
+      navigatedRouteRef.current = undefined;
+      return;
     }
-  };
-
-  const handleTabPress = (routeKey: string) => {
-    pressCommittedRef.current = true;
-    navigateToTab(routeKey);
-  };
-
-  const handleTabPressOut = (routeName: string) => {
-    queueMicrotask(() => {
-      if (pressCommittedRef.current || pendingRouteRef.current !== routeName) return;
-
-      pendingRouteRef.current = undefined;
-      setPreviewRoute(undefined);
-      if (!activeRouteName) return;
-      const layout = tabLayouts[activeRouteName];
-      if (layout) movePillTo(layout);
-    });
+    navigateToTabNow(routeKey);
   };
 
   const animatedRowStyle = useAnimatedStyle(() => ({
@@ -247,15 +293,10 @@ export function AppTabBar({ state, navigateToTab }: BottomTabBarProps) {
 
   const pillStyle = useAnimatedStyle(() => {
     const width = pillWidth.get();
-    const stretch = pillStretch.get();
     return {
       opacity: width > 0 ? 1 : 0,
       width,
-      transform: [
-        { translateX: pillX.get() },
-        { scaleX: 1 + stretch * PILL_STRETCH_X },
-        { scaleY: 1 - stretch * PILL_STRETCH_Y },
-      ],
+      transform: [{ translateX: pillX.get() }],
     };
   });
 
@@ -274,6 +315,7 @@ export function AppTabBar({ state, navigateToTab }: BottomTabBarProps) {
         ]}
       >
         <View
+          ref={barRef}
           style={[
             styles.bar,
             { backgroundColor: barColor },
@@ -291,16 +333,18 @@ export function AppTabBar({ state, navigateToTab }: BottomTabBarProps) {
             return (
               <TabButton
                 key={tab.route}
+                ref={(view) => {
+                  tabRefs.current[tab.route] = view;
+                }}
                 label={t(tab.labelKey)}
                 icon={tab.icon}
                 focused={activeRouteName === tab.route}
-                highlighted={highlightedRoute === tab.route}
+                selection={tabSelections[tab.route]}
                 accentColor={colors.primaryText}
                 inactiveColor={colors.textLight}
                 reduceMotion={reduceMotion}
-                onPress={() => handleTabPress(route.key)}
-                onPressIn={() => handleTabPressIn(tab.route)}
-                onPressOut={() => handleTabPressOut(tab.route)}
+                onPress={() => handleTabPress(tab.route, route.key)}
+                onPressIn={() => handleTabPressIn(tab.route, route.key)}
                 onLayout={(event) => handleTabLayout(tab.route, event)}
               />
             );
@@ -355,6 +399,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: TAB_BAR_INSET,
   },
   tabPill: {
