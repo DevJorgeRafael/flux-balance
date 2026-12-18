@@ -112,9 +112,6 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
   const navigatedRouteRef = useRef<string | undefined>(undefined);
   const appliedLayoutRef = useRef<TabLayout | null>(null);
   const hasPillPositionRef = useRef(false);
-  const pendingMeasureRef = useRef(false);
-  const barRef = useRef<React.ComponentRef<typeof View>>(null);
-  const tabRefs = useRef<Record<string, React.ComponentRef<typeof View> | null>>({});
   const translateY = useSharedValue(0);
   const opacity = useSharedValue(1);
   const pillX = useSharedValue(0);
@@ -220,7 +217,7 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
       if (existing && existing.x === x && existing.width === width) return;
       tabLayoutsRef.current[routeName] = { x, width };
 
-      if (routeName !== activeRouteRef.current || pendingMeasureRef.current) return;
+      if (routeName !== activeRouteRef.current) return;
 
       if (!hasPillPositionRef.current) {
         previousRouteRef.current = routeName;
@@ -248,43 +245,23 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
     if (!activeRouteName) return;
     if (previousRouteRef.current === activeRouteName) return;
 
-    const cachedLayout = tabLayoutsRef.current[activeRouteName];
+    const layout = tabLayoutsRef.current[activeRouteName];
     if (!hasPillPositionRef.current) {
-      if (!cachedLayout) return;
+      if (!layout) return;
       previousRouteRef.current = activeRouteName;
-      appliedLayoutRef.current = cachedLayout;
+      appliedLayoutRef.current = layout;
       hasPillPositionRef.current = true;
-      pillWidth.set(cachedLayout.width);
-      pillX.set(cachedLayout.x);
+      pillWidth.set(layout.width);
+      pillX.set(layout.x);
       return;
     }
 
     previousRouteRef.current = activeRouteName;
-    pendingMeasureRef.current = true;
     applyTabSelection(activeRouteName);
-
-    const commitLayout = (layout: TabLayout) => {
-      pendingMeasureRef.current = false;
+    if (layout) {
       appliedLayoutRef.current = layout;
       movePillTo(layout);
-    };
-
-    const tabRef = tabRefs.current[activeRouteName];
-    const bar = barRef.current;
-    if (tabRef && bar) {
-      tabRef.measureLayout(
-        bar,
-        (x, _y, width) => commitLayout({ x, width }),
-        () => {
-          if (cachedLayout) commitLayout(cachedLayout);
-          else pendingMeasureRef.current = false;
-        },
-      );
-      return;
     }
-
-    if (cachedLayout) commitLayout(cachedLayout);
-    else pendingMeasureRef.current = false;
   }, [activeRouteName, applyTabSelection, movePillTo, pillWidth, pillX]);
 
   const navigateToTabNow = useCallback(
@@ -357,7 +334,6 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
         ]}
       >
         <View
-          ref={barRef}
           style={[
             styles.bar,
             { backgroundColor: barColor },
@@ -375,16 +351,12 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
             return (
               <TabButton
                 key={tab.route}
-                ref={(view) => {
-                  tabRefs.current[tab.route] = view;
-                }}
                 label={t(tab.labelKey)}
                 icon={tab.icon}
                 focused={activeRouteName === tab.route}
                 selection={tabSelections[tab.route]}
                 accentColor={colors.primaryText}
                 inactiveColor={colors.textLight}
-                reduceMotion={reduceMotion}
                 onPress={() => handleTabPress(tab.route, route.key)}
                 onPressIn={() => handleTabPressIn(tab.route, route.key)}
                 onLayout={(event) => handleTabLayout(tab.route, event)}
@@ -441,7 +413,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: TAB_BAR_INSET,
   },
   tabPill: {

@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.3.0] - 2026-12-18
+
+### Cambiado
+
+- La barra inferior deja de expandir el tab activo: los cuatro tabs tienen el mismo ancho y muestran siempre icono y etiqueta, mientras la píldora se desplaza con resorte, estiramiento y aplastamiento.
+- Se agrupan las cargas al cambiar de pestaña, se diferencia el refresco de Ajustes y se evita recargar Estadísticas con datos sin cambios para reducir micro-lags.
+- Versión de la app actualizada a 3.3.0; `versionCode` se mantiene en 13.
+
 ## [3.2.8] - 2026-12-17
 
 ### Añadido

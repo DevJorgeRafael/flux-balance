@@ -2,23 +2,14 @@ import React from 'react';
 import {
   Pressable,
   StyleSheet,
+  Text,
   View,
   type LayoutChangeEvent,
 } from 'react-native';
-import Animated, {
-  FadeIn,
-  FadeOut,
-  LinearTransition,
-  useAnimatedStyle,
-  type SharedValue,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import type { LucideIcon } from 'lucide-react-native';
 import { radius } from '@/components/ui/theme';
-import {
-  TAB_ANIMATION_DURATION,
-  TAB_BAR_TAB_HEIGHT,
-  TAB_EASE_OUT,
-} from './tabBarLayout';
+import { TAB_BAR_TAB_HEIGHT } from './tabBarLayout';
 
 interface TabButtonProps {
   label: string;
@@ -27,27 +18,22 @@ interface TabButtonProps {
   selection: SharedValue<number>;
   accentColor: string;
   inactiveColor: string;
-  reduceMotion: boolean;
   onPress: () => void;
   onPressIn: () => void;
   onLayout: (event: LayoutChangeEvent) => void;
 }
 
-export const TabButton = React.forwardRef<React.ComponentRef<typeof View>, TabButtonProps>(function TabButton(
-  {
-    label,
-    icon: Icon,
-    focused,
-    selection,
-    accentColor,
-    inactiveColor,
-    reduceMotion,
-    onPress,
-    onPressIn,
-    onLayout,
-  },
-  ref,
-) {
+export function TabButton({
+  label,
+  icon: Icon,
+  focused,
+  selection,
+  accentColor,
+  inactiveColor,
+  onPress,
+  onPressIn,
+  onLayout,
+}: TabButtonProps) {
   const inactiveStyle = useAnimatedStyle(() => ({
     opacity: 1 - selection.get(),
   }));
@@ -56,99 +42,92 @@ export const TabButton = React.forwardRef<React.ComponentRef<typeof View>, TabBu
     const progress = selection.get();
     return {
       opacity: progress,
-      transform: [{ scale: 0.96 + progress * 0.04 }],
+      transform: [{ scale: 0.94 + progress * 0.06 }],
     };
   });
 
   return (
-    <View ref={ref} style={styles.tab} onLayout={onLayout}>
-      <Animated.View
-        layout={
-          reduceMotion
-            ? undefined
-            : LinearTransition.duration(TAB_ANIMATION_DURATION).easing(TAB_EASE_OUT)
-        }
+    <View style={styles.tab} onLayout={onLayout}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={onPressIn}
+        accessibilityRole="tab"
+        accessibilityLabel={label}
+        accessibilityState={{ selected: focused }}
+        hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+        style={({ pressed }) => [styles.tabPressable, pressed && styles.tabPressed]}
       >
-        <Pressable
-          onPress={onPress}
-          onPressIn={onPressIn}
-          accessibilityRole="tab"
-          accessibilityLabel={label}
-          accessibilityState={{ selected: focused }}
-          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-          style={({ pressed }) => [
-            styles.tabPressable,
-            focused && styles.tabPressableFocused,
-            pressed && styles.tabPressed,
-          ]}
-        >
-          <View style={styles.tabContent}>
-            <View style={styles.iconStack}>
-              <Animated.View style={[styles.iconLayer, inactiveStyle]}>
-                <Icon size={20} color={inactiveColor} strokeWidth={2} />
-              </Animated.View>
-              <Animated.View
-                pointerEvents="none"
-                style={[styles.iconLayer, activeStyle]}
-              >
-                <Icon size={20} color={accentColor} strokeWidth={2.4} />
-              </Animated.View>
-            </View>
+        <View style={styles.tabContent}>
+          <Animated.View style={[styles.tabContentLayer, inactiveStyle]}>
+            <Icon size={20} color={inactiveColor} strokeWidth={2} />
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              style={[styles.tabLabel, { color: inactiveColor }]}
+            >
+              {label}
+            </Text>
+          </Animated.View>
 
-            {focused && (
-              <Animated.Text
-                entering={reduceMotion ? undefined : FadeIn.duration(160)}
-                exiting={reduceMotion ? undefined : FadeOut.duration(120)}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-                style={[styles.tabLabel, { color: accentColor }]}
-              >
-                {label}
-              </Animated.Text>
-            )}
-          </View>
-        </Pressable>
-      </Animated.View>
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.tabContentLayer, styles.tabContentActive, activeStyle]}
+          >
+            <Icon size={20} color={accentColor} strokeWidth={2.4} />
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              style={[styles.tabLabel, { color: accentColor }]}
+            >
+              {label}
+            </Text>
+          </Animated.View>
+        </View>
+      </Pressable>
     </View>
   );
-});
+}
 
 const styles = StyleSheet.create({
   tab: {
+    flex: 1,
+    height: TAB_BAR_TAB_HEIGHT,
     alignSelf: 'center',
   },
   tabPressable: {
-    flexDirection: 'row',
+    flex: 1,
+    width: '100%',
     alignItems: 'center',
-    height: TAB_BAR_TAB_HEIGHT,
-    paddingHorizontal: 8,
+    justifyContent: 'center',
     borderRadius: radius.full,
-  },
-  tabPressableFocused: {
-    paddingHorizontal: 18,
   },
   tabPressed: {
     opacity: 0.72,
     transform: [{ scale: 0.94 }],
   },
   tabContent: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
   },
-  iconStack: {
-    width: 20,
-    height: 20,
+  tabContentLayer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
   },
-  iconLayer: {
+  tabContentActive: {
     position: 'absolute',
     top: 0,
+    bottom: 0,
     left: 0,
+    right: 0,
   },
   tabLabel: {
-    fontSize: 11.5,
+    maxWidth: '100%',
+    fontSize: 10,
     fontWeight: '700',
     letterSpacing: -0.1,
+    textAlign: 'center',
   },
 });
