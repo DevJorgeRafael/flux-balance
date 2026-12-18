@@ -38,3 +38,23 @@ export const TAB_SELECTION_DURATION = 180;
 
 /** Curva compartida para que píldora y tabs expandidos viajen al mismo ritmo. */
 export const TAB_EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+
+/** Resorte amortiguado de la píldora: rebote corto después de llegar al destino. */
+export const TAB_PILL_SPRING = {
+  duration: 260,
+  dampingRatio: 0.75,
+} as const;
+
+/** Distancia que se transforma en estiramiento máximo de la píldora. */
+export const PILL_STRETCH_DISTANCE = 240;
+
+/** Estiramiento durante el viaje, aplastamiento al aterrizar y asentamiento. */
+export const PILL_STRETCH_DURATION = 140;
+export const PILL_SQUASH_DURATION = 120;
+export const PILL_SQUASH_FACTOR = 0.3;
+export const PILL_SETTLE = {
+  duration: 260,
+  dampingRatio: 0.6,
+} as const;
+export const PILL_STRETCH_X = 0.1;
+export const PILL_STRETCH_Y = 0.06;

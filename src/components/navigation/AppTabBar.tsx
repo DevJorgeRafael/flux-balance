@@ -18,6 +18,8 @@ import {
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
+  withSequence,
+  withSpring,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -39,7 +41,13 @@ import { APP_TABS } from './tabConfig';
 import { TabButton } from './TabButton';
 import { markPerfStart } from './performanceMetrics';
 import {
-  TAB_ANIMATION_DURATION,
+  PILL_SETTLE,
+  PILL_SQUASH_DURATION,
+  PILL_SQUASH_FACTOR,
+  PILL_STRETCH_DISTANCE,
+  PILL_STRETCH_DURATION,
+  PILL_STRETCH_X,
+  PILL_STRETCH_Y,
   TAB_BAR_ACTION_GAP,
   TAB_BAR_ACTION_SIZE,
   TAB_BAR_BOTTOM_MARGIN,
@@ -48,6 +56,7 @@ import {
   TAB_BAR_HORIZONTAL_MARGIN,
   TAB_BAR_TAB_HEIGHT,
   TAB_EASE_OUT,
+  TAB_PILL_SPRING,
   TAB_SELECTION_DURATION,
 } from './tabBarLayout';
 
@@ -109,6 +118,7 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
   const opacity = useSharedValue(1);
   const pillX = useSharedValue(0);
   const pillWidth = useSharedValue(0);
+  const pillStretch = useSharedValue(0);
   const indexSelection = useSharedValue(activeRouteName === 'index' ? 1 : 0);
   const accountsSelection = useSharedValue(activeRouteName === 'accounts' ? 1 : 0);
   const statsSelection = useSharedValue(activeRouteName === 'stats' ? 1 : 0);
@@ -178,16 +188,37 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
   const movePillTo = useCallback(
     (layout: TabLayout) => {
       if (reduceMotion) {
+        pillStretch.set(0);
         pillWidth.set(layout.width);
         pillX.set(layout.x);
         return;
       }
 
-      const timing = { duration: TAB_ANIMATION_DURATION, easing: TAB_EASE_OUT };
-      pillWidth.set(withTiming(layout.width, timing));
-      pillX.set(withTiming(layout.x, timing));
+      const travel = Math.abs(layout.x - pillX.get());
+      pillWidth.set(withSpring(layout.width, TAB_PILL_SPRING));
+      pillX.set(withSpring(layout.x, TAB_PILL_SPRING));
+
+      if (travel <= 1) {
+        pillStretch.set(0);
+        return;
+      }
+
+      const strength = Math.min(travel / PILL_STRETCH_DISTANCE, 1);
+      pillStretch.set(
+        withSequence(
+          withTiming(strength, {
+            duration: PILL_STRETCH_DURATION,
+            easing: TAB_EASE_OUT,
+          }),
+          withTiming(-PILL_SQUASH_FACTOR * strength, {
+            duration: PILL_SQUASH_DURATION,
+            easing: TAB_EASE_OUT,
+          }),
+          withSpring(0, PILL_SETTLE),
+        ),
+      );
     },
-    [pillWidth, pillX, reduceMotion],
+    [pillStretch, pillWidth, pillX, reduceMotion],
   );
 
   useLayoutEffect(() => {
@@ -293,10 +324,15 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
 
   const pillStyle = useAnimatedStyle(() => {
     const width = pillWidth.get();
+    const stretch = pillStretch.get();
     return {
       opacity: width > 0 ? 1 : 0,
       width,
-      transform: [{ translateX: pillX.get() }],
+      transform: [
+        { translateX: pillX.get() },
+        { scaleX: 1 + stretch * PILL_STRETCH_X },
+        { scaleY: 1 - stretch * PILL_STRETCH_Y },
+      ],
     };
   });
 

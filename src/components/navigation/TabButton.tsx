@@ -76,7 +76,11 @@ export const TabButton = React.forwardRef<React.ComponentRef<typeof View>, TabBu
           accessibilityLabel={label}
           accessibilityState={{ selected: focused }}
           hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-          style={({ pressed }) => [styles.tabPressable, pressed && styles.tabPressed]}
+          style={({ pressed }) => [
+            styles.tabPressable,
+            focused && styles.tabPressableFocused,
+            pressed && styles.tabPressed,
+          ]}
         >
           <View style={styles.tabContent}>
             <View style={styles.iconStack}>
@@ -118,8 +122,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: TAB_BAR_TAB_HEIGHT,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     borderRadius: radius.full,
+  },
+  tabPressableFocused: {
+    paddingHorizontal: 18,
   },
   tabPressed: {
     opacity: 0.72,
