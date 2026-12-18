@@ -9,13 +9,13 @@ import React, {
 import {
   Keyboard,
   Platform,
-  Pressable,
   StyleSheet,
   View,
   type LayoutChangeEvent,
   type ViewStyle,
 } from 'react-native';
 import Animated, {
+  Easing,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
@@ -23,7 +23,6 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import Plus from 'lucide-react-native/icons/plus';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -38,10 +37,11 @@ import {
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { useDashboardStore } from '@/store/dashboardStore';
 import { APP_TABS } from './tabConfig';
-import { TabButton } from './TabButton';
+import { TabBarAction, TabButton } from './TabButton';
 import { markPerfStart } from './performanceMetrics';
 import {
   PILL_EXTRA_WIDTH,
+  PILL_LEAD_DURATION,
   PILL_SETTLE,
   PILL_SQUASH_DURATION,
   PILL_SQUASH_FACTOR,
@@ -49,8 +49,6 @@ import {
   PILL_STRETCH_DURATION,
   PILL_STRETCH_X,
   PILL_STRETCH_Y,
-  TAB_BAR_ACTION_GAP,
-  TAB_BAR_ACTION_SIZE,
   TAB_BAR_BOTTOM_MARGIN,
   TAB_BAR_CONTENT_OFFSET,
   TAB_BAR_HEIGHT,
@@ -328,11 +326,26 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
     [descriptors, navigateToTab, state.index, state.routes],
   );
 
+  const leadPillTo = useCallback(
+    (routeName: string) => {
+      if (reduceMotion || !hasPillPositionRef.current) return;
+      const layout = tabLayoutsRef.current[routeName];
+      if (!layout) return;
+
+      const pillLayout = getPillLayout(layout);
+      const timing = { duration: PILL_LEAD_DURATION, easing: Easing.linear };
+      pillWidth.set(withTiming(pillLayout.width, timing));
+      pillX.set(withTiming(pillLayout.x, timing));
+    },
+    [getPillLayout, pillWidth, pillX, reduceMotion],
+  );
+
   const handleTabPressIn = (routeName: string, routeKey: string) => {
     navigatedRouteRef.current = undefined;
     if (routeName === activeRouteName) return;
 
     navigatedRouteRef.current = routeName;
+    leadPillTo(routeName);
     navigateToTabNow(routeKey);
   };
 
@@ -387,26 +400,6 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
     );
   };
 
-  const actionButton = (
-    <Pressable
-      onPress={() => {
-        markPerfStart('transactionModalOpen');
-        openTransactionModal('EXPENSE');
-      }}
-      accessibilityRole="button"
-      accessibilityLabel={t('newMovement')}
-      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-      style={({ pressed }) => [
-        styles.action,
-        { backgroundColor: colors.primary },
-        getFloatingShadow(isDark, colors.shadow),
-        pressed && styles.actionPressed,
-      ]}
-    >
-      <Plus size={28} color={colors.onPrimary} strokeWidth={2.6} />
-    </Pressable>
-  );
-
   return (
     <View pointerEvents="box-none" style={styles.overlay}>
       <Animated.View
@@ -431,7 +424,16 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
             style={[styles.tabPill, { backgroundColor: pillColor }, pillStyle]}
           />
           {APP_TABS.slice(0, 2).map(renderTab)}
-          {actionButton}
+          <TabBarAction
+            label={t('newMovement')}
+            backgroundColor={colors.primary}
+            iconColor={colors.onPrimary}
+            shadow={getFloatingShadow(isDark, colors.shadow)}
+            onPress={() => {
+              markPerfStart('transactionModalOpen');
+              openTransactionModal('EXPENSE');
+            }}
+          />
           {APP_TABS.slice(2).map(renderTab)}
         </View>
       </Animated.View>
@@ -472,17 +474,5 @@ const styles = StyleSheet.create({
     left: 0,
     height: TAB_BAR_TAB_HEIGHT,
     borderRadius: radius.full,
-  },
-  action: {
-    width: TAB_BAR_ACTION_SIZE,
-    height: TAB_BAR_ACTION_SIZE,
-    borderRadius: TAB_BAR_ACTION_SIZE / 2,
-    flexShrink: 0,
-    marginHorizontal: TAB_BAR_ACTION_GAP / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionPressed: {
-    transform: [{ scale: 0.94 }],
   },
 });

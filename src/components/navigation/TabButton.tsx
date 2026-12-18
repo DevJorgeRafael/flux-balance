@@ -5,6 +5,7 @@ import {
   Text,
   View,
   type LayoutChangeEvent,
+  type ViewStyle,
 } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -13,12 +14,48 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import type { LucideIcon } from 'lucide-react-native';
+import Plus from 'lucide-react-native/icons/plus';
 import { radius } from '@/components/ui/theme';
 import {
+  TAB_BAR_ACTION_GAP,
+  TAB_BAR_ACTION_SIZE,
   TAB_BAR_TAB_HEIGHT,
   TAB_EASE_OUT,
   TAB_SELECTION_DURATION,
 } from './tabBarLayout';
+
+interface TabBarActionProps {
+  label: string;
+  backgroundColor: string;
+  iconColor: string;
+  shadow: ViewStyle;
+  onPress: () => void;
+}
+
+export function TabBarAction({
+  label,
+  backgroundColor,
+  iconColor,
+  shadow,
+  onPress,
+}: TabBarActionProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+      style={({ pressed }) => [
+        styles.action,
+        { backgroundColor },
+        shadow,
+        pressed && styles.actionPressed,
+      ]}
+    >
+      <Plus size={28} color={iconColor} strokeWidth={2.6} />
+    </Pressable>
+  );
+}
 
 interface TabButtonProps {
   label: string;
@@ -155,5 +192,17 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: -0.1,
     textAlign: 'center',
+  },
+  action: {
+    width: TAB_BAR_ACTION_SIZE,
+    height: TAB_BAR_ACTION_SIZE,
+    borderRadius: TAB_BAR_ACTION_SIZE / 2,
+    flexShrink: 0,
+    marginHorizontal: TAB_BAR_ACTION_GAP / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionPressed: {
+    transform: [{ scale: 0.94 }],
   },
 });

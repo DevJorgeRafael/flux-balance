@@ -36,6 +36,9 @@ export const TAB_ANIMATION_DURATION = 220;
 /** Duración del cruce de icono y color del tab seleccionado. */
 export const TAB_SELECTION_DURATION = 180;
 
+/** Avance mínimo de la píldora al tocar, retomado al confirmar la ruta. */
+export const PILL_LEAD_DURATION = 700;
+
 /** Curva compartida para que píldora y tabs expandidos viajen al mismo ritmo. */
 export const TAB_EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
