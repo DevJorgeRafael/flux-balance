@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
+import type { AnticipationEvent } from '@/core/services/anticipation';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { useAnticipation } from '@/hooks/useAnticipation';
 import {
@@ -12,12 +13,29 @@ const NOTIFIED_KEY = 'anticipationLastNotified';
 const TAP_DATA_KEY = 'kind';
 const TAP_DATA_VALUE = 'anticipation';
 
+interface AnticipationNotificationsState {
+  events: AnticipationEvent[];
+  isLoading: boolean;
+}
+
+const AnticipationNotificationsContext =
+  createContext<AnticipationNotificationsState | null>(null);
+
+export function useAnticipationNotifications(): AnticipationNotificationsState {
+  const value = useContext(AnticipationNotificationsContext);
+  if (!value) {
+    throw new Error('useAnticipationNotifications requiere AnticipationNotificationsProvider');
+  }
+  return value;
+}
+
 export function AnticipationNotificationsProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const { events, isLoading } = useAnticipation();
+  const value = useMemo(() => ({ events, isLoading }), [events, isLoading]);
   const { t } = useTranslation();
   const notifiedRef = useRef(false);
 
@@ -86,5 +104,9 @@ export function AnticipationNotificationsProvider({
     };
   }, [events.length, isLoading, t]);
 
-  return <>{children}</>;
+  return (
+    <AnticipationNotificationsContext.Provider value={value}>
+      {children}
+    </AnticipationNotificationsContext.Provider>
+  );
 }
