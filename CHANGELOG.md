@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.3.3] - 2026-12-19
+
+### Corregido
+
+- Los recortes internos de los iconos rellenos del tab activo coinciden con el hueco del trazo original: la puerta de Home y el círculo de Settings dejan de verse más expandidos, sin alterar el contorno ni el tamaño del glifo.
+- Versión de la app actualizada a 3.3.3; `versionCode` se mantiene en 13.
+
 ## [3.3.2] - 2026-12-19
 
 ### Cambiado
