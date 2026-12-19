@@ -11,6 +11,7 @@ import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import Wallet from 'lucide-react-native/icons/wallet';
 import type { LucideIcon } from 'lucide-react-native';
 import { Card } from '@/components/ui/Card';
+import { SectionHeading } from '@/components/ui/molecules/SectionHeading';
 import { radius, spacing, useColors } from '@/components/ui/theme';
 import { useCurrency, type FormatAmountOptions } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -282,14 +283,14 @@ export function HomeReviewCard() {
     }
   });
 
-  const heading =
-    items.length > 1
-      ? t('homeReviewTitleCount', { count: items.length })
-      : t('homeReviewTitle');
-
   return (
     <View style={styles.section}>
-      <Text style={[styles.heading, { color: colors.text }]}>{heading}</Text>
+      <SectionHeading
+        title={t('homeReviewTitle')}
+        count={items.length > 1 ? items.length : undefined}
+        color={colors.text}
+        style={styles.heading}
+      />
 
       <Card style={styles.card}>
         {rows.map((row, index) => {
@@ -343,9 +344,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   heading: {
-    fontSize: 18,
-    fontWeight: '800',
-    letterSpacing: -0.3,
     marginBottom: spacing.lg,
   },
   card: {

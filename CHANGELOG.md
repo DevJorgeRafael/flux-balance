@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.3.4] - 2026-12-19
+
+### Corregido
+
+- La hoja «Seleccionar fecha» al crear una meta separa el calendario del botón «Aceptar» con el mismo espaciado que los formularios, para que dejen de tocarse.
+- Los encabezados de sección del inicio comparten tipografía y badge de conteo: «Mis cuentas» y «Avisos» muestran el mismo pill con los tokens del tema.
+- Versión de la app actualizada a 3.3.4; `versionCode` se mantiene en 13.
+
 ## [3.3.3] - 2026-12-19
 
 ### Corregido
