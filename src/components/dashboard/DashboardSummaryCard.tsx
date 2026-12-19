@@ -51,8 +51,7 @@ export function DashboardSummaryCard({
           numberOfLines={1}
           adjustsFontSizeToFit
         >
-          {format(monthlyTotals.totalExpense, {
-            showSign: true,
+          {format(-monthlyTotals.totalExpense, {
             showCurrency: false,
             hidden: !isBalanceVisible,
           })}

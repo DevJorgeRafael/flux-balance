@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.3.5] - 2026-12-19
+
+### Corregido
+
+- El resumen de Ingresos, Gastos y Neto muestra los gastos con signo negativo, igual que los movimientos, en lugar de un `+` que contradecía la regla de signo y color del importe.
+- Versión de la app actualizada a 3.3.5; `versionCode` actualizado a 14 para generar el AAB.
+
 ## [3.3.4] - 2026-12-19
 
 ### Corregido
