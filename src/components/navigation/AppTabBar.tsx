@@ -99,6 +99,8 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
   const reduceMotion = useReduceMotion();
   const { t } = useTranslation();
   const openTransactionModal = useDashboardStore((state) => state.openTransactionModal);
+  const openAccountModal = useDashboardStore((state) => state.openAccountModal);
+  const hasAccounts = useDashboardStore((state) => state.accounts.length > 0);
   const insets = useSafeAreaInsets();
 
   const activeRouteName = state.routes[state.index]?.name;
@@ -401,11 +403,15 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
           />
           {APP_TABS.slice(0, 2).map(renderTab)}
           <TabBarAction
-            label={t('newMovement')}
+            label={hasAccounts ? t('newMovement') : t('createFirstAccount')}
             backgroundColor={colors.primary}
             iconColor={colors.onPrimary}
             shadow={getFloatingShadow(isDark, colors.shadow)}
             onPress={() => {
+              if (!hasAccounts) {
+                openAccountModal();
+                return;
+              }
               markPerfStart('transactionModalOpen');
               openTransactionModal('EXPENSE');
             }}

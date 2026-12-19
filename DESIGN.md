@@ -27,6 +27,12 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 - **La Card de `EmptyState` se centra con `alignSelf: 'center'` aunque tenga `width: '100%'` y `maxWidth`.**
   Why: con ancho explícito, Yoga no aplica stretch y la tarjeta quedaba pegada al borde izquierdo; los estados vacíos de Pendientes, Stats y Cuentas deben verse centrados.
 
+- **El primer uso del Home muestra una sola `EmptyState` para crear la primera cuenta y oculta «Últimos movimientos» y «Para revisar» hasta que exista una cuenta; el `+` de la barra crea la cuenta mientras no haya ninguna.**
+  Why: un usuario nuevo necesita una sola acción clara y alcanzable en la zona del pulgar; dos tarjetas vacías seguidas repiten información sin ofrecer una salida y contradicen el copy «Crear mi primera cuenta».
+
+- **Con la primera cuenta creada pero sin movimientos, «Últimos movimientos» usa `EmptyState` completa con icono, beneficio y CTA para registrar el primer ingreso o gasto.**
+  Why: es un estado de primer uso, no un «sin resultados»; explicar qué aparecerá y dar la acción siguiente reduce la carga cognitiva y acelera el primer valor.
+
 - **El azul del hero en la status bar se desvanece durante los primeros 100 px de scroll; luego el área usa el fondo del tema.**
   Why: el azul acompaña al balance arriba, pero estorba cuando el contenido ya scrolleó; el cambio sigue al dedo en vez de ser decoración.
   <!-- 2026-11-23: "ese azul superior es molestoso" / "asimilar el comportamiento de Flutter" -->
