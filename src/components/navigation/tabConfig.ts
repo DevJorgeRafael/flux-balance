@@ -6,9 +6,8 @@ import type { LucideIcon } from 'lucide-react-native';
 import type { TranslationKey } from '@/core/i18n/translations';
 
 /**
- * Configuración única de las pestañas. La barra (AppTabBar) y el layout solo
- * consumen esta lista: para cambiar un tab, su ícono o su etiqueta alcanza
- * con tocar este archivo.
+ * Configuración única de las pestañas. La barra (AppTabBar) consume esta lista;
+ * la variante rellena del glifo vive en `TabButton`.
  */
 export interface AppTabConfig {
   /** Nombre de la ruta dentro del layout `(tabs)`. */

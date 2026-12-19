@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.3.1] - 2026-12-19
+
+### Cambiado
+
+- Los iconos del tab activo usan la variante rellena/sólida del mismo glifo, con recortes internos y contorno redondeado idéntico al del estado inactivo: Home, Accounts, Stats y Settings conservan su forma original.
+- Se compensa el tamaño visual de los iconos rellenos para que no parezcan más pequeños que los de trazo.
+- Versión de la app actualizada a 3.3.1; `versionCode` se mantiene en 13.
+
 ## [3.3.0] - 2026-12-19
 
 ### Cambiado

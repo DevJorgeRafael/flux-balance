@@ -8,6 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import { Path, Svg } from 'react-native-svg';
 import type { LucideIcon } from 'lucide-react-native';
 import Plus from 'lucide-react-native/icons/plus';
 import { radius } from '@/components/ui/theme';
@@ -16,6 +17,89 @@ import {
   TAB_BAR_ACTION_SIZE,
   TAB_BAR_TAB_HEIGHT,
 } from './tabBarLayout';
+
+const HOUSE_FILLED =
+  'M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8z';
+
+const CREDIT_CARD_FILLED =
+  'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M2 9h20v2H2z M5 13h4v2H5z';
+
+const SETTINGS_OUTLINE_PATH =
+  'M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915';
+const SETTINGS_FILLED = `${SETTINGS_OUTLINE_PATH} M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z`;
+
+interface FilledIconProps {
+  route: string;
+  color: string;
+}
+
+function FilledIcon({ route, color }: FilledIconProps) {
+  const size = route === 'stats' ? 20 : route === 'accounts' ? 23 : 22;
+
+  if (route === 'index') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path d={HOUSE_FILLED} fill={color} fillRule="evenodd" />
+      </Svg>
+    );
+  }
+
+  if (route === 'accounts') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path d={CREDIT_CARD_FILLED} fill={color} fillRule="evenodd" />
+      </Svg>
+    );
+  }
+
+  if (route === 'stats') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path
+          d="M3 3v16a2 2 0 0 0 2 2h16"
+          fill="none"
+          stroke={color}
+          strokeWidth={2}
+          strokeLinecap="round"
+        />
+        <Path
+          d="M18 17V9M13 17V5M8 17v-3"
+          fill="none"
+          stroke={color}
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+      </Svg>
+    );
+  }
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d={SETTINGS_FILLED} fill={color} fillRule="evenodd" />
+    </Svg>
+  );
+}
+
+function StatsOutlineIcon({ color }: { color: string }) {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 24 24">
+      <Path
+        d="M3 3v16a2 2 0 0 0 2 2h16"
+        fill="none"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+      <Path
+        d="M18 17V9M13 17V5M8 17v-3"
+        fill="none"
+        stroke={color}
+        strokeWidth={3}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
 
 interface TabBarActionProps {
   label: string;
@@ -51,6 +135,7 @@ export function TabBarAction({
 }
 
 interface TabButtonProps {
+  route: string;
   label: string;
   icon: LucideIcon;
   focused: boolean;
@@ -63,6 +148,7 @@ interface TabButtonProps {
 }
 
 export function TabButton({
+  route,
   label,
   icon: Icon,
   focused,
@@ -98,7 +184,11 @@ export function TabButton({
       >
         <View style={styles.tabContent}>
           <Animated.View style={[styles.tabContentLayer, inactiveStyle]}>
-            <Icon size={20} color={inactiveColor} strokeWidth={2} />
+            {route === 'stats' ? (
+              <StatsOutlineIcon color={inactiveColor} />
+            ) : (
+              <Icon size={20} color={inactiveColor} strokeWidth={2} />
+            )}
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -113,7 +203,7 @@ export function TabButton({
             pointerEvents="none"
             style={[styles.tabContentLayer, styles.tabContentActive, activeStyle]}
           >
-            <Icon size={20} color={accentColor} strokeWidth={2.4} />
+            <FilledIcon route={route} color={accentColor} />
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit

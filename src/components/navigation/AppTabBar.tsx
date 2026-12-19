@@ -362,6 +362,7 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
     return (
       <TabButton
         key={tab.route}
+        route={tab.route}
         label={t(tab.labelKey)}
         icon={tab.icon}
         focused={activeRouteName === tab.route}
