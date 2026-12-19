@@ -12,6 +12,7 @@ import Layers from 'lucide-react-native/icons/layers';
 import { Account } from '@/core/models/account';
 import { radius, spacing, useColors, useThemeMode } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
+import { SectionHeading } from '@/components/ui/molecules/SectionHeading';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { AccountCard, ACCOUNT_CARD_HEIGHT } from './AccountCard';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -50,12 +51,7 @@ export function AccountCarousel({
     <>
       {showHeader && (
         <View style={styles.sectionHeaderRow}>
-          <View style={styles.titleWithBadge}>
-            <Text style={[styles.sectionHeading, { color: colors.text }]}>{t('accounts')}</Text>
-            <View style={[styles.counterBadge, { backgroundColor: colors.cardRaised, borderColor: colors.border }]}>
-              <Text style={[styles.counterBadgeText, { color: colors.textLight }]}>{accounts.length}</Text>
-            </View>
-          </View>
+          <SectionHeading title={t('accounts')} count={accounts.length} color={colors.text} />
 
           {showNewAccount && (
             <Pressable
@@ -196,26 +192,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  titleWithBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  sectionHeading: {
-    fontSize: 18,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-  },
-  counterBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  counterBadgeText: {
-    fontSize: 12,
-    fontWeight: '700',
   },
   addAccountHeaderBtn: {
     flexDirection: 'row',

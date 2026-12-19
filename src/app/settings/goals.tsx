@@ -396,6 +396,7 @@ export default function GoalsScreen() {
           onChange={setDraftDate}
           minDate={new Date()}
           firstDayOfWeek={language === 'es' ? 1 : 0}
+          style={styles.datePicker}
         />
         <Button title={t('accept')} onPress={confirmDate} />
       </BottomSheetModal>
@@ -441,6 +442,7 @@ const styles = StyleSheet.create({
   },
   dateText: { fontSize: 16, fontWeight: '600' },
   dateSheetHeader: { marginBottom: spacing.md },
+  datePicker: { marginBottom: spacing.md },
   formTitle: { fontSize: 20, fontWeight: '800' },
   formLabel: {
     fontSize: 12,
