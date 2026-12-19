@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.3.2] - 2026-12-19
+
+### Cambiado
+
+- El primer uso del Home muestra una sola `EmptyState` para crear la primera cuenta con un CTA claro; «Últimos movimientos» y «Para revisar» aparecen solo cuando ya existe una cuenta.
+- El botón «+» de la barra inferior crea la primera cuenta mientras no haya ninguna y vuelve a registrar movimientos después.
+- «Últimos movimientos» usa un estado vacío completo con icono, beneficio y acción para registrar el primer ingreso o gasto cuando la cuenta aún no tiene transacciones.
+- Versión de la app actualizada a 3.3.2; `versionCode` se mantiene en 13.
+
 ## [3.3.1] - 2026-12-19
 
 ### Cambiado

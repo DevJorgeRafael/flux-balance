@@ -11,11 +11,14 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import Plus from 'lucide-react-native/icons/plus';
 import Minus from 'lucide-react-native/icons/minus';
+import Receipt from 'lucide-react-native/icons/receipt';
 import Animated, { Keyframe } from 'react-native-reanimated';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { Transaction } from '@/core/models/transaction';
 import { radius, spacing, useColors, useThemeMode } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/atoms/Button';
+import { EmptyState } from '@/components/ui/organisms/EmptyState';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { useCurrency } from '@/core/currency/useCurrency';
 import {
@@ -32,6 +35,7 @@ interface RecentTransactionsListProps {
   selectedFilterAccountId: string | null;
   selectedAccountName?: string;
   defaultAccountId?: string;
+  onRegisterFirstMovement: () => void;
 }
 
 export function RecentTransactionsList({
@@ -40,6 +44,7 @@ export function RecentTransactionsList({
   selectedFilterAccountId,
   selectedAccountName,
   defaultAccountId,
+  onRegisterFirstMovement,
 }: RecentTransactionsListProps) {
   const colors = useColors();
   const { isDark } = useThemeMode();
@@ -136,11 +141,20 @@ export function RecentTransactionsList({
       </View>
 
       {visibleTransactions.length === 0 ? (
-        <Card style={styles.emptyContainer}>
-          <Text style={[styles.emptySubtext, { color: colors.textLight }]}>
-            {selectedFilterAccountId ? t('noAccountMovements') : t('noMovementsPeriod')}
-          </Text>
-        </Card>
+        <EmptyState
+          icon={<Receipt size={28} color={colors.primaryText} strokeWidth={1.8} />}
+          title={selectedFilterAccountId ? t('noMovements') : t('firstMovementEmptyTitle')}
+          hint={
+            selectedFilterAccountId ? t('noAccountMovements') : t('firstMovementEmptyHint')
+          }
+          actions={
+            <Button
+              title={t('registerFirstMovement')}
+              onPress={onRegisterFirstMovement}
+              leftIcon={<Plus size={17} color={colors.onPrimary} strokeWidth={2.6} />}
+            />
+          }
+        />
       ) : (
         <Card>
           {visibleTransactions.map((tx, idx) => {
