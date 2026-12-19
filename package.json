@@ -1,7 +1,7 @@
 {
   "name": "flux-balance",
   "main": "expo-router/entry",
-  "version": "3.3.2",
+  "version": "3.3.3",
   "license": "MIT",
   "packageManager": "pnpm@12.14.0",
   "engines": {
