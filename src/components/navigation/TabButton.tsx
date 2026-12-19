@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -7,12 +7,7 @@ import {
   type LayoutChangeEvent,
   type ViewStyle,
 } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-  type SharedValue,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import type { LucideIcon } from 'lucide-react-native';
 import Plus from 'lucide-react-native/icons/plus';
 import { radius } from '@/components/ui/theme';
@@ -20,8 +15,6 @@ import {
   TAB_BAR_ACTION_GAP,
   TAB_BAR_ACTION_SIZE,
   TAB_BAR_TAB_HEIGHT,
-  TAB_EASE_OUT,
-  TAB_SELECTION_DURATION,
 } from './tabBarLayout';
 
 interface TabBarActionProps {
@@ -62,7 +55,6 @@ interface TabButtonProps {
   icon: LucideIcon;
   focused: boolean;
   selection: SharedValue<number>;
-  contentOffset: number;
   accentColor: string;
   inactiveColor: string;
   onPress: () => void;
@@ -75,28 +67,12 @@ export function TabButton({
   icon: Icon,
   focused,
   selection,
-  contentOffset,
   accentColor,
   inactiveColor,
   onPress,
   onPressIn,
   onLayout,
 }: TabButtonProps) {
-  const contentShift = useSharedValue(contentOffset);
-
-  useEffect(() => {
-    contentShift.set(
-      withTiming(contentOffset, {
-        duration: TAB_SELECTION_DURATION,
-        easing: TAB_EASE_OUT,
-      }),
-    );
-  }, [contentOffset, contentShift]);
-
-  const contentStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: contentShift.get() }],
-  }));
-
   const inactiveStyle = useAnimatedStyle(() => ({
     opacity: 1 - selection.get(),
   }));
@@ -120,7 +96,7 @@ export function TabButton({
         hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
         style={({ pressed }) => [styles.tabPressable, pressed && styles.tabPressed]}
       >
-        <Animated.View style={[styles.tabContent, contentStyle]}>
+        <View style={styles.tabContent}>
           <Animated.View style={[styles.tabContentLayer, inactiveStyle]}>
             <Icon size={20} color={inactiveColor} strokeWidth={2} />
             <Text
@@ -147,7 +123,7 @@ export function TabButton({
               {label}
             </Text>
           </Animated.View>
-        </Animated.View>
+        </View>
       </Pressable>
     </View>
   );

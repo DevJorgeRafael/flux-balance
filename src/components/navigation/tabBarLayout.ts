@@ -41,26 +41,23 @@ export const PILL_LEAD_DURATION = 700;
 
 /** Curva compartida para que píldora y tabs expandidos viajen al mismo ritmo. */
 export const TAB_EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+export const TAB_EASE_IN_OUT = Easing.bezier(0.4, 0, 0.2, 1);
 
-/** Resorte amortiguado de la píldora: rebote corto después de llegar al destino. */
+/** Resorte amortiguado de la píldora: llega sin sobrepaso y asienta suave. */
 export const TAB_PILL_SPRING = {
-  duration: 260,
-  dampingRatio: 0.75,
+  duration: 500,
+  dampingRatio: 0.74,
 } as const;
 
 /** Ancho extra de la píldora, repartido entre ambos lados del tab activo. */
-export const PILL_EXTRA_WIDTH = 16;
+export const PILL_EXTRA_WIDTH = 24;
 
 /** Distancia que se transforma en estiramiento máximo de la píldora. */
 export const PILL_STRETCH_DISTANCE = 240;
 
-/** Estiramiento durante el viaje, aplastamiento al aterrizar y asentamiento. */
-export const PILL_STRETCH_DURATION = 140;
-export const PILL_SQUASH_DURATION = 120;
-export const PILL_SQUASH_FACTOR = 0.3;
-export const PILL_SETTLE = {
-  duration: 260,
-  dampingRatio: 0.6,
-} as const;
+/** Compresión en X y expansión en Y mientras viaja, ligada al progreso real. */
+export const PILL_DEFORM_FACTOR = 0.85;
+/** Ganancia del rebote de forma cuando el resorte pasa brevemente el destino. */
+export const PILL_REBOUND_GAIN = 2.5;
 export const PILL_STRETCH_X = 0.1;
-export const PILL_STRETCH_Y = 0.06;
+export const PILL_STRETCH_Y = 0.03;

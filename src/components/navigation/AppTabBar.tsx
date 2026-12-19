@@ -17,8 +17,8 @@ import {
 import Animated, {
   Easing,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
-  withSequence,
   withSpring,
   withTiming,
   type SharedValue,
@@ -40,13 +40,10 @@ import { APP_TABS } from './tabConfig';
 import { TabBarAction, TabButton } from './TabButton';
 import { markPerfStart } from './performanceMetrics';
 import {
+  PILL_DEFORM_FACTOR,
   PILL_EXTRA_WIDTH,
   PILL_LEAD_DURATION,
-  PILL_SETTLE,
-  PILL_SQUASH_DURATION,
-  PILL_SQUASH_FACTOR,
-  PILL_STRETCH_DISTANCE,
-  PILL_STRETCH_DURATION,
+  PILL_REBOUND_GAIN,
   PILL_STRETCH_X,
   PILL_STRETCH_Y,
   TAB_BAR_BOTTOM_MARGIN,
@@ -64,14 +61,7 @@ const BAR_OPACITY = 0.94;
 const ACTIVE_PILL_TINT = 0.15;
 const KEYBOARD_ANIMATION_DURATION = 180;
 const TAB_BAR_INSET = (TAB_BAR_HEIGHT - TAB_BAR_TAB_HEIGHT) / 2;
-
-function getContentOffset(route: string, focused: boolean): number {
-  if (!focused) return 0;
-  const index = APP_TABS.findIndex((tab) => tab.route === route);
-  if (index === 0) return PILL_EXTRA_WIDTH / 4;
-  if (index === APP_TABS.length - 1) return -PILL_EXTRA_WIDTH / 4;
-  return 0;
-}
+const TAB_BAR_HORIZONTAL_PADDING = TAB_BAR_INSET + PILL_EXTRA_WIDTH / 2;
 
 function getFloatingShadow(isDark: boolean, shadowColor: string): ViewStyle {
   if (Platform.OS === 'android') {
@@ -124,7 +114,19 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
   const opacity = useSharedValue(1);
   const pillX = useSharedValue(0);
   const pillWidth = useSharedValue(0);
-  const pillStretch = useSharedValue(0);
+  const pillTargetX = useSharedValue(0);
+  const pillTravel = useSharedValue(0);
+  const pillStretch = useDerivedValue(() => {
+    const distance = pillTravel.get();
+    if (distance <= 1) return 0;
+    const remaining = Math.abs(pillTargetX.get() - pillX.get());
+    const offset = remaining / distance;
+    const shaped =
+      offset <= 1
+        ? Math.pow(Math.max(offset, 0), 1.5)
+        : -Math.sqrt(offset - 1) * PILL_REBOUND_GAIN;
+    return -PILL_DEFORM_FACTOR * shaped;
+  });
   const indexSelection = useSharedValue(activeRouteName === 'index' ? 1 : 0);
   const accountsSelection = useSharedValue(activeRouteName === 'accounts' ? 1 : 0);
   const statsSelection = useSharedValue(activeRouteName === 'stats' ? 1 : 0);
@@ -183,16 +185,10 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
   );
 
   const getPillLayout = useCallback(
-    (layout: TabLayout): TabLayout => {
-      const half = PILL_EXTRA_WIDTH / 2;
-      const barWidth = barWidthRef.current;
-      if (!barWidth) {
-        return { x: layout.x - half, width: layout.width + PILL_EXTRA_WIDTH };
-      }
-      const left = Math.max(layout.x - half, TAB_BAR_INSET);
-      const right = Math.min(layout.x + layout.width + half, barWidth - TAB_BAR_INSET);
-      return { x: left, width: Math.max(layout.width, right - left) };
-    },
+    (layout: TabLayout): TabLayout => ({
+      x: layout.x - PILL_EXTRA_WIDTH / 2,
+      width: layout.width + PILL_EXTRA_WIDTH,
+    }),
     []
   );
 
@@ -216,38 +212,19 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
   const movePillTo = useCallback(
     (layout: TabLayout) => {
       const pillLayout = getPillLayout(layout);
+      pillTargetX.set(pillLayout.x);
+      pillTravel.set(0);
       if (reduceMotion) {
-        pillStretch.set(0);
         pillWidth.set(pillLayout.width);
         pillX.set(pillLayout.x);
         return;
       }
 
-      const travel = Math.abs(pillLayout.x - pillX.get());
+      pillTravel.set(Math.abs(pillLayout.x - pillX.get()));
       pillWidth.set(withSpring(pillLayout.width, TAB_PILL_SPRING));
       pillX.set(withSpring(pillLayout.x, TAB_PILL_SPRING));
-
-      if (travel <= 1) {
-        pillStretch.set(0);
-        return;
-      }
-
-      const strength = Math.min(travel / PILL_STRETCH_DISTANCE, 1);
-      pillStretch.set(
-        withSequence(
-          withTiming(strength, {
-            duration: PILL_STRETCH_DURATION,
-            easing: TAB_EASE_OUT,
-          }),
-          withTiming(-PILL_SQUASH_FACTOR * strength, {
-            duration: PILL_SQUASH_DURATION,
-            easing: TAB_EASE_OUT,
-          }),
-          withSpring(0, PILL_SETTLE),
-        ),
-      );
     },
-    [getPillLayout, pillStretch, pillWidth, pillX, reduceMotion],
+    [getPillLayout, pillTravel, pillWidth, pillX, pillTargetX, reduceMotion],
   );
 
   const handleTabLayout = useCallback(
@@ -363,16 +340,15 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
   }));
 
   const pillStyle = useAnimatedStyle(() => {
-    const width = pillWidth.get();
     const stretch = pillStretch.get();
+    const width = pillWidth.get() * (1 + stretch * PILL_STRETCH_X);
+    const height = TAB_BAR_TAB_HEIGHT * (1 - stretch * PILL_STRETCH_Y);
     return {
       opacity: width > 0 ? 1 : 0,
       width,
-      transform: [
-        { translateX: pillX.get() },
-        { scaleX: 1 + stretch * PILL_STRETCH_X },
-        { scaleY: 1 - stretch * PILL_STRETCH_Y },
-      ],
+      height,
+      top: TAB_BAR_INSET - (height - TAB_BAR_TAB_HEIGHT) / 2,
+      transform: [{ translateX: pillX.get() }],
     };
   });
 
@@ -390,7 +366,6 @@ export function AppTabBar({ state, descriptors, navigateToTab }: BottomTabBarPro
         icon={tab.icon}
         focused={activeRouteName === tab.route}
         selection={tabSelections[tab.route]}
-        contentOffset={getContentOffset(tab.route, activeRouteName === tab.route)}
         accentColor={colors.primaryText}
         inactiveColor={colors.textLight}
         onPress={() => handleTabPress(tab.route, route.key)}
@@ -466,7 +441,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: TAB_BAR_INSET,
+    paddingHorizontal: TAB_BAR_HORIZONTAL_PADDING,
   },
   tabPill: {
     position: 'absolute',
