@@ -2,6 +2,19 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.4.0] - 2026-12-21
+
+### Añadido
+
+- Eliminar una categoría con movimientos ahora pregunta qué hacer con ellos, con aviso del conteo: se pueden mover a otra categoría elegida, dejar sin categoría o eliminar los movimientos completos. Al eliminar movimientos se revierten los saldos de todas sus divisiones, igual que al eliminar una cuenta. Sin movimientos asociados, la eliminación es directa con una confirmación simple.
+- Papelera de eliminación en cada fila del listado de categorías de Ajustes, además del botón del formulario de edición.
+
+### Cambiado
+
+- Las categorías predeterminadas también se pueden eliminar para una configuración 100 % flexible: al eliminarlas no vuelven a aparecer al reiniciar la app, aunque el restablecimiento completo de datos sí las restaura.
+- Al eliminar una categoría, sus reglas automáticas se reasignan a la categoría destino cuando los movimientos se mueven (o se eliminan si no hay destino) y sus presupuestos se borran, en lugar de quedar huérfanos.
+- Versión de la app actualizada a 3.4.0; `versionCode` se mantiene en 14.
+
 ## [3.3.7] - 2026-12-21
 
 ### Añadido

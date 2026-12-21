@@ -1,12 +1,18 @@
 import { ICategoryRepository } from '@/core/repositories/ICategoryRepository';
-import { Category, CategoryType, CreateCategoryDTO, UpdateCategoryDTO } from '@/core/models/category';
+import {
+  Category,
+  CategoryDeletionMode,
+  CategoryType,
+  CreateCategoryDTO,
+  UpdateCategoryDTO,
+} from '@/core/models/category';
 import { categoryTableForType } from '@/core/services/category-resolution';
 import {
   normalizeCategoryName,
   validateCategoryName,
 } from '@/core/services/category-management';
 import {
-  deleteCategoryAndUncategorize,
+  deleteCategory,
   getCategoryUsageCount,
 } from '../database/categoryManagement';
 import { getDatabase } from '../database/db';
@@ -178,8 +184,12 @@ export class SqliteCategoryRepository implements ICategoryRepository {
     return updated!;
   }
 
-  async delete(id: string, type: CategoryType): Promise<number> {
+  async delete(
+    id: string,
+    type: CategoryType,
+    mode?: CategoryDeletionMode
+  ): Promise<number> {
     const db = await getDatabase();
-    return deleteCategoryAndUncategorize(db, id, type);
+    return deleteCategory(db, id, type, mode);
   }
 }

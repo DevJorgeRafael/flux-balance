@@ -23,3 +23,14 @@ export interface UpdateCategoryDTO {
   icon?: string;
   color?: string;
 }
+
+/**
+ * Qué pasa con los movimientos de la categoría al eliminarla:
+ * - `uncategorize`: quedan sin categoría (comportamiento histórico).
+ * - `reassign`: se mueven a otra categoría del mismo tipo.
+ * - `deleteMovements`: se eliminan los movimientos completos.
+ */
+export type CategoryDeletionMode =
+  | { kind: 'uncategorize' }
+  | { kind: 'reassign'; targetCategoryId: string }
+  | { kind: 'deleteMovements' };
