@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View, Text, Pressable } from 'react-native';
+import { ScrollView, StyleSheet, View, Text, Pressable, type LayoutChangeEvent } from 'react-native';
 import { router } from 'expo-router';
-import ListFilter from 'lucide-react-native/icons/list-filter';
+import CalendarRange from 'lucide-react-native/icons/calendar-range';
 import Receipt from 'lucide-react-native/icons/receipt';
 import Plus from 'lucide-react-native/icons/plus';
 import Minus from 'lucide-react-native/icons/minus';
 import X from 'lucide-react-native/icons/x';
+import Animated from 'react-native-reanimated';
+import { useElasticIndicator, type SegmentFrame } from '@/components/ui/hooks/useElasticIndicator';
 import { Transaction } from '@/core/models/transaction';
-import { radius, spacing, useColors } from '@/components/ui/theme';
+import { radius, spacing, useColors, useReduceMotion } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { DateRangeFilterSheet } from '@/components/accounts/DateRangeFilterSheet';
 import type { DateRange } from '@/components/ui/organisms/DatePicker';
@@ -66,6 +68,42 @@ export function AccountTransactionsList({
     { type: 'EXPENSE', label: t('expense'), count: expenseCount },
   ];
 
+  // The filter pills share the app's elastic indicator (see
+  // `useElasticIndicator`): one pill springs between the measured boxes and
+  // its colour washes per type, instead of the fill swapping instantly.
+  const reduceMotion = useReduceMotion();
+  const [pillFrames, setPillFrames] = useState<(SegmentFrame | null)[]>([]);
+  const filterIndex = filters.findIndex((filter) => filter.type === filterType);
+  const normalizedPillFrames = useMemo<SegmentFrame[] | null>(() => {
+    if (pillFrames.length < filters.length) return null;
+    const boxes = pillFrames.slice(0, filters.length);
+    if (boxes.some((box) => !box)) return null;
+    const base = boxes[0]!.x;
+    return boxes.map((box) => ({ x: box!.x - base, width: box!.width }));
+  }, [pillFrames, filters.length]);
+  const pillColors = useMemo(
+    () => [colors.primarySoft, colors.successSoft, colors.expenseSoft],
+    [colors.primarySoft, colors.successSoft, colors.expenseSoft]
+  );
+  const pillIndicator = useElasticIndicator(filterIndex, normalizedPillFrames, pillColors, reduceMotion, {
+    // Short hops between neighbouring pills read too quick at the standard
+    // spring: travel slower, bounce more, squash harder.
+    duration: 650,
+    dampingRatio: 0.55,
+    stretch: 0.12,
+    squash: 0.1,
+  });
+
+  const handlePillLayout = (pillIndex: number) => (event: LayoutChangeEvent) => {
+    const { x, width } = event.nativeEvent.layout;
+    setPillFrames((current) => {
+      if (current[pillIndex]?.x === x && current[pillIndex]?.width === width) return current;
+      const next = [...current];
+      next[pillIndex] = { x, width };
+      return next;
+    });
+  };
+
   return (
     <>
       {/* HISTORIAL COMPLETO DE MOVIMIENTOS */}
@@ -86,7 +124,10 @@ export function AccountTransactionsList({
         style={styles.filterPillsScroll}
         contentContainerStyle={styles.filterPillsRow}
       >
-        {filters.map(({ type, label, count }) => {
+        {pillIndicator.visible && (
+          <Animated.View pointerEvents="none" style={[styles.filterPillIndicator, pillIndicator.style]} />
+        )}
+        {filters.map(({ type, label, count }, pillIndex) => {
           const selected = filterType === type;
           const accent =
             type === 'ALL'
@@ -105,10 +146,17 @@ export function AccountTransactionsList({
           return (
             <Pressable
               key={type}
+              onLayout={handlePillLayout(pillIndex)}
               style={({ pressed }) => [
                 styles.filterPillBtn,
                 {
-                  backgroundColor: selected ? softAccent : colors.surface,
+                  // Until the indicator is measured, the selected pill paints itself.
+                  backgroundColor:
+                    selected && pillIndicator.visible
+                      ? 'transparent'
+                      : selected
+                        ? softAccent
+                        : colors.surface,
                   borderColor: selected ? accent : colors.border,
                 },
                 pressed && styles.pressed,
@@ -149,8 +197,8 @@ export function AccountTransactionsList({
           accessibilityLabel={t('filterByDate')}
           hitSlop={2}
         >
-          <ListFilter
-            size={15}
+          <CalendarRange
+            size={16}
             color={dateRange ? colors.primaryText : colors.textLight}
             strokeWidth={2.2}
           />
@@ -331,6 +379,14 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: radius.xl,
     borderWidth: 1,
+  },
+  // The travelling pill behind the three type filters, anchored at the first.
+  filterPillIndicator: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    start: 0,
+    borderRadius: radius.xl,
   },
   filterPillWithIcon: {
     flexDirection: 'row',

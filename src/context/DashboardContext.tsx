@@ -55,6 +55,12 @@ interface DashboardContextValue {
     prefill?: TransactionPrefill
   ) => void;
   openAccountModal: () => void;
+  /**
+   * Ref of the view wrapping the whole app: sheets pass it as `blurTarget`
+   * so the backdrop really blurs the screen behind the Modal (a Modal is a
+   * separate window; without a target there is nothing behind to blur).
+   */
+  blurTarget: React.RefObject<React.ComponentRef<typeof View> | null>;
 }
 
 const DashboardContext = React.createContext<DashboardContextValue | null>(null);
@@ -175,6 +181,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       handleDataImported,
       openTransactionModal,
       openAccountModal,
+      blurTarget,
     }),
     [
       accounts,
@@ -196,6 +203,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       handleDataImported,
       openTransactionModal,
       openAccountModal,
+      blurTarget,
     ]
   );
 

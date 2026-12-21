@@ -144,6 +144,8 @@ const useStyles = createStyles((theme) => ({
     paddingVertical: theme.tokens.spacing.sm,
   },
   row: { flexDirection: 'row' },
+  // The plain grid shown under the pager until its first page lays out.
+  pageFallback: { position: 'absolute', top: 0, left: 0, right: 0 },
   cell: { flex: 1, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
   dayButton: { width: DAY_SIZE, height: DAY_SIZE, borderRadius: DAY_SIZE / 2, alignItems: 'center', justifyContent: 'center' },
   dayText: { fontSize: theme.tokens.fontSize.md, color: theme.colors.text },
@@ -307,6 +309,10 @@ export const DatePicker = memo(
     const listRef = useRef<FlatList<number>>(null);
     const [pageWidth, setPageWidth] = useState(0);
     const syncedWidth = useRef(0);
+    // The plain grid stays mounted underneath until the pager has laid out
+    // its first page: swapping it out cold left one blank frame (a blink)
+    // whenever the picker opened.
+    const [listLaidOut, setListLaidOut] = useState(false);
 
     const toPage = useCallback((month: number) => MIDDLE_PAGE + month - monthIndex(baseMonth.current), []);
     const fromPage = useCallback((page: number) => {
@@ -386,6 +392,7 @@ export const DatePicker = memo(
     useEffect(() => {
       if (pageWidth <= 0 || syncedWidth.current === pageWidth) return;
       syncedWidth.current = pageWidth;
+      setListLaidOut(false);
       scrollToMonth(monthIndex(visibleMonth), false);
     }, [pageWidth, visibleMonth, scrollToMonth]);
 
@@ -487,17 +494,37 @@ export const DatePicker = memo(
 
         <View onLayout={handlePagerLayout}>
           {pageWidth > 0 ? (
-            <FlatList
-              ref={listRef}
-              data={PAGES}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(page) => String(page)}
+            <>
+              {!listLaidOut && (
+                <View
+                  pointerEvents="none"
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={styles.pageFallback}
+                >
+                  {renderGrid(visibleMonth)}
+                </View>
+              )}
+              <FlatList
+                ref={listRef}
+                data={PAGES}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                onLayout={() => setListLaidOut(true)}
+                keyExtractor={(page) => String(page)}
               getItemLayout={(_, index) => ({ length: pageWidth, offset: pageWidth * index, index })}
               initialScrollIndex={currentPage}
+              // Only the visible month paints on open; neighbours stream in
+              // by batch. The defaults render 10 pages (420 cells) in one
+              // jolt, which saturates the JS thread right after opening.
+              initialNumToRender={1}
+              maxToRenderPerBatch={2}
               windowSize={3}
-              extraData={visibleMonth}
+              // No extraData: changing it at every settle made the list
+              // recompute its window and blank a frame. Pages re-render via
+              // the renderItem closure on the picker's own renders instead.
+              removeClippedSubviews={false}
               onMomentumScrollEnd={handlePageSettled}
               renderItem={({ item: page }) => {
                 const isCurrent = page === currentPage;
@@ -511,8 +538,9 @@ export const DatePicker = memo(
                     {renderGrid(fromPage(page))}
                   </View>
                 );
-              }}
-            />
+                }}
+              />
+            </>
           ) : (
             renderGrid(visibleMonth)
           )}

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { FieldError } from '@/components/ui/FieldError';
+import { PressableScale } from '@/components/ui/atoms/PressableScale';
 import { fontSize, fontWeight, radius, spacing, useColors } from '@/components/ui/theme';
 
 export interface OptionChip {
@@ -32,20 +33,20 @@ export function OptionChips({
           const selected = option.id === selectedId;
 
           return (
-            <Pressable
+            <PressableScale
               key={option.id}
+              scaleTo={0.97}
               onPress={() => onSelect(selected && allowDeselect ? '' : option.id)}
               accessibilityRole="button"
               accessibilityLabel={option.label}
               accessibilityState={{ selected }}
               hitSlop={2}
-              style={({ pressed }) => [
+              style={[
                 styles.chip,
                 {
                   backgroundColor: selected ? colors.primary : colors.inputBackground,
                   borderColor: error ? colors.errorText : colors.border,
                 },
-                pressed && styles.pressed,
               ]}
             >
               <Text
@@ -56,7 +57,7 @@ export function OptionChips({
               >
                 {option.label}
               </Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>
@@ -82,8 +83,5 @@ const styles = StyleSheet.create({
   chipText: {
     fontSize: fontSize.md,
     fontWeight: fontWeight.bold,
-  },
-  pressed: {
-    opacity: 0.85,
   },
 });

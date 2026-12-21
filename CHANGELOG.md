@@ -2,6 +2,20 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.3.7] - 2026-12-21
+
+### Añadido
+
+- El detalle de cuenta muestra un esqueleto de carga con la forma de la pantalla (encabezado, saldo, flujos e historial) en lugar del indicador circular, con colores del tema para modo claro y oscuro.
+
+### Cambiado
+
+- Todas las hojas se pueden cerrar arrastrando la pestaña superior hacia abajo, con seguimiento del dedo, cierre por velocidad o distancia y regreso con resorte si el arrastre fue corto; el desenfoque del fondo se desvanece en sincronía con la caída, igual que al tocar la X.
+- Los filtros del historial por tipo de movimiento comparten el indicador elástico de los controles segmentados, con viaje más lento y deformable y lavado de color por tipo; el filtro de fecha usa ícono de calendario y su hoja desenfoca el fondo de verdad.
+- Los chips de opción (cuentas en formularios) se encogen ligeramente al presionarlos y vuelven con resorte, en lugar de solo bajar la opacidad.
+- El calendario ya no parpadea al abrir ni satura al primer pintado: el mes visible se dibuja de inmediato y los vecinos entran por tandas.
+- Versión de la app actualizada a 3.3.7; `versionCode` se mantiene en 14.
+
 ## [3.3.6] - 2026-12-21
 
 ### Cambiado
