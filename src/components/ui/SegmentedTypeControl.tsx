@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
   View,
+  type LayoutChangeEvent,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -20,6 +21,7 @@ import {
   useColors,
   useReduceMotion,
 } from '@/components/ui/theme';
+import { useElasticIndicator, type SegmentFrame } from './hooks/useElasticIndicator';
 
 export interface SegmentedTypeOption<T extends string> {
   value: T;
@@ -47,6 +49,36 @@ export function SegmentedTypeControl<T extends string>({
 }: SegmentedTypeControlProps<T>) {
   const colors = useColors();
   const reduceMotion = useReduceMotion();
+  const [frames, setFrames] = useState<(SegmentFrame | null)[]>([]);
+
+  const index = options.findIndex((option) => option.value === value);
+
+  // Measured boxes, relative to the first segment (layout direction, so RTL
+  // travels the right way): the shared elastic indicator springs between them.
+  const normalizedFrames = useMemo<SegmentFrame[] | null>(() => {
+    if (options.length === 0 || frames.length < options.length) return null;
+    const boxes = frames.slice(0, options.length);
+    if (boxes.some((box) => !box)) return null;
+    const base = boxes[0]!.x;
+    return boxes.map((box) => ({ x: box!.x - base, width: box!.width }));
+  }, [frames, options.length]);
+
+  // Each option paints its own colour; the indicator's colour is interpolated
+  // along the travel, so income (green) turning into expense (red) washes
+  // through instead of popping.
+  const indicatorColors = useMemo(() => options.map((option) => option.color), [options]);
+
+  const indicator = useElasticIndicator(index, normalizedFrames, indicatorColors, reduceMotion);
+
+  const handleSegmentLayout = (segmentIndex: number) => (event: LayoutChangeEvent) => {
+    const { x, width } = event.nativeEvent.layout;
+    setFrames((current) => {
+      if (current[segmentIndex]?.x === x && current[segmentIndex]?.width === width) return current;
+      const next = [...current];
+      next[segmentIndex] = { x, width };
+      return next;
+    });
+  };
 
   return (
     <View
@@ -57,7 +89,10 @@ export function SegmentedTypeControl<T extends string>({
         style,
       ]}
     >
-      {options.map((option) => {
+      {indicator.visible && (
+        <Animated.View pointerEvents="none" style={[styles.indicator, indicator.style]} />
+      )}
+      {options.map((option, segmentIndex) => {
         const selected = option.value === value;
         const shortLabel = option.shortLabel ?? option.label;
         const expandedLabel = option.expandedLabel ?? shortLabel;
@@ -69,10 +104,12 @@ export function SegmentedTypeControl<T extends string>({
           <Animated.View
             key={option.value}
             layout={reduceMotion ? undefined : LinearTransition.duration(220)}
+            onLayout={handleSegmentLayout(segmentIndex)}
             style={[
               styles.segment,
               expanded && styles.segmentExpanded,
-              selected && { backgroundColor: option.color },
+              // Until the indicator is measured, the selected segment paints itself.
+              selected && !indicator.visible && { backgroundColor: option.color },
             ]}
           >
             <Pressable
@@ -112,6 +149,15 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
     borderRadius: radius.xl,
     overflow: 'hidden',
+  },
+  // The travelling pill: one shared indicator under every segment, anchored
+  // at the first segment and sprung between the measured boxes.
+  indicator: {
+    position: 'absolute',
+    top: spacing.xs,
+    bottom: spacing.xs,
+    start: spacing.xs,
+    borderRadius: radius.lg,
   },
   segment: {
     flex: 1,
