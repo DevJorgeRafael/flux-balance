@@ -6,6 +6,7 @@ import { DatePicker, type DateRange } from '@/components/ui/organisms/DatePicker
 import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
 import { spacing, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
+import { useDashboard } from '@/context/DashboardContext';
 
 interface DateRangeFilterSheetProps {
   visible: boolean;
@@ -22,6 +23,7 @@ export function DateRangeFilterSheet({
 }: DateRangeFilterSheetProps) {
   const colors = useColors();
   const { t, language } = useTranslation();
+  const { blurTarget } = useDashboard();
   const [draft, setDraft] = useState<DateRange | null>(range);
   const today = useMemo(() => new Date(), []);
 
@@ -29,6 +31,7 @@ export function DateRangeFilterSheet({
     <BottomSheetModal
       visible={visible}
       onClose={onClose}
+      blurTarget={blurTarget}
       maxHeight="90%"
       bottomPaddingExtra={16}
     >

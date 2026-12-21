@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -40,7 +40,12 @@ const CLOSE_EASING = Easing.bezier(0.4, 0, 1, 1);
 /** Drag-to-dismiss: a flick (velocity) or a pull (distance) both close it. */
 const DISMISS_DISTANCE = 110;
 const DISMISS_VELOCITY = 600;
-const OFFSCREEN_TRAVEL = 640;
+/**
+ * Far past the sheet's own height: the spring's slow tail (where every spring
+ * creeps asymptotically) then happens fully offscreen, so the exit never
+ * appears to stall near the bottom edge before the close takes over.
+ */
+const OFFSCREEN_TRAVEL = 1200;
 /** Upward drags meet friction instead of a hard wall. */
 const UPWARD_FRICTION = 0.35;
 
@@ -64,6 +69,21 @@ export function BottomSheetModal({
   const dragY = useSharedValue(0);
 
   const closeFromGesture = useCallback(() => onClose(), [onClose]);
+
+  // A drag-dismiss closes immediately, like the X: the backdrop fade and the
+  // sheet's own close run in parallel with the drag-out spring, instead of
+  // starting only when the spring lands (which left the screen dark for a
+  // beat after the sheet was already gone). If a parent ever refuses the
+  // close, the sheet springs back once the exit finishes offscreen.
+  const visibleRef = useRef(visible);
+  useEffect(() => {
+    visibleRef.current = visible;
+  }, [visible]);
+  const reconcileAfterDismiss = useCallback(() => {
+    if (visibleRef.current) {
+      dragY.set(withSpring(0, { duration: 300, dampingRatio: 0.8 }));
+    }
+  }, [dragY]);
 
   // A fresh open never inherits the last drag.
   useEffect(() => {
@@ -92,6 +112,7 @@ export function BottomSheetModal({
   // The handle is the drag seam: pulling it down follows the finger 1:1, a
   // flick (velocity) closes even from a short pull, and releasing short
   // springs back with the velocity it had. Reduced motion skips the gesture.
+  /* eslint-disable react-hooks/refs -- los callbacks del gesto son worklets: corren fuera del render */
   const dragGesture = Gesture.Pan()
     // Range form: activates on any downward move, and after 4px upward (the
     // upward travel then meets friction instead of a hard stop).
@@ -103,15 +124,19 @@ export function BottomSheetModal({
     .onEnd((event) => {
       const shouldDismiss = event.translationY > DISMISS_DISTANCE || event.velocityY > DISMISS_VELOCITY;
       if (shouldDismiss) {
+        // Close now, in sync with the backdrop fade; the spring keeps the
+        // finger's velocity so the exit never stalls at a seam.
+        scheduleOnRN(closeFromGesture);
         dragY.set(
           withSpring(OFFSCREEN_TRAVEL, { duration: 300, dampingRatio: 1, velocity: event.velocityY }, (finished) => {
-            if (finished) scheduleOnRN(closeFromGesture);
+            if (finished) scheduleOnRN(reconcileAfterDismiss);
           })
         );
       } else {
         dragY.set(withSpring(0, { duration: 300, dampingRatio: 0.8, velocity: event.velocityY }));
       }
     });
+  /* eslint-enable react-hooks/refs */
 
   useEffect(() => {
     const timeout = setTimeout(

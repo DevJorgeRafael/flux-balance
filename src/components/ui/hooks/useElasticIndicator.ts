@@ -21,6 +21,19 @@ export interface SegmentFrame {
   width: number;
 }
 
+/**
+ * Per-control tuning of the standard feel. The defaults are the app standard
+ * (tab-pill spring, subtle jelly); a control may travel slower and squash
+ * harder when its segments sit close together and the standard travel reads
+ * too quick to notice.
+ */
+export interface ElasticFeel {
+  duration?: number;
+  dampingRatio?: number;
+  stretch?: number;
+  squash?: number;
+}
+
 export interface ElasticIndicator {
   /** False until every segment has been measured (or nothing is selected). */
   visible: boolean;
@@ -45,7 +58,8 @@ export function useElasticIndicator(
   index: number,
   frames: SegmentFrame[] | null,
   colors: string[],
-  reduceMotion: boolean
+  reduceMotion: boolean,
+  feel?: ElasticFeel
 ): ElasticIndicator {
   const posX = useSharedValue(0);
   const posWidth = useSharedValue(0);
@@ -61,7 +75,11 @@ export function useElasticIndicator(
   // The effect re-runs only when the destination actually changes: parents
   // build fresh arrays each render, and a spring must not restart on those.
   const colorsKey = colors.join('|');
-  const signature = `${index}|${frames?.map((frame) => `${frame.x}:${frame.width}`).join(',') ?? ''}|${colorsKey}`;
+  const spring = {
+    duration: feel?.duration ?? ELASTIC_SPRING.duration,
+    dampingRatio: feel?.dampingRatio ?? ELASTIC_SPRING.dampingRatio,
+  };
+  const signature = `${index}|${frames?.map((frame) => `${frame.x}:${frame.width}`).join(',') ?? ''}|${colorsKey}|${spring.duration}|${spring.dampingRatio}`;
 
   useEffect(() => {
     if (!visible || !target) return;
@@ -79,9 +97,9 @@ export function useElasticIndicator(
       squeeze.set(1);
       squeeze.set(withSpring(0, ELASTIC_JELLY_SPRING));
     }
-    posX.set(withSpring(target.x, ELASTIC_SPRING));
-    posWidth.set(withSpring(target.width, ELASTIC_SPRING));
-    posIndex.set(withSpring(index, ELASTIC_SPRING));
+    posX.set(withSpring(target.x, spring));
+    posWidth.set(withSpring(target.width, spring));
+    posIndex.set(withSpring(index, spring));
     // The signature already encodes index, frames and colors.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
@@ -103,8 +121,8 @@ export function useElasticIndicator(
       ),
       transform: [
         { translateX: posX.get() },
-        { scaleX: 1 + ELASTIC_STRETCH * stretch },
-        { scaleY: 1 - ELASTIC_SQUASH * stretch },
+        { scaleX: 1 + (feel?.stretch ?? ELASTIC_STRETCH) * stretch },
+        { scaleY: 1 - (feel?.squash ?? ELASTIC_SQUASH) * stretch },
       ],
     };
   }, [colorsKey]);
