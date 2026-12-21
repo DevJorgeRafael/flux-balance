@@ -70,6 +70,14 @@ export default function CategoryListScreen() {
     });
   };
 
+  const handleDelete = (category: Category) => {
+    if (!type) return;
+    router.push({
+      pathname: '/settings/category-form',
+      params: { type, id: category.id, action: 'delete' },
+    });
+  };
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <ScreenHeader title={type ? title : t('categories')} />
@@ -102,6 +110,7 @@ export default function CategoryListScreen() {
                   key={category.id}
                   category={category}
                   onEdit={() => handleEdit(category)}
+                  onDelete={() => handleDelete(category)}
                 />
               ))
             )}

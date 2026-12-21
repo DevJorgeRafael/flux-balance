@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { DELETED_DEFAULT_CATEGORY_IDS_SETTING } from './categoryManagement';
 import { seedDefaultCategories } from './seedDefaultCategories';
 
 type ResetDatabase = Pick<
@@ -14,6 +15,7 @@ const CLEAR_FINANCIAL_DATA_SQL = `
   DELETE FROM accounts;
   DELETE FROM income_categories;
   DELETE FROM expense_categories;
+  DELETE FROM app_settings WHERE key = '${DELETED_DEFAULT_CATEGORY_IDS_SETTING}';
 `;
 
 export async function resetFinancialData(db: ResetDatabase): Promise<void> {

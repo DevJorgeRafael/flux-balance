@@ -162,6 +162,25 @@ test('borra datos financieros, conserva preferencias y restaura categorías por 
   });
 });
 
+test('el restablecimiento completo limpia la lápida y restaura las predeterminadas eliminadas', async () => {
+  const { raw, db } = createDatabase();
+  seedFinancialData(raw);
+
+  raw
+    .prepare('INSERT INTO app_settings (key, value) VALUES (?, ?)')
+    .run('deleted_default_category_ids', JSON.stringify(['cat_exp_other']));
+
+  await resetFinancialData(db);
+
+  assert.equal(
+    raw
+      .prepare("SELECT COUNT(*) AS count FROM expense_categories WHERE id = 'cat_exp_other'")
+      .get().count,
+    1
+  );
+  assert.equal(readSettings(raw).deleted_default_category_ids, undefined);
+});
+
 test('revierte toda la operación si falla la restauración de categorías', async () => {
   const { raw, db } = createDatabase();
   seedFinancialData(raw);
