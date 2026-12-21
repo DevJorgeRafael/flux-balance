@@ -133,11 +133,15 @@ function SegmentedControlInner<T extends string>({
   }, [frames, options.length]);
 
   // One colour for every segment: the raised fill (soft accent in dark,
-  // surface in light); the shadow stays on the indicator itself.
+  // surface in light); the shadow stays on the indicator itself. Keyed by
+  // length, not by the options array: callers rebuild it every render, and a
+  // fresh array per render would re-register the indicator's animated style
+  // mid-travel.
   const activeColor = theme.scheme === 'dark' ? theme.colors.primarySoft : theme.colors.surface;
+  const optionsLength = options.length;
   const indicatorColors = useMemo(
-    () => options.map(() => activeColor),
-    [options, activeColor]
+    () => Array.from({ length: optionsLength }, () => activeColor),
+    [optionsLength, activeColor]
   );
 
   const indicator = useElasticIndicator(index, normalizedFrames, indicatorColors, reduceMotion);

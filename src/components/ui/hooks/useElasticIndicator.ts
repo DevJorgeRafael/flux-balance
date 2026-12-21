@@ -60,7 +60,8 @@ export function useElasticIndicator(
 
   // The effect re-runs only when the destination actually changes: parents
   // build fresh arrays each render, and a spring must not restart on those.
-  const signature = `${index}|${frames?.map((frame) => `${frame.x}:${frame.width}`).join(',') ?? ''}|${colors.join('|')}`;
+  const colorsKey = colors.join('|');
+  const signature = `${index}|${frames?.map((frame) => `${frame.x}:${frame.width}`).join(',') ?? ''}|${colorsKey}`;
 
   useEffect(() => {
     if (!visible || !target) return;
@@ -85,18 +86,20 @@ export function useElasticIndicator(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
 
-  // interpolateColor needs at least two stops; a single colour is just itself.
-  const firstColor = colors[0] ?? 'transparent';
-  const colorStops = colors.length <= 1 ? [firstColor, firstColor] : colors;
-
+  // Stable deps on purpose: the style worklet must not re-register on every
+  // parent render (a view switch re-renders the whole screen while the pill
+  // travels, and re-registering mid-flight is the hitch). The key changes
+  // only when the colours themselves change.
   const style = useAnimatedStyle(() => {
     const stretch = squeeze.get();
+    // interpolateColor needs at least two stops; a single colour is itself.
+    const stops = colors.length <= 1 ? [colors[0] ?? 'transparent', colors[0] ?? 'transparent'] : colors;
     return {
       width: posWidth.get(),
       backgroundColor: interpolateColor(
         posIndex.get(),
-        colorStops.map((_, stopIndex) => stopIndex),
-        colorStops
+        stops.map((_, stopIndex) => stopIndex),
+        stops
       ),
       transform: [
         { translateX: posX.get() },
@@ -104,7 +107,7 @@ export function useElasticIndicator(
         { scaleY: 1 - ELASTIC_SQUASH * stretch },
       ],
     };
-  });
+  }, [colorsKey]);
 
   return { visible, style };
 }
