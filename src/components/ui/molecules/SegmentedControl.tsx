@@ -1,7 +1,6 @@
 import React, { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
-  Easing,
   I18nManager,
   Text,
   TouchableOpacity,
@@ -11,7 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { createStyles } from '../theme/createStyles';
-import { useAllowFontScaling, useTheme } from '../theme/UIProvider';
+import { useAllowFontScaling } from '../theme/UIProvider';
 import { useReduceMotion } from '../theme/useReduceMotion';
 
 export interface SegmentedControlOption<T extends string = string> {
@@ -42,6 +41,18 @@ const TRACK_PADDING = 4;
 const MIN_TOUCH = 44;
 const DISABLED_OPACITY = 0.5;
 const HIT_SLOP = { top: TRACK_PADDING, bottom: TRACK_PADDING };
+/**
+ * Same spring as the floating tab bar's pill (500 ms, damping ratio 0.74),
+ * written with the core Animated parameters: stiffness = (2π / 0.5 s)²,
+ * damping = ratio · 2 · √stiffness. The indicator arrives with a small
+ * overshoot instead of stopping flat.
+ */
+const INDICATOR_SPRING = { stiffness: 158, damping: 18.6, mass: 1, useNativeDriver: true } as const;
+/** Bouncier spring for the jelly: the same stiffness with a lower damping ratio. */
+const JELLY_SPRING = { stiffness: 158, damping: 11, mass: 1, useNativeDriver: true } as const;
+/** How much the indicator stretches across and squashes down while it travels. */
+const JELLY_STRETCH = 0.07;
+const JELLY_SQUASH = 0.06;
 
 const useStyles = createStyles((theme) => ({
   track: {
@@ -102,8 +113,10 @@ const useStyles = createStyles((theme) => ({
  * the soft accent fill. Fitts: every segment reaches 44pt.
  *
  * Continuity: the selection is one indicator that slides from the old segment
- * to the new one, so the eye follows the change instead of seeing one fill
- * vanish and another appear. With Reduce Motion it jumps.
+ * to the new one with the same spring as the tab bar's pill, stretching like
+ * jelly and settling with a small rebound, so the eye follows the change
+ * instead of seeing one fill vanish and another appear. With Reduce Motion it
+ * jumps.
  */
 function SegmentedControlInner<T extends string>({
   options,
@@ -114,11 +127,12 @@ function SegmentedControlInner<T extends string>({
   testID,
 }: SegmentedControlProps<T>) {
   const styles = useStyles();
-  const theme = useTheme();
   const allowFontScaling = useAllowFontScaling();
   const reduceMotion = useReduceMotion();
   const [trackWidth, setTrackWidth] = useState(0);
   const [offset] = useState(() => new Animated.Value(0));
+  // 0 = at rest, 1 = stretched. It springs back while the indicator slides.
+  const [squeeze] = useState(() => new Animated.Value(0));
   const placed = useRef(false);
 
   const index = options.findIndex((option) => option.value === value);
@@ -136,15 +150,18 @@ function SegmentedControlInner<T extends string>({
       offset.setValue(target);
       return;
     }
-    const animation = Animated.timing(offset, {
-      toValue: target,
-      duration: theme.tokens.duration.base,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    });
-    animation.start();
-    return () => animation.stop();
-  }, [target, showIndicator, reduceMotion, offset, theme.tokens.duration.base]);
+    // The indicator leaves stretched and springs back on the way: the slide
+    // and the jelly are two springs, so the shape settles after the position.
+    squeeze.setValue(1);
+    const slide = Animated.spring(offset, { toValue: target, ...INDICATOR_SPRING });
+    const jelly = Animated.spring(squeeze, { toValue: 0, ...JELLY_SPRING });
+    slide.start();
+    jelly.start();
+    return () => {
+      slide.stop();
+      jelly.stop();
+    };
+  }, [target, showIndicator, reduceMotion, offset, squeeze]);
 
   // A new width (rotation, resize) places the indicator without animating.
   const onLayout = (e: LayoutChangeEvent) => {
@@ -165,7 +182,24 @@ function SegmentedControlInner<T extends string>({
           style={[
             styles.indicator,
             styles.segmentActive,
-            { width: segmentWidth, transform: [{ translateX: offset }] },
+            {
+              width: segmentWidth,
+              transform: [
+                { translateX: offset },
+                {
+                  scaleX: squeeze.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [1, 1 + JELLY_STRETCH],
+                  }),
+                },
+                {
+                  scaleY: squeeze.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [1, 1 - JELLY_SQUASH],
+                  }),
+                },
+              ],
+            },
             activeDisabled && styles.segmentDisabled,
           ]}
         />

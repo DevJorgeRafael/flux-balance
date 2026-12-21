@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.3.6] - 2026-12-21
+
+### Cambiado
+
+- El calendario permite deslizar entre meses arrastrando con el dedo, igual que cualquier página en una app móvil; las flechas siguen disponibles y al llegar a un límite el mes rebota al último válido.
+- El selector de hora deja de parar en seco: el desplazamiento frena de forma progresiva y asienta en la fila con un resorte que conserva la velocidad del gesto, con un pequeño rebote al llegar.
+- La ventana central de los rodillos y el indicador de AM/PM se deforman como gelatina mientras viajan (se estiran en ancho y se comprimen en alto) y recuperan su forma al asentar, con el mismo resorte que la píldora de la barra inferior.
+- Versión de la app actualizada a 3.3.6; `versionCode` se mantiene en 14.
+
 ## [3.3.5] - 2026-12-19
 
 ### Corregido

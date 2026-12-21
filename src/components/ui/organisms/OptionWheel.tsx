@@ -11,9 +11,12 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { useAnimatedRef } from 'react-native-reanimated';
 import { createStyles } from '../theme/createStyles';
 import { useAllowFontScaling, useTheme } from '../theme/UIProvider';
 import { useReduceMotion } from '../atoms/Transition';
+import { useWheelSettle } from '../hooks/useWheelSettle';
+import { WheelWindow } from '../molecules/WheelWindow';
 
 /* eslint-disable react-hooks/refs -- Animated.event enlaza el scroll al valor animado en el hilo nativo. */
 
@@ -91,6 +94,8 @@ const SETTLE_DELAY = 100;
  * report the row under the finger and pull a strong fling back to it.
  */
 const FLING_VELOCITY = 0.15;
+/** Weight of the newest sample in the velocity estimate: recent ones matter more. */
+const VELOCITY_SMOOTHING = 0.5;
 /**
  * Rows toward each side that the interpolation distinguishes; further out,
  * all the same (`extrapolate: 'clamp'`). The three ranges are symmetric
@@ -159,16 +164,6 @@ const useStyles = createStyles((theme) => ({
   },
   viewport: { overflow: 'hidden' },
   disabled: { opacity: 0.5 },
-  // The center window: figure against the ground of options passing by.
-  window: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.primarySoft,
-  },
   row: { justifyContent: 'center', alignItems: 'center' },
   ghost: {
     position: 'absolute',
@@ -200,23 +195,29 @@ function nearestEnabled<T>(options: OptionWheelOption<T>[], index: number): numb
 /**
  * OptionWheel
  * Wheel picker: the options pass through a fixed window and the one left in
- * the center is the selected one. The scroll snaps to the row height, so
- * lifting the finger anywhere always leaves one option centered, never half.
+ * the center is the selected one. The scroll always lands on the row height,
+ * so lifting the finger anywhere leaves one option centered, never half: the
+ * fling decays naturally and a spring, keeping its speed, finishes the landing
+ * with a small rebound instead of the native snap stopping dead at its target.
  *
  * Gestalt, figure and ground: what marks the selection isn't a style on the
  * row —which would travel with it— but a still window on top of the list. The
  * figure stays, the ground moves, and that is why the wheel reads without
  * reading: the place signals, not the color. And common fate: all rows shrink
  * and tilt by the same law relative to the center, so they are perceived as a
- * rigid surface that turns and not as N rows animating on their own.
+ * rigid surface that turns and not as N rows animating on their own. The
+ * window shares that fate: while the wheel is between two rows it stretches
+ * across and squashes down, and it settles back exactly when a row lands.
  *
  * Scale, opacity and tilt come from interpolating the scroll's
  * `contentOffset`, not from React state: they are computed on the native
  * thread (`useNativeDriver`) and the JS thread only takes part once the wheel
- * has stopped, to report what was selected. With "reduce motion" on, the tilt
- * is turned off and the size stays, since it is information, not decoration.
+ * has stopped, to report what was selected. The landing spring runs on the UI
+ * thread too (`scrollTo` driven by a shared value). With "reduce motion" on,
+ * the tilt is turned off, the size stays (it is information, not decoration)
+ * and the wheel jumps to the row.
  *
- * `disabled` on an option can't keep the snap from centering it, so the
+ * `disabled` on an option can't keep the scroll from centering it, so the
  * wheel centers it and moves on its own to the nearest enabled one. With no
  * selected value there is no window either: an empty wheel must not look
  * chosen.
@@ -244,7 +245,7 @@ export function OptionWheel<T extends string | number>({
   const allowFontScaling = useAllowFontScaling();
   const reduceMotion = useReduceMotion();
 
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scrollRef = useAnimatedRef<ComponentRef<typeof ScrollView>>();
   const [scrollY] = useState(() => new Animated.Value(0));
   // The first positioning isn't animated: the wheel has to appear already
   // set at its value, not traveling to it.
@@ -252,6 +253,13 @@ export function OptionWheel<T extends string | number>({
   const lastOffset = useRef(0);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didLayout = useRef(false);
+  // Last sampled offset and time, to estimate the speed with which the finger
+  // leaves and hand it to the landing spring.
+  const sample = useRef({ y: 0, t: 0 });
+  const speed = useRef(0);
+  // Whether a native fling is still gliding: the fallback timer must not land
+  // a row while it runs.
+  const momentum = useRef(false);
 
   // Always odd: with an even number there is no center row to line up with
   // the window, and the snap would leave the selection between two rows.
@@ -278,8 +286,40 @@ export function OptionWheel<T extends string | number>({
       // path, so forcing it there would fight the animation.
       if (!animated) scrollY.setValue(y);
     },
-    [itemHeight, scrollY]
+    [itemHeight, scrollY, scrollRef]
   );
+
+  const reportSelection = useCallback(
+    (index: number) => {
+      const option = options[index];
+      if (!option || option.value === selectedValue) return;
+      onSelect(option.value);
+    },
+    [options, selectedValue, onSelect]
+  );
+
+  const jumpToOffset = useCallback(
+    (targetY: number) => {
+      scrollRef.current?.scrollTo({ y: targetY, animated: false });
+      scrollY.setValue(targetY);
+      lastOffset.current = targetY;
+    },
+    [scrollRef, scrollY]
+  );
+
+  const readOffset = useCallback(() => lastOffset.current, []);
+  const readSpeed = useCallback(() => speed.current, []);
+
+  // The landing spring: it takes over from the fling's natural decay and keeps
+  // its speed, so the wheel never stops dead mid-motion.
+  const { settleTo, cancelSettle } = useWheelSettle({
+    scrollRef,
+    reduceMotion,
+    currentOffset: readOffset,
+    currentSpeed: readSpeed,
+    onJump: jumpToOffset,
+    onLanded: reportSelection,
+  });
 
   useEffect(() => {
     if (selectedIndex < 0) return;
@@ -288,36 +328,10 @@ export function OptionWheel<T extends string | number>({
     // or the value changed from outside) centre it.
     const target = selectedIndex * itemHeight;
     if (settled.current && Math.abs(lastOffset.current - target) < 1) return;
-    scrollToIndex(selectedIndex, settled.current && !reduceMotion);
+    if (settled.current && !reduceMotion) settleTo(target);
+    else scrollToIndex(selectedIndex, false);
     settled.current = true;
-  }, [selectedIndex, scrollToIndex, reduceMotion, itemHeight]);
-
-  /**
-   * Runs once the wheel is quiet, not when the finger lifts: a fling still has
-   * momentum then, and snapping at that moment cancels it and pulls the wheel
-   * back. `onMomentumScrollEnd` is the real signal; the fallback timer in
-   * `onScrollEndDrag` covers the drags that settle without momentum (and iOS
-   * not firing it for a short drag). Re-entering with the same index is
-   * harmless because it only reports when it changes.
-   */
-  const commitAt = useCallback(
-    (offsetY: number) => {
-      const raw = Math.round(offsetY / itemHeight);
-      const clamped = Math.min(Math.max(raw, 0), options.length - 1);
-      const landed = options[clamped];
-      if (!landed) return;
-      const target = landed.disabled ? nearestEnabled(options, clamped) : clamped;
-      const option = options[target];
-      // With no enabled options there is nowhere to stop: the wheel stays where
-      // it was left and reports nothing.
-      if (!option) return;
-      // The native snap has already centred the row. Only a disabled row
-      // needs a second, animated move to the nearest enabled one.
-      if (target !== clamped) scrollToIndex(target, true);
-      if (option.value !== selectedValue) onSelect(option.value);
-    },
-    [options, itemHeight, selectedValue, onSelect, scrollToIndex]
-  );
+  }, [selectedIndex, scrollToIndex, settleTo, reduceMotion, itemHeight]);
 
   const clearSettleTimer = useCallback(() => {
     if (settleTimer.current !== null) {
@@ -326,10 +340,37 @@ export function OptionWheel<T extends string | number>({
     }
   }, []);
 
+  /**
+   * Runs once the wheel is quiet, not when the finger lifts: a fling still has
+   * momentum then, and settling at that moment cancels it and pulls the wheel
+   * back. `onMomentumScrollEnd` is the real signal; the fallback timer in
+   * `onScrollEndDrag` covers the drags that settle without momentum (and iOS
+   * not firing it for a short drag). Re-entering with the same index is
+   * harmless because it only reports when it changes.
+   */
+  const commitAt = useCallback(
+    (offsetY: number) => {
+      clearSettleTimer();
+      const raw = Math.round(offsetY / itemHeight);
+      const clamped = Math.min(Math.max(raw, 0), options.length - 1);
+      const landed = options[clamped];
+      if (!landed) return;
+      const target = landed.disabled ? nearestEnabled(options, clamped) : clamped;
+      // With no enabled options there is nowhere to stop: the wheel stays where
+      // it was left and reports nothing.
+      if (target < 0) return;
+      settleTo(target * itemHeight, target);
+    },
+    [options, itemHeight, settleTo, clearSettleTimer]
+  );
+
   const scheduleCommit = useCallback(() => {
     clearSettleTimer();
     settleTimer.current = setTimeout(() => {
       settleTimer.current = null;
+      // A fling is still gliding: its own end event commits, and landing now
+      // would fight the momentum.
+      if (momentum.current) return;
       commitAt(lastOffset.current);
     }, SETTLE_DELAY);
   }, [clearSettleTimer, commitAt]);
@@ -338,7 +379,16 @@ export function OptionWheel<T extends string | number>({
 
   const onScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      lastOffset.current = event.nativeEvent.contentOffset.y;
+      const y = event.nativeEvent.contentOffset.y;
+      const t = Date.now();
+      const dt = t - sample.current.t;
+      if (dt > 0) {
+        // px/ms, smoothed: one janky frame shouldn't set the spring's speed.
+        const instant = (y - sample.current.y) / dt;
+        speed.current = speed.current * (1 - VELOCITY_SMOOTHING) + instant * VELOCITY_SMOOTHING;
+      }
+      sample.current = { y, t };
+      lastOffset.current = y;
       // The fallback only exists while the wheel settles without momentum (a
       // slow drag with no fling). A fling cancels it in
       // `onMomentumScrollBegin`, so this can never report a row mid-flight.
@@ -349,16 +399,33 @@ export function OptionWheel<T extends string | number>({
 
   const onScrollBeginDrag = useCallback(() => {
     clearSettleTimer();
-  }, [clearSettleTimer]);
+    cancelSettle();
+    // A touch ends whatever momentum was running.
+    momentum.current = false;
+    // A new gesture starts a new speed sample: the old one belongs to a fling
+    // that is already over.
+    sample.current = { y: lastOffset.current, t: Date.now() };
+    speed.current = 0;
+  }, [clearSettleTimer, cancelSettle]);
+
+  /**
+   * A touch takes the wheel back from the spring. If it doesn't become a drag
+   * (a tap), the landing resumes after the quiet time; a drag clears it.
+   */
+  const takeWheelBack = useCallback(() => {
+    cancelSettle();
+    const row = lastOffset.current / itemHeight;
+    if (Math.abs(row - Math.round(row)) * itemHeight > 1) scheduleCommit();
+  }, [cancelSettle, itemHeight, scheduleCommit]);
 
   const onScrollEndDrag = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       lastOffset.current = event.nativeEvent.contentOffset.y;
       // A fast lift becomes a fling. `onMomentumScrollBegin` cancels this
-      // timer, but if the JS thread is busy it can fire first, report the row
-      // the finger left, and the parent scrolls back to it. On Android the
-      // native momentum events are reliable, so only slow lifts need the
-      // fallback; iOS still arms it because it sometimes skips them.
+      // timer, but if the JS thread is busy it can fire first and land a row
+      // mid-flight. On Android the native momentum events are reliable, so
+      // only slow lifts need the fallback; iOS still arms it because it
+      // sometimes skips them.
       const velocity = Math.abs(event.nativeEvent.velocity?.y ?? 0);
       if (Platform.OS !== 'android' || velocity < FLING_VELOCITY) scheduleCommit();
     },
@@ -366,13 +433,15 @@ export function OptionWheel<T extends string | number>({
   );
 
   const onMomentumScrollBegin = useCallback(() => {
-    // From here on the wheel is gliding: reporting a row now would make the
-    // parent scroll back to it and stop the fling in the middle.
+    // From here on the wheel is gliding: landing a row now would fight the
+    // fling, so the fallback timer stands down and the end event commits.
+    momentum.current = true;
     clearSettleTimer();
   }, [clearSettleTimer]);
 
   const onMomentumScrollEnd = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      momentum.current = false;
       clearSettleTimer();
       commitAt(event.nativeEvent.contentOffset.y);
     },
@@ -439,9 +508,14 @@ export function OptionWheel<T extends string | number>({
         testID={testID && `${testID}-viewport`}
       >
         {variant === 'window' && selectedIndex >= 0 && (
-          <View
-            pointerEvents="none"
-            style={[styles.window, { top: padding, height: itemHeight, borderRadius: theme.tokens.radius.sm }]}
+          <WheelWindow
+            scrollY={scrollY}
+            optionCount={options.length}
+            itemHeight={itemHeight}
+            top={padding}
+            height={itemHeight}
+            borderRadius={theme.tokens.radius.sm}
+            reduceMotion={reduceMotion}
             testID={testID && `${testID}-window`}
           />
         )}
@@ -452,10 +526,9 @@ export function OptionWheel<T extends string | number>({
           scrollEnabled={!disabled}
           nestedScrollEnabled
           showsVerticalScrollIndicator={false}
-          snapToInterval={itemHeight}
-          decelerationRate={Platform.OS === 'android' ? 0.995 : 'normal'}
           scrollEventThrottle={16}
           contentContainerStyle={{ paddingVertical: padding }}
+          onTouchStart={takeWheelBack}
           onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
             useNativeDriver: true,
             listener: onScroll,
