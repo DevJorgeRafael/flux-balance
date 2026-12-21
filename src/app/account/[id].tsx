@@ -6,7 +6,6 @@ import {
   ScrollView,
   Pressable,
   RefreshControl,
-  ActivityIndicator,
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
@@ -21,6 +20,7 @@ import { Transaction } from '@/core/models/transaction';
 import { AccountDetailHero } from '@/components/accounts/AccountDetailHero';
 import { AccountProjectionCard } from '@/components/accounts/AccountProjectionCard';
 import { AccountTransactionsList } from '@/components/accounts/AccountTransactionsList';
+import { AccountDetailSkeleton } from '@/components/accounts/AccountDetailSkeleton';
 import { AccountDeleteButton } from '@/components/accounts/AccountDeleteButton';
 import { useDashboard } from '@/context/DashboardContext';
 
@@ -87,11 +87,7 @@ export default function AccountDetailScreen() {
     .reduce((sum, t) => sum + t.totalAmount, 0);
 
   if (isLoading) {
-    return (
-      <View style={[styles.centered, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <AccountDetailSkeleton />;
   }
 
   if (!account) {
