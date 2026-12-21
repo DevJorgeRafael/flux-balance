@@ -1,7 +1,5 @@
-import React, { memo, useEffect, useRef, useState, type ReactNode } from 'react';
+import React, { memo, useMemo, useState, type ReactNode } from 'react';
 import {
-  Animated,
-  I18nManager,
   Text,
   TouchableOpacity,
   View,
@@ -9,9 +7,11 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { createStyles } from '../theme/createStyles';
-import { useAllowFontScaling } from '../theme/UIProvider';
+import { useAllowFontScaling, useTheme } from '../theme/UIProvider';
 import { useReduceMotion } from '../theme/useReduceMotion';
+import { useElasticIndicator, type SegmentFrame } from '../hooks/useElasticIndicator';
 
 export interface SegmentedControlOption<T extends string = string> {
   value: T;
@@ -41,18 +41,6 @@ const TRACK_PADDING = 4;
 const MIN_TOUCH = 44;
 const DISABLED_OPACITY = 0.5;
 const HIT_SLOP = { top: TRACK_PADDING, bottom: TRACK_PADDING };
-/**
- * Same spring as the floating tab bar's pill (500 ms, damping ratio 0.74),
- * written with the core Animated parameters: stiffness = (2π / 0.5 s)²,
- * damping = ratio · 2 · √stiffness. The indicator arrives with a small
- * overshoot instead of stopping flat.
- */
-const INDICATOR_SPRING = { stiffness: 158, damping: 18.6, mass: 1, useNativeDriver: true } as const;
-/** Bouncier spring for the jelly: the same stiffness with a lower damping ratio. */
-const JELLY_SPRING = { stiffness: 158, damping: 11, mass: 1, useNativeDriver: true } as const;
-/** How much the indicator stretches across and squashes down while it travels. */
-const JELLY_STRETCH = 0.07;
-const JELLY_SQUASH = 0.06;
 
 const useStyles = createStyles((theme) => ({
   track: {
@@ -113,10 +101,10 @@ const useStyles = createStyles((theme) => ({
  * the soft accent fill. Fitts: every segment reaches 44pt.
  *
  * Continuity: the selection is one indicator that slides from the old segment
- * to the new one with the same spring as the tab bar's pill, stretching like
- * jelly and settling with a small rebound, so the eye follows the change
- * instead of seeing one fill vanish and another appear. With Reduce Motion it
- * jumps.
+ * to the new one with the app's elastic standard (see `useElasticIndicator`):
+ * the same spring as the tab bar's pill, stretching like jelly and settling
+ * with a small rebound, so the eye follows the change instead of seeing one
+ * fill vanish and another appear. With Reduce Motion it jumps.
  */
 function SegmentedControlInner<T extends string>({
   options,
@@ -127,92 +115,69 @@ function SegmentedControlInner<T extends string>({
   testID,
 }: SegmentedControlProps<T>) {
   const styles = useStyles();
+  const theme = useTheme();
   const allowFontScaling = useAllowFontScaling();
   const reduceMotion = useReduceMotion();
-  const [trackWidth, setTrackWidth] = useState(0);
-  const [offset] = useState(() => new Animated.Value(0));
-  // 0 = at rest, 1 = stretched. It springs back while the indicator slides.
-  const [squeeze] = useState(() => new Animated.Value(0));
-  const placed = useRef(false);
+  const [frames, setFrames] = useState<(SegmentFrame | null)[]>([]);
 
   const index = options.findIndex((option) => option.value === value);
-  const segmentWidth = trackWidth > 0 && options.length > 0 ? (trackWidth - TRACK_PADDING * 2) / options.length : 0;
-  const showIndicator = segmentWidth > 0 && index >= 0;
-  // transform isn't mirrored in RTL: the indicator starts at the right edge
-  // (`start`), so it moves left.
-  const target = index * segmentWidth * (I18nManager.isRTL ? -1 : 1);
 
-  useEffect(() => {
-    if (!showIndicator) return;
-    // First placement (and Reduce Motion) jumps; only a change of value slides.
-    if (!placed.current || reduceMotion) {
-      placed.current = true;
-      offset.setValue(target);
-      return;
-    }
-    // The indicator leaves stretched and springs back on the way: the slide
-    // and the jelly are two springs, so the shape settles after the position.
-    squeeze.setValue(1);
-    const slide = Animated.spring(offset, { toValue: target, ...INDICATOR_SPRING });
-    const jelly = Animated.spring(squeeze, { toValue: 0, ...JELLY_SPRING });
-    slide.start();
-    jelly.start();
-    return () => {
-      slide.stop();
-      jelly.stop();
-    };
-  }, [target, showIndicator, reduceMotion, offset, squeeze]);
+  // Measured boxes, relative to the first segment: the indicator anchors there
+  // and springs between them, in whichever direction the layout runs (RTL too).
+  const normalizedFrames = useMemo<SegmentFrame[] | null>(() => {
+    if (options.length === 0 || frames.length < options.length) return null;
+    const boxes = frames.slice(0, options.length);
+    if (boxes.some((box) => !box)) return null;
+    const base = boxes[0]!.x;
+    return boxes.map((box) => ({ x: box!.x - base, width: box!.width }));
+  }, [frames, options.length]);
 
-  // A new width (rotation, resize) places the indicator without animating.
-  const onLayout = (e: LayoutChangeEvent) => {
-    const width = e.nativeEvent.layout.width;
-    if (width === trackWidth) return;
-    placed.current = false;
-    setTrackWidth(width);
+  // One colour for every segment: the raised fill (soft accent in dark,
+  // surface in light); the shadow stays on the indicator itself.
+  const activeColor = theme.scheme === 'dark' ? theme.colors.primarySoft : theme.colors.surface;
+  const indicatorColors = useMemo(
+    () => options.map(() => activeColor),
+    [options, activeColor]
+  );
+
+  const indicator = useElasticIndicator(index, normalizedFrames, indicatorColors, reduceMotion);
+
+  const handleSegmentLayout = (segmentIndex: number) => (event: LayoutChangeEvent) => {
+    const { x, width } = event.nativeEvent.layout;
+    setFrames((current) => {
+      if (current[segmentIndex]?.x === x && current[segmentIndex]?.width === width) return current;
+      const next = [...current];
+      next[segmentIndex] = { x, width };
+      return next;
+    });
   };
 
   const activeDisabled = disabled || !!options[index]?.disabled;
 
   return (
-    <View style={[styles.track, style]} accessibilityRole="radiogroup" testID={testID} onLayout={onLayout}>
-      {showIndicator && (
+    <View style={[styles.track, style]} accessibilityRole="radiogroup" testID={testID}>
+      {indicator.visible && (
         <Animated.View
           pointerEvents="none"
           testID={testID && `${testID}-indicator`}
           style={[
             styles.indicator,
             styles.segmentActive,
-            {
-              width: segmentWidth,
-              transform: [
-                { translateX: offset },
-                {
-                  scaleX: squeeze.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [1, 1 + JELLY_STRETCH],
-                  }),
-                },
-                {
-                  scaleY: squeeze.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [1, 1 - JELLY_SQUASH],
-                  }),
-                },
-              ],
-            },
             activeDisabled && styles.segmentDisabled,
+            indicator.style,
           ]}
         />
       )}
-      {options.map((option) => {
+      {options.map((option, segmentIndex) => {
         const active = option.value === value;
         const isDisabled = disabled || !!option.disabled;
         return (
           <TouchableOpacity
             key={option.value}
+            onLayout={handleSegmentLayout(segmentIndex)}
             style={[
               styles.segment,
-              active && !showIndicator && styles.segmentActive,
+              active && !indicator.visible && styles.segmentActive,
               isDisabled && styles.segmentDisabled,
             ]}
             onPress={() => {
