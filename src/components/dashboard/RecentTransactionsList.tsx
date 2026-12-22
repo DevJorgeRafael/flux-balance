@@ -15,7 +15,7 @@ import Receipt from 'lucide-react-native/icons/receipt';
 import Animated, { Keyframe } from 'react-native-reanimated';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { Transaction } from '@/core/models/transaction';
-import { radius, spacing, useColors, useThemeMode } from '@/components/ui/theme';
+import { fontSize, radius, spacing, useColors, useThemeMode } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/atoms/Button';
 import { EmptyState } from '@/components/ui/organisms/EmptyState';
@@ -170,6 +170,15 @@ export function RecentTransactionsList({
               showCurrency: false,
               hidden: !isBalanceVisible,
             });
+            const balanceAfterLabel =
+              tx.balanceAfter !== undefined
+                ? t('balanceAfter', {
+                    amount: format(tx.balanceAfter, {
+                      showCurrency: false,
+                      hidden: !isBalanceVisible,
+                    }),
+                  })
+                : null;
 
             return (
               <Animated.View
@@ -194,7 +203,7 @@ export function RecentTransactionsList({
                     });
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`${title}: ${amountLabel}`}
+                  accessibilityLabel={`${title}: ${amountLabel}${balanceAfterLabel ? ` • ${balanceAfterLabel}` : ''}`}
                 >
                   <View
                     style={[
@@ -216,6 +225,14 @@ export function RecentTransactionsList({
                     <Text style={[styles.transactionMeta, { color: colors.textLight }]}>
                       {tx.splits?.[0]?.accountName ?? t('account')} • {dateFormatted}
                     </Text>
+                    {balanceAfterLabel ? (
+                      <Text
+                        style={[styles.transactionBalanceAfter, { color: colors.textLight }]}
+                        numberOfLines={1}
+                      >
+                        {balanceAfterLabel}
+                      </Text>
+                    ) : null}
                   </View>
 
                   <Text
@@ -329,6 +346,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
     marginTop: 3,
+  },
+  transactionBalanceAfter: {
+    fontSize: fontSize.xs,
+    fontWeight: '600',
+    marginTop: spacing.xxs,
   },
   transactionValue: {
     fontSize: 16,

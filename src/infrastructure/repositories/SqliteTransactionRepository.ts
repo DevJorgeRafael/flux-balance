@@ -23,7 +23,7 @@ import {
 } from '@/core/services/transaction-edit';
 import { getDatabase } from '../database/db';
 import {
-  getBalanceAfterByTransaction,
+  getBalanceAfterForTransactions,
   recomputeAccountRunningBalances,
 } from '../database/runningBalances';
 
@@ -149,11 +149,14 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       });
     }
 
-    // El saldo residual solo tiene sentido en el contexto de una cuenta: sin
-    // filtro de cuenta un movimiento puede tocar varias y no hay un único valor.
-    const balanceAfterByTx = filter?.accountId
-      ? await getBalanceAfterByTransaction(db, filter.accountId, txIds)
-      : new Map<string, number>();
+    // El saldo residual pertenece a una cuenta: con filtro es esa; sin filtro
+    // (listas generales como el inicio) es la primera cuenta del movimiento,
+    // la misma que esas listas muestran en el subtítulo de la fila.
+    const balanceAfterByTx = await getBalanceAfterForTransactions(db, txIds);
+    const balanceAfterFor = (tx: TransactionRow) => {
+      const shownAccountId = filter?.accountId ?? splitsByTx[tx.id]?.[0]?.accountId;
+      return shownAccountId ? balanceAfterByTx.get(tx.id)?.get(shownAccountId) : undefined;
+    };
 
     return txRows.map((tx) => ({
       id: tx.id,
@@ -163,7 +166,7 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       date: tx.date,
       createdAt: tx.created_at,
       splits: splitsByTx[tx.id] ?? [],
-      balanceAfter: balanceAfterByTx.get(tx.id),
+      balanceAfter: balanceAfterFor(tx),
     }));
   }
 

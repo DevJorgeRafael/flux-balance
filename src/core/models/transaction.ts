@@ -23,9 +23,9 @@ export interface Transaction {
   createdAt: string;
   splits: TransactionSplit[];
   /**
-   * Saldo residual de la cuenta consultada tras este movimiento. Solo se
-   * hidrata cuando el movimiento se lee filtrado por una cuenta; sin filtro
-   * de cuenta es ambiguo (una transferencia toca dos cuentas).
+   * Saldo residual tras este movimiento de la cuenta mostrada: la filtrada en
+   * lecturas por cuenta, o la primera cuenta del movimiento en lecturas
+   * generales (la que nombran las listas del inicio).
    */
   balanceAfter?: number;
 }

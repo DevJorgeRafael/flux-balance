@@ -211,26 +211,50 @@ export async function recomputeAccountRunningBalances(
   }
 }
 
+/** Lee los residuales de un conjunto de movimientos (mapa transaction_id → cuenta → saldo). */
+export async function getBalanceAfterForTransactions(
+  db: RunningBalanceDatabase,
+  transactionIds: readonly string[]
+): Promise<Map<string, Map<string, number>>> {
+  const result = new Map<string, Map<string, number>>();
+  if (transactionIds.length === 0) return result;
+
+  await ensureRunningBalanceTable(db);
+
+  const rows = await db.getAllAsync<{
+    transaction_id: string;
+    account_id: string;
+    balance_after: number;
+  }>(
+    `SELECT transaction_id, account_id, balance_after
+     FROM transaction_account_balances
+     WHERE transaction_id IN (SELECT value FROM json_each(?))`,
+    [JSON.stringify(transactionIds)]
+  );
+  for (const row of rows) {
+    let byAccount = result.get(row.transaction_id);
+    if (!byAccount) {
+      byAccount = new Map<string, number>();
+      result.set(row.transaction_id, byAccount);
+    }
+    byAccount.set(row.account_id, row.balance_after);
+  }
+  return result;
+}
+
 /** Lee los residuales de una cuenta para un conjunto de movimientos (mapa transaction_id → saldo). */
 export async function getBalanceAfterByTransaction(
   db: RunningBalanceDatabase,
   accountId: string,
   transactionIds: readonly string[]
 ): Promise<Map<string, number>> {
+  const byTransaction = await getBalanceAfterForTransactions(db, transactionIds);
   const result = new Map<string, number>();
-  if (transactionIds.length === 0) return result;
-
-  await ensureRunningBalanceTable(db);
-
-  const rows = await db.getAllAsync<{ transaction_id: string; balance_after: number }>(
-    `SELECT transaction_id, balance_after
-     FROM transaction_account_balances
-     WHERE account_id = ?
-       AND transaction_id IN (SELECT value FROM json_each(?))`,
-    [accountId, JSON.stringify(transactionIds)]
-  );
-  for (const row of rows) {
-    result.set(row.transaction_id, row.balance_after);
+  for (const [transactionId, byAccount] of byTransaction) {
+    const balanceAfter = byAccount.get(accountId);
+    if (balanceAfter !== undefined) {
+      result.set(transactionId, balanceAfter);
+    }
   }
   return result;
 }

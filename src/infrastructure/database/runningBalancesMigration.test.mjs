@@ -222,6 +222,28 @@ test('el repositorio mantiene el residual al crear con fecha pasada, editar y bo
   assert.equal(residuals.has(`${income.id}:acc_r`), false);
   assert.equal(residuals.get(`${expense.id}:acc_r`), 25);
 
+  // Sin filtro de cuenta (como el inicio), el residual es el de la primera
+  // cuenta del movimiento: la que la fila muestra en su subtítulo.
+  const unfiltered = await repository.getAll({});
+  assert.equal(unfiltered.find((tx) => tx.id === expense.id)?.balanceAfter, 25);
+
+  insertAccount(raw, 'acc_s', 'CHECKING', 100);
+  const transfer = await repository.createWithSplits({
+    type: 'TRANSFER',
+    totalAmount: 10,
+    date: '2026-12-03',
+    splits: [
+      { accountId: 'acc_r', categoryId: 'cat_test', amount: 10 },
+      { accountId: 'acc_s', categoryId: 'cat_test', amount: 10 },
+    ],
+  });
+
+  const homeList = await repository.getAll({});
+  assert.equal(homeList.find((tx) => tx.id === transfer.id)?.balanceAfter, 15);
+
+  const destinationList = await repository.getAll({ accountId: 'acc_s' });
+  assert.equal(destinationList.find((tx) => tx.id === transfer.id)?.balanceAfter, 110);
+
   const account = raw.prepare('SELECT balance FROM accounts WHERE id = ?').get('acc_r');
-  assert.equal(account.balance, 25);
+  assert.equal(account.balance, 15);
 });
