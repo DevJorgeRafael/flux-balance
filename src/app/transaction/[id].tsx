@@ -11,7 +11,7 @@ import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
 import Pencil from 'lucide-react-native/icons/pencil';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { showUndoToast } from '@/components/ui/alert/appUndoToast';
-import { hapticDestructive, hapticSuccess } from '@/components/ui/feedback/haptics';
+import { playDestructiveSound, playSuccessSound } from '@/components/ui/feedback/sounds';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -79,7 +79,7 @@ export default function TransactionDetailScreen() {
     if (!id || !transaction || isDeleting) return;
 
     const snapshot = transactionToCreateDTO(transaction);
-    hapticDestructive();
+    playDestructiveSound();
 
     try {
       setIsDeleting(true);
@@ -93,7 +93,7 @@ export default function TransactionDetailScreen() {
           try {
             await transactionRepo.createWithSplits(snapshot);
             refreshData();
-            hapticSuccess();
+            playSuccessSound();
           } catch (err) {
             console.error('Error restaurando el movimiento:', err);
             void appAlert({

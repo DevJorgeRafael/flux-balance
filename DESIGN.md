@@ -165,7 +165,7 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 
 - **Al eliminar un solo movimiento no hay confirmación: se borra al instante y aparece una mini-notificación global con «Deshacer» (~5 s) que restaura la copia completa, saldos incluidos; el temporizador se pausa con la app en segundo plano y arrastrar hacia abajo confirma ya. Los borrados en cascada (cuenta, categoría con movimientos, restablecer datos) mantienen su confirmación.**
   Why: el undo elimina la fricción del diálogo en la acción más frecuente sin riesgos (la copia se restaura entera), mientras que un borrado masivo no se puede deshacer con una copia simple.
-  <!-- 2026-12-21: feedback háptico y mini-notificaciones con deshacer -->
+  <!-- 2026-12-21: feedback con sonido y mini-notificaciones con deshacer -->
 
 - **Los diálogos de confirmación apilan la acción principal o destructiva a ancho completo sobre la acción secundaria, alinean ícono y título en una sola fila, usan la misma separación entre encabezado, texto y acciones, y dibujan el botón secundario con borde sobre fondo transparente.**
   Why: dos botones con distinta importancia no deben verse igual; el usuario pidió diferenciar claramente confirmar de cancelar.

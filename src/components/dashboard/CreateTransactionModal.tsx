@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { appAlert } from '@/components/ui/alert/appAlert';
-import { hapticSuccess } from '@/components/ui/feedback/haptics';
+import { playSuccessSound } from '@/components/ui/feedback/sounds';
 import { Button } from '@/components/ui/atoms/Button';
 import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
 import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
@@ -337,7 +337,7 @@ export function CreateTransactionModal({
         await transactionRepo.createWithSplits(transfer.draft);
         resetForm();
         await clearTransactionDraft();
-        hapticSuccess();
+        playSuccessSound();
         onClose();
         onTransactionCreated();
       } catch (err: unknown) {
@@ -393,7 +393,7 @@ export function CreateTransactionModal({
 
       resetForm();
       await clearTransactionDraft();
-      hapticSuccess();
+      playSuccessSound();
       onClose();
       onTransactionCreated();
     } catch (err: unknown) {
