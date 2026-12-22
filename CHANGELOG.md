@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.6.1] - 2026-12-22
+
+### Cambiado
+
+- El carrusel de cuentas del inicio comparte un esqueleto de 3 filas con alto de fila superior reservado, para que el nombre y el saldo queden siempre a la misma altura entre cards: el tipo se muestra específico («Corriente», «Flexible» o «Plazo fijo», los mismos nombres del selector de creación) y a la derecha va un único badge con solo el porcentaje, sin las letras «TNA» —la tasa de la cuenta flexible o, en plazo fijo, el promedio ponderado por capital de sus depósitos activos—, solo cuando hay una tasa cargada. La selección ya no se anuncia con un badge «Activa» que ocultaba la TNA, y el plazo fijo ya no repite su etiqueta como badge.
+- «Todas las cuentas» comparte ese esqueleto: título junto al ícono con el estilo gris del nombre de las demás cards, una descripción corta derivada con los tipos incluidos en el filtro («Corriente · Flexible»), sin repetir el conteo del encabezado ni la palabra «Consolidado» del héroe, y el saldo un pelín mayor (22 px) con la separación título/descripción reducida para igualar los aireados sin mover el arranque del saldo respecto de las hermanas. El nombre de cada cuenta va en gris atenuado y el saldo en fuerte (azul solo cuando está seleccionada), en modo claro y oscuro.
+- Versión de la app actualizada a 3.6.1; `versionCode` se mantiene en 14.
+
 ## [3.6.0] - 2026-12-21
 
 ### Añadido
