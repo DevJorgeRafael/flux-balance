@@ -45,6 +45,7 @@ export interface CategoryFilterOption {
   id: string;
   name: string;
   count: number;
+  type: 'INCOME' | 'EXPENSE';
 }
 
 /**
@@ -54,12 +55,14 @@ export interface CategoryFilterOption {
  */
 export function getCategoryFilterOptions<
   T extends {
+    type?: string;
     splits?: readonly { categoryId?: string; categoryName?: string | null }[];
   },
 >(transactions: readonly T[]): CategoryFilterOption[] {
   const byId = new Map<string, CategoryFilterOption>();
 
   for (const transaction of transactions) {
+    if (transaction.type === 'TRANSFER') continue;
     const seenInTransaction = new Set<string>();
     for (const split of transaction.splits ?? []) {
       if (!split.categoryId || seenInTransaction.has(split.categoryId)) continue;
@@ -72,6 +75,7 @@ export function getCategoryFilterOptions<
           id: split.categoryId,
           name: split.categoryName ?? split.categoryId,
           count: 1,
+          type: transaction.type === 'INCOME' ? 'INCOME' : 'EXPENSE',
         });
       }
     }

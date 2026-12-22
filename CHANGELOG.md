@@ -8,7 +8,7 @@ Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
 - El detalle del movimiento muestra el saldo residual: en el desglose por cuenta, cada cuenta presenta cuánto tiene justo después del movimiento (en una transferencia, el saldo del origen tras debitar y el del destino tras acreditar, con el signo correcto en cada pierna), y en los movimientos de una sola cuenta aparece como fila propia en «Detalles de la operación» («Saldo tras el movimiento»). El desglose se muestra ahora antes de «Información adicional», por ser contenido principal del movimiento.
 
-- Filtro por categoría en el historial de la cuenta: el control que antes abría solo el rango de fechas se reemplaza por un único botón con icono de embudo que abre una hoja con rango de fechas y categoría (con conteos por categoría); la «×» limpia fecha y categoría juntas. Entra en esta misma versión porque el AAB aún no se generó.
+- Filtro por categoría en el historial de la cuenta: la fila de filtros suma una píldora de categoría con icono de embudo junto a la de fecha, cada una con su hoja; la de categoría agrupa gastos e ingresos por separado, muestra conteos por categoría y aplica al tocar. La «×» limpia fecha y categoría juntas. Entra en esta misma versión porque el AAB aún no se generó.
 
 ### Cambiado
 

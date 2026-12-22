@@ -1,20 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View, Text, Pressable, type LayoutChangeEvent } from 'react-native';
-import ListFilter from 'lucide-react-native/icons/list-filter';
+import { StyleSheet, View, Text, Pressable } from 'react-native';
 import Receipt from 'lucide-react-native/icons/receipt';
-import X from 'lucide-react-native/icons/x';
-import Animated from 'react-native-reanimated';
-import { useElasticIndicator, type SegmentFrame } from '@/components/ui/hooks/useElasticIndicator';
 import { Transaction } from '@/core/models/transaction';
-import { fontSize, radius, spacing, useColors, useReduceMotion } from '@/components/ui/theme';
+import { fontSize, radius, spacing, useColors } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
-import { TransactionFiltersSheet } from '@/components/accounts/TransactionFiltersSheet';
+import { DateRangeFilterSheet } from '@/components/accounts/DateRangeFilterSheet';
+import { CategoryFilterSheet } from '@/components/accounts/CategoryFilterSheet';
 import type { DateRange } from '@/components/ui/organisms/DatePicker';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import {
   filterTransactionsByCategory,
   filterTransactionsByDateRange,
+  formatDateRangeLabel,
   getCategoryFilterOptions,
 } from '@/core/services/transaction-date-filter';
 import {
@@ -23,14 +21,13 @@ import {
   groupTransactionsByDate,
 } from '@/core/services/transaction-groups';
 import { AccountTransactionRow } from './AccountTransactionRow';
+import { AccountFilterPills, type AccountFilterType } from './AccountFilterPills';
 
 interface AccountTransactionsListProps {
   transactions: Transaction[];
   accountId: string;
   isBalanceVisible: boolean;
 }
-
-type FilterType = 'ALL' | 'INCOME' | 'EXPENSE';
 
 const PAGE_SIZE = 20;
 
@@ -39,11 +36,13 @@ export function AccountTransactionsList({
   accountId,
   isBalanceVisible,
 }: AccountTransactionsListProps) {
-  const [filterType, setFilterType] = useState<FilterType>('ALL');
+  const [filterType, setFilterType] = useState<AccountFilterType>('ALL');
   const [dateRange, setDateRange] = useState<DateRange | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const [isFiltersSheetVisible, setIsFiltersSheetVisible] = useState(false);
-  const [filtersSheetKey, setFiltersSheetKey] = useState(0);
+  const [isDateSheetVisible, setIsDateSheetVisible] = useState(false);
+  const [dateSheetKey, setDateSheetKey] = useState(0);
+  const [isCategorySheetVisible, setIsCategorySheetVisible] = useState(false);
+  const [categorySheetKey, setCategorySheetKey] = useState(0);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const colors = useColors();
   const { format, locale } = useCurrency();
@@ -69,6 +68,7 @@ export function AccountTransactionsList({
   const incomeCount = categoryFilteredTransactions.filter((tx) => tx.type === 'INCOME').length;
   const expenseCount = categoryFilteredTransactions.filter((tx) => tx.type === 'EXPENSE').length;
   const hasSheetFilters = dateRange !== null || selectedCategoryId !== null;
+  const dateLabel = formatDateRangeLabel(dateRange, locale);
   const selectedCategoryName = categoryOptions.find(
     (category) => category.id === selectedCategoryId
   )?.name;
@@ -87,48 +87,6 @@ export function AccountTransactionsList({
   // historial completo (sin filtrar), para que el encabezado diga cómo
   // terminó la fecha aunque haya filtros activos.
   const dayEndBalanceByDate = getDayEndBalanceByDate(transactions);
-  const filters: { type: FilterType; label: string; count: number }[] = [
-    { type: 'ALL', label: t('allMovements'), count: dateFilteredTransactions.length },
-    { type: 'INCOME', label: t('income'), count: incomeCount },
-    { type: 'EXPENSE', label: t('expense'), count: expenseCount },
-  ];
-
-  // The filter pills share the app's elastic indicator (see
-  // `useElasticIndicator`): one pill springs between the measured boxes and
-  // its colour washes per type, instead of the fill swapping instantly.
-  const reduceMotion = useReduceMotion();
-  const [pillFrames, setPillFrames] = useState<(SegmentFrame | null)[]>([]);
-  const filterIndex = filters.findIndex((filter) => filter.type === filterType);
-  const normalizedPillFrames = useMemo<SegmentFrame[] | null>(() => {
-    if (pillFrames.length < filters.length) return null;
-    const boxes = pillFrames.slice(0, filters.length);
-    if (boxes.some((box) => !box)) return null;
-    const base = boxes[0]!.x;
-    return boxes.map((box) => ({ x: box!.x - base, width: box!.width }));
-  }, [pillFrames, filters.length]);
-  const pillColors = useMemo(
-    () => [colors.primarySoft, colors.successSoft, colors.expenseSoft],
-    [colors.primarySoft, colors.successSoft, colors.expenseSoft]
-  );
-  const pillIndicator = useElasticIndicator(filterIndex, normalizedPillFrames, pillColors, reduceMotion, {
-    // Short hops between neighbouring pills read too quick at the standard
-    // spring: travel slower, bounce more, squash harder.
-    duration: 650,
-    dampingRatio: 0.55,
-    stretch: 0.12,
-    squash: 0.1,
-  });
-
-  const handlePillLayout = (pillIndex: number) => (event: LayoutChangeEvent) => {
-    const { x, width } = event.nativeEvent.layout;
-    setPillFrames((current) => {
-      if (current[pillIndex]?.x === x && current[pillIndex]?.width === width) return current;
-      const next = [...current];
-      next[pillIndex] = { x, width };
-      return next;
-    });
-  };
-
   return (
     <>
       {/* HISTORIAL COMPLETO DE MOVIMIENTOS */}
@@ -142,123 +100,30 @@ export function AccountTransactionsList({
         </Text>
       </View>
 
-      <ScrollView
-        horizontal
-        nestedScrollEnabled
-        showsHorizontalScrollIndicator={false}
-        style={styles.filterPillsScroll}
-        contentContainerStyle={styles.filterPillsRow}
-      >
-        {pillIndicator.visible && (
-          <Animated.View pointerEvents="none" style={[styles.filterPillIndicator, pillIndicator.style]} />
-        )}
-        {filters.map(({ type, label, count }, pillIndex) => {
-          const selected = filterType === type;
-          const accent =
-            type === 'ALL'
-              ? colors.primaryText
-              : type === 'INCOME'
-                ? colors.successText
-                : colors.expenseText;
-          const softAccent =
-            type === 'ALL'
-              ? colors.primarySoft
-              : type === 'INCOME'
-                ? colors.successSoft
-                : colors.expenseSoft;
-          const text = `${label} (${count})`;
-
-          return (
-            <Pressable
-              key={type}
-              onLayout={handlePillLayout(pillIndex)}
-              style={({ pressed }) => [
-                styles.filterPillBtn,
-                {
-                  // Until the indicator is measured, the selected pill paints itself.
-                  backgroundColor:
-                    selected && pillIndicator.visible
-                      ? 'transparent'
-                      : selected
-                        ? softAccent
-                        : colors.surface,
-                  borderColor: selected ? accent : colors.border,
-                },
-                pressed && styles.pressed,
-              ]}
-              onPress={() => setFilterType(type)}
-              accessibilityRole="button"
-              accessibilityLabel={text}
-              accessibilityState={{ selected }}
-              hitSlop={2}
-            >
-              <Text
-                style={[
-                  styles.filterPillText,
-                  { color: selected ? accent : colors.textLight },
-                ]}
-              >
-                {text}
-              </Text>
-            </Pressable>
-          );
-        })}
-
-        <Pressable
-          style={({ pressed }) => [
-            styles.filterPillBtn,
-            styles.filterPillWithIcon,
-            {
-              backgroundColor: hasSheetFilters ? colors.primarySoft : colors.surface,
-              borderColor: hasSheetFilters ? colors.primaryText : colors.border,
-            },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => {
-            setFiltersSheetKey((current) => current + 1);
-            setIsFiltersSheetVisible(true);
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={
-            selectedCategoryName ? `${t('filters')}: ${selectedCategoryName}` : t('filters')
-          }
-          hitSlop={2}
-        >
-          <ListFilter
-            size={16}
-            color={hasSheetFilters ? colors.primaryText : colors.textLight}
-            strokeWidth={2.2}
-          />
-          <Text
-            style={[
-              styles.filterPillText,
-              { color: hasSheetFilters ? colors.primaryText : colors.textLight },
-            ]}
-            numberOfLines={1}
-          >
-            {t('filters')}
-          </Text>
-        </Pressable>
-
-        {hasSheetFilters ? (
-          <Pressable
-            style={({ pressed }) => [
-              styles.dateClearButton,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-              pressed && styles.pressed,
-            ]}
-            onPress={() => {
-              setDateRange(null);
-              setSelectedCategoryId(null);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={t('clearDateFilter')}
-            hitSlop={2}
-          >
-            <X size={15} color={colors.textLight} strokeWidth={2.2} />
-          </Pressable>
-        ) : null}
-      </ScrollView>
+      <AccountFilterPills
+        filterType={filterType}
+        onSelectType={setFilterType}
+        allCount={categoryFilteredTransactions.length}
+        incomeCount={incomeCount}
+        expenseCount={expenseCount}
+        dateLabel={dateLabel}
+        hasDateFilter={dateRange !== null}
+        onOpenDateFilter={() => {
+          setDateSheetKey((current) => current + 1);
+          setIsDateSheetVisible(true);
+        }}
+        selectedCategoryName={selectedCategoryName}
+        hasCategoryFilter={selectedCategoryId !== null}
+        onOpenCategoryFilter={() => {
+          setCategorySheetKey((current) => current + 1);
+          setIsCategorySheetVisible(true);
+        }}
+        hasSheetFilters={hasSheetFilters}
+        onClearSheetFilters={() => {
+          setDateRange(null);
+          setSelectedCategoryId(null);
+        }}
+      />
 
       {/* Lista de Movimientos */}
       {filteredTransactions.length === 0 ? (
@@ -344,17 +209,26 @@ export function AccountTransactionsList({
         </Pressable>
       ) : null}
 
-      <TransactionFiltersSheet
-        key={filtersSheetKey}
-        visible={isFiltersSheetVisible}
+      <DateRangeFilterSheet
+        key={`date-${dateSheetKey}`}
+        visible={isDateSheetVisible}
         range={dateRange}
-        categoryId={selectedCategoryId}
+        onClose={() => setIsDateSheetVisible(false)}
+        onApply={(range) => {
+          setDateRange(range);
+          setIsDateSheetVisible(false);
+        }}
+      />
+
+      <CategoryFilterSheet
+        key={`category-${categorySheetKey}`}
+        visible={isCategorySheetVisible}
+        selectedCategoryId={selectedCategoryId}
         categories={categoryOptions}
-        onClose={() => setIsFiltersSheetVisible(false)}
-        onApply={(filters) => {
-          setDateRange(filters.range);
-          setSelectedCategoryId(filters.categoryId);
-          setIsFiltersSheetVisible(false);
+        onClose={() => setIsCategorySheetVisible(false)}
+        onSelect={(categoryId) => {
+          setSelectedCategoryId(categoryId);
+          setIsCategorySheetVisible(false);
         }}
       />
     </>
@@ -376,50 +250,6 @@ const styles = StyleSheet.create({
   historyCountText: {
     fontSize: 12,
     fontWeight: '600',
-  },
-  dateClearButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  filterPillsScroll: {
-    flexGrow: 0,
-    marginBottom: 16,
-  },
-  filterPillsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingRight: 24,
-  },
-  filterPillBtn: {
-    minHeight: 44,
-    flexShrink: 0,
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-  },
-  // The travelling pill behind the three type filters, anchored at the first.
-  filterPillIndicator: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    start: 0,
-    borderRadius: radius.xl,
-  },
-  filterPillWithIcon: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  filterPillText: {
-    fontSize: 12,
-    fontWeight: '700',
   },
   emptyContainer: {
     padding: 32,

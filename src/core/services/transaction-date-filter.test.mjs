@@ -80,19 +80,21 @@ test('las opciones de categoría cuentan movimientos una vez por categoría y co
   const options = getCategoryFilterOptions([
     {
       id: 'a',
+      type: 'EXPENSE',
       splits: [
         { categoryId: 'cat-1', categoryName: 'Vivienda' },
         { categoryId: 'cat-1', categoryName: 'Vivienda' },
       ],
     },
-    { id: 'b', splits: [{ categoryId: 'cat-2' }] },
-    { id: 'c', splits: [{ categoryId: 'cat-1', categoryName: 'Vivienda' }] },
-    { id: 'd', splits: [{ categoryId: '' }] },
+    { id: 'b', type: 'INCOME', splits: [{ categoryId: 'cat-2' }] },
+    { id: 'c', type: 'EXPENSE', splits: [{ categoryId: 'cat-1', categoryName: 'Vivienda' }] },
+    { id: 'd', type: 'EXPENSE', splits: [{ categoryId: '' }] },
+    { id: 'e', type: 'TRANSFER', splits: [{ categoryId: 'cat-9' }] },
   ]);
 
   assert.deepEqual(options, [
-    { id: 'cat-1', name: 'Vivienda', count: 2 },
-    { id: 'cat-2', name: 'cat-2', count: 1 },
+    { id: 'cat-1', name: 'Vivienda', count: 2, type: 'EXPENSE' },
+    { id: 'cat-2', name: 'cat-2', count: 1, type: 'INCOME' },
   ]);
 });
 
