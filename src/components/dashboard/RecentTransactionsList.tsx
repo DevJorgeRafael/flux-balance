@@ -255,7 +255,7 @@ export function RecentTransactionsList({
                           <Text
                             style={[
                               styles.transactionValue,
-                              { color: isIncome ? colors.successText : colors.text },
+                              { color: isIncome ? colors.successText : colors.expenseText },
                             ]}
                           >
                             {amountLabel}
@@ -385,13 +385,13 @@ const styles = StyleSheet.create({
     paddingBottom: 4,
   },
   groupTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.4,
     textTransform: 'uppercase',
   },
   groupDivider: {
-    height: 1,
+    height: 2,
     marginHorizontal: 18,
   },
   rowDivider: {

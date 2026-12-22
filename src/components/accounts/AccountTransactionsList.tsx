@@ -280,7 +280,7 @@ export function AccountTransactionsList({
                   </Text>
                   {dayEndBalance !== undefined ? (
                     <Text
-                      style={[styles.groupDayEnd, { color: colors.textLight }]}
+                      style={[styles.groupDayEnd, { color: colors.text }]}
                       numberOfLines={1}
                     >
                       {format(dayEndBalance, { hidden: !isBalanceVisible })}
@@ -427,17 +427,17 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
   },
   groupTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.4,
     textTransform: 'uppercase',
   },
   groupDayEnd: {
-    fontSize: fontSize.xs,
-    fontWeight: '600',
+    fontSize: fontSize.sm,
+    fontWeight: '700',
   },
   groupDivider: {
-    height: 1,
+    height: 2,
     marginHorizontal: 16,
   },
   rowDivider: {

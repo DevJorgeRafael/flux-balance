@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.7.3] - 2026-12-22
+
+### Cambiado
+
+- La columna de números de las listas de movimientos tiene jerarquía: el importe lleva su color semántico (ingreso en verde, gasto en el rojo apagado `expenseText`, también en el resumen «Gastos» del inicio), el saldo residual va sin moneda en gris pequeño bajo el importe, y el cierre del día en el encabezado de cada fecha se muestra en texto fuerte semibold.
+- El divisor entre grupos de fecha es apenas más grueso (2px) que el divisor entre filas (1px) y el título de la fecha crece un poco (14px), para que las secciones se distingan sin exagerar.
+- Versión de la app actualizada a 3.7.3; `versionCode` se mantiene en 14.
+
 ## [3.7.2] - 2026-12-22
 
 ### Añadido

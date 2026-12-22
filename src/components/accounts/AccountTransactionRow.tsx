@@ -64,7 +64,7 @@ export function AccountTransactionRow({
         <Text
           style={[
             styles.transactionValue,
-            { color: isIncome ? colors.successText : colors.text },
+            { color: isIncome ? colors.successText : colors.expenseText },
           ]}
         >
           {format(isIncome ? tx.totalAmount : -tx.totalAmount, {
@@ -77,7 +77,7 @@ export function AccountTransactionRow({
             style={[styles.transactionBalanceAfter, { color: colors.textLight }]}
             numberOfLines={1}
           >
-            {format(tx.balanceAfter, { hidden: !isBalanceVisible })}
+            {format(tx.balanceAfter, { showCurrency: false, hidden: !isBalanceVisible })}
           </Text>
         ) : null}
       </View>
