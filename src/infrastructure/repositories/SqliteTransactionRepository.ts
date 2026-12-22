@@ -22,6 +22,10 @@ import {
   validateTransactionUpdate,
 } from '@/core/services/transaction-edit';
 import { getDatabase } from '../database/db';
+import {
+  getBalanceAfterByTransaction,
+  recomputeAccountRunningBalances,
+} from '../database/runningBalances';
 
 type DatabaseProvider = () => Promise<SQLiteDatabase>;
 type TransactionReadDatabase = Pick<
@@ -145,6 +149,12 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       });
     }
 
+    // El saldo residual solo tiene sentido en el contexto de una cuenta: sin
+    // filtro de cuenta un movimiento puede tocar varias y no hay un único valor.
+    const balanceAfterByTx = filter?.accountId
+      ? await getBalanceAfterByTransaction(db, filter.accountId, txIds)
+      : new Map<string, number>();
+
     return txRows.map((tx) => ({
       id: tx.id,
       type: tx.type,
@@ -153,6 +163,7 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       date: tx.date,
       createdAt: tx.created_at,
       splits: splitsByTx[tx.id] ?? [],
+      balanceAfter: balanceAfterByTx.get(tx.id),
     }));
   }
 
@@ -305,6 +316,10 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       );
     }
 
+    for (const accountId of new Set(splits.map((split) => split.accountId))) {
+      await recomputeAccountRunningBalances(txn, accountId);
+    }
+
     const created = await this.getByIdWithDb(txn, txId);
     if (!created) {
       throw new Error('El movimiento no se pudo crear.');
@@ -423,6 +438,14 @@ export class SqliteTransactionRepository implements ITransactionRepository {
         );
       }
 
+      const affectedAccountIds = new Set([
+        ...current.splits.map((split) => split.accountId),
+        ...newSplits.map((split) => split.accountId),
+      ]);
+      for (const accountId of affectedAccountIds) {
+        await recomputeAccountRunningBalances(txn, accountId);
+      }
+
       const result = await this.getByIdWithDb(txn, id);
       if (!result) {
         throw new Error(`El movimiento ${id} no se pudo actualizar.`);
@@ -454,6 +477,10 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       }
       // Eliminar transacción
       await txn.runAsync('DELETE FROM transactions WHERE id = ?', [id]);
+
+      for (const accountId of new Set(tx.splits.map((split) => split.accountId))) {
+        await recomputeAccountRunningBalances(txn, accountId);
+      }
     });
   }
 

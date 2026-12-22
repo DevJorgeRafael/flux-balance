@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.7.0] - 2026-12-22
+
+### Añadido
+
+- Saldo residual tras cada movimiento: el detalle de cuenta muestra debajo de cada movimiento, en gris y en letra pequeña, el saldo de esa cuenta inmediatamente después de aplicarlo (por ejemplo, tras gastar 10 desde 50 se lee «Saldo: 40»), respetando el modo privado que oculta los saldos. El saldo final por sí solo ya no es la única referencia: se puede reconstruir la trayectoria completa de la cuenta movimiento a movimiento.
+- El residual se guarda en una tabla derivada por cuenta y movimiento, con un saldo propio por cada pierna en las transferencias y con los depósitos a plazo fijo intercalados en la caminata cronológica. La migración 11 rellena el historial de las instalaciones existentes al actualizar (deriva el saldo inicial desde el saldo actual y verifica que la caminata cierre con él), y el recálculo se mantiene al crear, editar, borrar o restaurar movimientos, al crear depósitos, al eliminar cuentas o categorías con movimientos y al importar un respaldo, donde se reconstruye sin viajar en el archivo.
+
+### Cambiado
+
+- Versión de la app actualizada a 3.7.0; `versionCode` se mantiene en 14.
+
 ## [3.6.1] - 2026-12-22
 
 ### Cambiado

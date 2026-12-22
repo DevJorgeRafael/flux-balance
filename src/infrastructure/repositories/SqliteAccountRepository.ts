@@ -12,6 +12,7 @@ import type {
 import type { TransactionType } from '@/core/models/transaction';
 import { getSplitBalanceDelta } from '@/core/services/transfer';
 import { getDatabase } from '../database/db';
+import { recomputeAccountRunningBalances } from '../database/runningBalances';
 
 type DatabaseProvider = () => Promise<SQLiteDatabase>;
 type AccountWriteDatabase = Pick<
@@ -276,6 +277,9 @@ export class SqliteAccountRepository implements IAccountRepository {
       throw new Error(`La cuenta ${data.accountId} no existe.`);
     }
 
+    // El principal mueve el saldo sin dejar movimiento: recalcular residuales.
+    await recomputeAccountRunningBalances(db, data.accountId);
+
     return {
       id,
       accountId: data.accountId,
@@ -361,6 +365,8 @@ export class SqliteAccountRepository implements IAccountRepository {
         [id]
       );
 
+      const otherAccountIds = new Set<string>();
+
       for (const transaction of transactions) {
         const splits = await txn.getAllAsync<DeletionSplitRow>(
           `SELECT account_id, amount
@@ -380,9 +386,17 @@ export class SqliteAccountRepository implements IAccountRepository {
             'UPDATE accounts SET balance = balance + ?, updated_at = ? WHERE id = ?',
             [revertDelta, now, split.account_id]
           );
+          if (split.account_id !== id) {
+            otherAccountIds.add(split.account_id);
+          }
         }
 
         await txn.runAsync('DELETE FROM transactions WHERE id = ?', [transaction.id]);
+      }
+
+      // Los movimientos borrados también tocaban otras cuentas: recalcularlas.
+      for (const accountId of otherAccountIds) {
+        await recomputeAccountRunningBalances(txn, accountId);
       }
 
       await txn.runAsync('DELETE FROM fixed_term_deposits WHERE account_id = ?', [id]);

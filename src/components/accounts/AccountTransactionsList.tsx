@@ -9,7 +9,7 @@ import X from 'lucide-react-native/icons/x';
 import Animated from 'react-native-reanimated';
 import { useElasticIndicator, type SegmentFrame } from '@/components/ui/hooks/useElasticIndicator';
 import { Transaction } from '@/core/models/transaction';
-import { radius, spacing, useColors, useReduceMotion } from '@/components/ui/theme';
+import { fontSize, radius, spacing, useColors, useReduceMotion } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { DateRangeFilterSheet } from '@/components/accounts/DateRangeFilterSheet';
 import type { DateRange } from '@/components/ui/organisms/DatePicker';
@@ -287,6 +287,16 @@ export function AccountTransactionsList({
                   <Text style={[styles.transactionMeta, { color: colors.textLight }]}>
                     {dateFormatted}
                   </Text>
+                  {tx.balanceAfter !== undefined ? (
+                    <Text
+                      style={[styles.transactionBalanceAfter, { color: colors.textLight }]}
+                      numberOfLines={1}
+                    >
+                      {t('balanceAfter', {
+                        amount: format(tx.balanceAfter, { hidden: !isBalanceVisible }),
+                      })}
+                    </Text>
+                  ) : null}
                 </View>
 
                 <Text
@@ -438,6 +448,11 @@ const styles = StyleSheet.create({
   transactionMeta: {
     fontSize: 12,
     marginTop: 2,
+  },
+  transactionBalanceAfter: {
+    fontSize: fontSize.xs,
+    fontWeight: '600',
+    marginTop: spacing.xxs,
   },
   transactionValue: {
     fontSize: 15,

@@ -22,6 +22,12 @@ export interface Transaction {
   date: string; // ISO date / datetime
   createdAt: string;
   splits: TransactionSplit[];
+  /**
+   * Saldo residual de la cuenta consultada tras este movimiento. Solo se
+   * hidrata cuando el movimiento se lee filtrado por una cuenta; sin filtro
+   * de cuenta es ambiguo (una transferencia toca dos cuentas).
+   */
+  balanceAfter?: number;
 }
 
 export interface CreateTransactionSplitDTO {
