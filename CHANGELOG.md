@@ -2,6 +2,18 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.7.2] - 2026-12-22
+
+### Añadido
+
+- Esqueleto de carga en el detalle de un movimiento, con los colores del tema ya definidos para modo claro y oscuro y las dimensiones exactas de las tarjetas al terminar de cargar (héroe, detalles de la operación, información adicional y eliminar), en lugar del indicador circular.
+
+### Cambiado
+
+- Las listas de movimientos del detalle de cuenta y del inicio comparten el mismo patrón: una sola tarjeta con filas separadas por divisores finos, agrupadas por fecha con encabezados estilo WhatsApp (Hoy/Ayer; nombre del día de semana dentro de la semana; fecha numérica día/mes/año desde una semana atrás). Cada fila ya no repite la fecha: en el detalle el meta es la categoría (en transferencias, la otra cuenta) y en el inicio la cuenta, con menos altura por fila.
+- El detalle de cuenta muestra además, a la derecha del encabezado de cada fecha, cómo terminó ese día (saldo residual del movimiento más reciente de la fecha, calculado sobre el historial sin filtrar).
+- Versión de la app actualizada a 3.7.2; `versionCode` se mantiene en 14.
+
 ## [3.7.1] - 2026-12-22
 
 ### Cambiado

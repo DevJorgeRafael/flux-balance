@@ -1,10 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View, Text, Pressable, type LayoutChangeEvent } from 'react-native';
-import { router } from 'expo-router';
 import CalendarRange from 'lucide-react-native/icons/calendar-range';
 import Receipt from 'lucide-react-native/icons/receipt';
-import Plus from 'lucide-react-native/icons/plus';
-import Minus from 'lucide-react-native/icons/minus';
 import X from 'lucide-react-native/icons/x';
 import Animated from 'react-native-reanimated';
 import { useElasticIndicator, type SegmentFrame } from '@/components/ui/hooks/useElasticIndicator';
@@ -19,9 +16,15 @@ import {
   filterTransactionsByDateRange,
   formatDateRangeLabel,
 } from '@/core/services/transaction-date-filter';
+import {
+  formatTransactionGroupTitle,
+  groupTransactionsByDate,
+} from '@/core/services/transaction-groups';
+import { AccountTransactionRow } from './AccountTransactionRow';
 
 interface AccountTransactionsListProps {
   transactions: Transaction[];
+  accountId: string;
   isBalanceVisible: boolean;
 }
 
@@ -31,6 +34,7 @@ const PAGE_SIZE = 20;
 
 export function AccountTransactionsList({
   transactions,
+  accountId,
   isBalanceVisible,
 }: AccountTransactionsListProps) {
   const [filterType, setFilterType] = useState<FilterType>('ALL');
@@ -62,6 +66,18 @@ export function AccountTransactionsList({
   }
 
   const pagedTransactions = filteredTransactions.slice(0, visibleCount);
+  const transactionGroups = groupTransactionsByDate(pagedTransactions);
+
+  // Cierre de cada día: residual del movimiento más reciente del día en el
+  // historial completo (sin filtrar), para que el encabezado diga cómo
+  // terminó la fecha aunque haya filtros activos.
+  const dayEndBalanceByDate = new Map<string, number>();
+  for (const group of groupTransactionsByDate(transactions)) {
+    const balanceAfter = group.transactions[0]?.balanceAfter;
+    if (balanceAfter !== undefined) {
+      dayEndBalanceByDate.set(group.dateKey, balanceAfter);
+    }
+  }
   const filters: { type: FilterType; label: string; count: number }[] = [
     { type: 'ALL', label: t('allMovements'), count: dateFilteredTransactions.length },
     { type: 'INCOME', label: t('income'), count: incomeCount },
@@ -246,74 +262,55 @@ export function AccountTransactionsList({
           </Text>
         </Card>
       ) : (
-        <View style={styles.transactionsList}>
-          {pagedTransactions.map((tx) => {
-            const isIncome = tx.type === 'INCOME';
-            const dateFormatted = new Date(tx.date).toLocaleDateString(locale, {
-              weekday: 'short',
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            });
+        <Card>
+          {transactionGroups.map((group, groupIndex) => {
+            const dayEndBalance = dayEndBalanceByDate.get(group.dateKey);
 
             return (
-              <Card
-                key={tx.id}
-                style={styles.transactionItemRow}
-                onPress={() => {
-                  router.push({
-                    pathname: '/transaction/[id]',
-                    params: { id: tx.id },
-                  });
-                }}
-              >
-                <View
-                  style={[
-                    styles.transactionIconContainer,
-                    { backgroundColor: isIncome ? colors.successSoft : colors.expenseSoft },
-                  ]}
-                >
-                  {isIncome ? (
-                    <Plus size={16} color={colors.successText} strokeWidth={2.5} />
-                  ) : (
-                    <Minus size={16} color={colors.expenseText} strokeWidth={2.5} />
-                  )}
-                </View>
-
-                <View style={styles.transactionDetails}>
-                  <Text style={[styles.transactionTitle, { color: colors.text }]} numberOfLines={1}>
-                    {tx.description || t(isIncome ? 'addIncome' : 'addExpense')}
-                  </Text>
-                  <Text style={[styles.transactionMeta, { color: colors.textLight }]}>
-                    {dateFormatted}
-                  </Text>
-                </View>
-
-                <View style={styles.transactionAmountColumn}>
-                  <Text
-                    style={[
-                      styles.transactionValue,
-                      { color: isIncome ? colors.successText : colors.text },
-                    ]}
-                  >
-                    {format(isIncome ? tx.totalAmount : -tx.totalAmount, {
-                      showSign: isIncome,
-                      hidden: !isBalanceVisible,
+              <View key={group.dateKey}>
+                {groupIndex > 0 ? (
+                  <View style={[styles.groupDivider, { backgroundColor: colors.border }]} />
+                ) : null}
+                <View style={styles.groupHeader}>
+                  <Text style={[styles.groupTitle, { color: colors.textLight }]} numberOfLines={1}>
+                    {formatTransactionGroupTitle(group.dateKey, locale, {
+                      today: t('today'),
+                      yesterday: t('yesterday'),
                     })}
                   </Text>
-                  {tx.balanceAfter !== undefined ? (
+                  {dayEndBalance !== undefined ? (
                     <Text
-                      style={[styles.transactionBalanceAfter, { color: colors.textLight }]}
+                      style={[styles.groupDayEnd, { color: colors.textLight }]}
                       numberOfLines={1}
                     >
-                      {format(tx.balanceAfter, { hidden: !isBalanceVisible })}
+                      {format(dayEndBalance, { hidden: !isBalanceVisible })}
                     </Text>
                   ) : null}
                 </View>
-              </Card>
+                {group.transactions.map((tx, index) => {
+                  const metaLabel =
+                    tx.type === 'TRANSFER'
+                      ? (tx.splits.find((split) => split.accountId !== accountId)?.accountName ??
+                        t('account'))
+                      : (tx.splits?.[0]?.categoryName ?? t('uncategorized'));
+
+                  return (
+                    <React.Fragment key={tx.id}>
+                      {index > 0 ? (
+                        <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />
+                      ) : null}
+                      <AccountTransactionRow
+                        transaction={tx}
+                        metaLabel={metaLabel}
+                        isBalanceVisible={isBalanceVisible}
+                      />
+                    </React.Fragment>
+                  );
+                })}
+              </View>
             );
           })}
-        </View>
+        </Card>
       )}
 
       {filteredTransactions.length > visibleCount ? (
@@ -421,45 +418,31 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 18,
   },
-  transactionsList: {
-    gap: 10,
-  },
-  transactionItemRow: {
+  groupHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
+    justifyContent: 'space-between',
     paddingHorizontal: 16,
-    gap: 12,
+    paddingTop: 10,
+    paddingBottom: 2,
   },
-  transactionIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  transactionDetails: {
-    flex: 1,
-  },
-  transactionTitle: {
-    fontSize: 15,
+  groupTitle: {
+    fontSize: 13,
     fontWeight: '700',
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
   },
-  transactionMeta: {
-    fontSize: 12,
-    marginTop: 2,
-  },
-  transactionBalanceAfter: {
+  groupDayEnd: {
     fontSize: fontSize.xs,
     fontWeight: '600',
-    marginTop: spacing.xxs,
   },
-  transactionAmountColumn: {
-    alignItems: 'flex-end',
+  groupDivider: {
+    height: 1,
+    marginHorizontal: 16,
   },
-  transactionValue: {
-    fontSize: 15,
-    fontWeight: '800',
+  rowDivider: {
+    height: 1,
+    marginLeft: 64,
   },
   moreButton: {
     minHeight: 44,

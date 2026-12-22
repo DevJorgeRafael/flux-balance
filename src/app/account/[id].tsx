@@ -148,6 +148,7 @@ export default function AccountDetailScreen() {
         {/* Historial de Movimientos */}
         <AccountTransactionsList
           transactions={transactions}
+          accountId={account.id}
           isBalanceVisible={isBalanceVisible}
         />
       </ScrollView>

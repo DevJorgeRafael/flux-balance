@@ -27,7 +27,10 @@ import {
   selectRecentTransactions,
   selectVisibleRecentTransactions,
 } from '@/core/services/recent-transactions';
-import { parseLedgerDate } from '@/core/utils/ledger-date';
+import {
+  formatTransactionGroupTitle,
+  groupTransactionsByDate,
+} from '@/core/services/transaction-groups';
 
 interface RecentTransactionsListProps {
   transactions: Transaction[];
@@ -57,6 +60,7 @@ export function RecentTransactionsList({
     selectVisibleRecentTransactions(scopedTransactions, {
       expanded: isExpanded,
     });
+  const transactionGroups = groupTransactionsByDate(visibleTransactions);
   const nextBatchCount = Math.min(hiddenCount, RECENT_TRANSACTIONS_EXPANDED_LIMIT);
 
   const headerButtonStyle = (pressed: boolean) => [
@@ -157,101 +161,124 @@ export function RecentTransactionsList({
         />
       ) : (
         <Card>
-          {visibleTransactions.map((tx, idx) => {
-            const isIncome = tx.type === 'INCOME';
-            const transactionDate = parseLedgerDate(tx.date) ?? new Date(tx.date);
-            const dateFormatted = transactionDate.toLocaleDateString(locale, {
-              day: 'numeric',
-              month: 'short',
-            });
-            const title = tx.description || t(isIncome ? 'addIncome' : 'addExpense');
-            const amountLabel = format(isIncome ? tx.totalAmount : -tx.totalAmount, {
-              showSign: isIncome,
-              showCurrency: false,
-              hidden: !isBalanceVisible,
-            });
-            const balanceAfterAmount =
-              tx.balanceAfter !== undefined
-                ? format(tx.balanceAfter, {
-                    showCurrency: false,
-                    hidden: !isBalanceVisible,
-                  })
-                : null;
-            // La etiqueta «Saldo:» no se dibuja (el número va solo, bajo el
-            // importe); queda únicamente en la etiqueta de accesibilidad.
-            const balanceAfterLabel = balanceAfterAmount
-              ? t('balanceAfter', { amount: balanceAfterAmount })
-              : null;
+          {transactionGroups.map((group, groupIndex) => (
+            <View key={group.dateKey}>
+              {groupIndex > 0 ? (
+                <View style={[styles.groupDivider, { backgroundColor: colors.border }]} />
+              ) : null}
+              <View style={styles.groupHeader}>
+                <Text style={[styles.groupTitle, { color: colors.textLight }]} numberOfLines={1}>
+                  {formatTransactionGroupTitle(group.dateKey, locale, {
+                    today: t('today'),
+                    yesterday: t('yesterday'),
+                  })}
+                </Text>
+              </View>
+              {group.transactions.map((tx, index) => {
+                const isIncome = tx.type === 'INCOME';
+                const title = tx.description || t(isIncome ? 'addIncome' : 'addExpense');
+                const amountLabel = format(isIncome ? tx.totalAmount : -tx.totalAmount, {
+                  showSign: isIncome,
+                  showCurrency: false,
+                  hidden: !isBalanceVisible,
+                });
+                const balanceAfterAmount =
+                  tx.balanceAfter !== undefined
+                    ? format(tx.balanceAfter, {
+                        showCurrency: false,
+                        hidden: !isBalanceVisible,
+                      })
+                    : null;
+                // La etiqueta «Saldo:» no se dibuja (el número va solo, bajo el
+                // importe); queda únicamente en la etiqueta de accesibilidad.
+                const balanceAfterLabel = balanceAfterAmount
+                  ? t('balanceAfter', { amount: balanceAfterAmount })
+                  : null;
 
-            return (
-              <Animated.View
-                key={tx.id}
-                entering={new Keyframe({
-                  from: { opacity: 0, transform: [{ translateY: 10 }] },
-                  to: { opacity: 1, transform: [{ translateY: 0 }] },
-                })
-                  .duration(350)
-                  .delay(Math.min(idx, 8) * 40)}
-              >
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.transactionItemRow,
-                    isDark && styles.transactionItemRowDark,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={() => {
-                    router.push({
-                      pathname: '/transaction/[id]',
-                      params: { id: tx.id },
-                    });
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${title}: ${amountLabel}${balanceAfterLabel ? ` • ${balanceAfterLabel}` : ''}`}
-                >
-                  <View
-                    style={[
-                      styles.transactionIconContainer,
-                      { backgroundColor: colors.primarySoft },
-                    ]}
-                  >
-                    {isIncome ? (
-                      <Plus size={16} color={colors.primaryText} strokeWidth={2.5} />
-                    ) : (
-                      <Minus size={16} color={colors.primaryText} strokeWidth={2.5} />
-                    )}
-                  </View>
-
-                  <View style={styles.transactionDetails}>
-                    <Text style={[styles.transactionTitle, { color: colors.text }]} numberOfLines={1}>
-                      {title}
-                    </Text>
-                    <Text style={[styles.transactionMeta, { color: colors.textLight }]}>
-                      {tx.splits?.[0]?.accountName ?? t('account')} • {dateFormatted}
-                    </Text>
-                  </View>
-
-                  <View style={styles.transactionAmountColumn}>
-                    <Text
-                      style={[
-                        styles.transactionValue,
-                        { color: isIncome ? colors.successText : colors.text },
-                      ]}
-                    >
-                      {amountLabel}
-                    </Text>
-                    {balanceAfterAmount ? (
-                      <Text
-                        style={[styles.transactionBalanceAfter, { color: colors.textLight }]}
-                        numberOfLines={1}
-                      >
-                        {balanceAfterAmount}
-                      </Text>
+                return (
+                  <React.Fragment key={tx.id}>
+                    {index > 0 ? (
+                      <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />
                     ) : null}
-                  </View>
-                </Pressable>
-              </Animated.View>
-            );
-          })}
+                    <Animated.View
+                      entering={new Keyframe({
+                        from: { opacity: 0, transform: [{ translateY: 10 }] },
+                        to: { opacity: 1, transform: [{ translateY: 0 }] },
+                      })
+                        .duration(350)
+                        .delay(Math.min(index, 8) * 40)}
+                    >
+                      <Pressable
+                        style={({ pressed }) => [
+                          styles.transactionItemRow,
+                          isDark && styles.transactionItemRowDark,
+                          pressed && styles.pressed,
+                        ]}
+                        onPress={() => {
+                          router.push({
+                            pathname: '/transaction/[id]',
+                            params: { id: tx.id },
+                          });
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${title}: ${amountLabel}${balanceAfterLabel ? ` • ${balanceAfterLabel}` : ''}`}
+                      >
+                        <View
+                          style={[
+                            styles.transactionIconContainer,
+                            { backgroundColor: colors.primarySoft },
+                          ]}
+                        >
+                          {isIncome ? (
+                            <Plus size={16} color={colors.primaryText} strokeWidth={2.5} />
+                          ) : (
+                            <Minus size={16} color={colors.primaryText} strokeWidth={2.5} />
+                          )}
+                        </View>
+
+                        <View style={styles.transactionDetails}>
+                          <Text
+                            style={[styles.transactionTitle, { color: colors.text }]}
+                            numberOfLines={1}
+                          >
+                            {title}
+                          </Text>
+                          <Text
+                            style={[styles.transactionMeta, { color: colors.textLight }]}
+                            numberOfLines={1}
+                          >
+                            {tx.splits?.[0]?.accountName ?? t('account')}
+                          </Text>
+                        </View>
+
+                        <View style={styles.transactionAmountColumn}>
+                          <Text
+                            style={[
+                              styles.transactionValue,
+                              { color: isIncome ? colors.successText : colors.text },
+                            ]}
+                          >
+                            {amountLabel}
+                          </Text>
+                          {balanceAfterAmount ? (
+                            <Text
+                              style={[
+                                styles.transactionBalanceAfter,
+                                { color: colors.textLight },
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {balanceAfterAmount}
+                            </Text>
+                          ) : null}
+                        </View>
+                      </Pressable>
+                    </Animated.View>
+                  </React.Fragment>
+                );
+              })}
+            </View>
+          ))}
         </Card>
       )}
     </>
@@ -324,13 +351,13 @@ const styles = StyleSheet.create({
   transactionItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 16,
+    paddingVertical: 12,
     paddingHorizontal: 18,
     gap: 14,
   },
   transactionItemRowDark: {
-    minHeight: 72,
-    paddingVertical: 18,
+    minHeight: 64,
+    paddingVertical: 14,
   },
   transactionIconContainer: {
     width: 36,
@@ -351,6 +378,25 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
     marginTop: 3,
+  },
+  groupHeader: {
+    paddingHorizontal: 18,
+    paddingTop: 12,
+    paddingBottom: 4,
+  },
+  groupTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
+  groupDivider: {
+    height: 1,
+    marginHorizontal: 18,
+  },
+  rowDivider: {
+    height: 1,
+    marginLeft: 68,
   },
   transactionAmountColumn: {
     alignItems: 'flex-end',

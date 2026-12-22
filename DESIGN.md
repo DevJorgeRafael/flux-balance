@@ -16,6 +16,10 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: apilar una Card por categoría multiplicaba bordes y sombras; el desglose debe leerse como una lista continua.
   <!-- 2026-12-17: auditoría UX, desglose por categorías en Estadísticas -->
 
+- **Las listas de movimientos (detalle de cuenta e inicio) van en una sola `Card` agrupadas por fecha**: encabezado de grupo dentro de la card estilo WhatsApp (Hoy/Ayer; nombre del día de semana si fue hace menos de una semana; fecha numérica día/mes/año desde una semana atrás; en `textLight` y mayúsculas), filas con divisores finos y **sin fecha en cada fila** —en el detalle el meta es la categoría (en transferencias, la otra cuenta) y en el inicio la cuenta—; el saldo residual sigue bajo el importe a la derecha y el detalle de cuenta muestra además, a la derecha del encabezado de cada fecha, cómo terminó ese día (residual del movimiento más reciente del día, calculado sobre el historial sin filtrar).
+  Why: una Card por movimiento multiplicaba bordes y sombras, la fecha repetida en cada fila no aportaba información nueva y las dos superficies presentaban el mismo movimiento con patrones distintos; agrupar da el ancla temporal una sola vez y libera la segunda línea de la fila para categoría o cuenta.
+  <!-- 2026-12-22: rediseño de listas de movimientos por fecha -->
+
 - **Las listas largas se paginan en bloques de 20 con «Ver más movimientos».**
   Why: renderizar cientos de filas de una vez castiga el scroll en Android.
   <!-- 2026-11-23: aprobado en la evaluación crítica (rendimiento) -->
