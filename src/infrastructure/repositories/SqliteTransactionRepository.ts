@@ -30,7 +30,7 @@ import {
 type DatabaseProvider = () => Promise<SQLiteDatabase>;
 type TransactionReadDatabase = Pick<
   SQLiteDatabase,
-  'getFirstAsync' | 'getAllAsync'
+  'getFirstAsync' | 'getAllAsync' | 'runAsync'
 >;
 
 export type TransactionWriteDatabase = Pick<SQLiteDatabase, 'runAsync'> &
@@ -202,6 +202,10 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       ORDER BY s.rowid ASC
     `, [id]);
 
+    const balanceAfterByAccount = (
+      await getBalanceAfterForTransactions(db, [id])
+    ).get(id);
+
     const splits: TransactionSplit[] = splitRows.map((s) => ({
       id: s.id,
       transactionId: s.transaction_id,
@@ -213,6 +217,7 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       categoryName: s.category_name ?? undefined,
       categoryIcon: s.category_icon ?? undefined,
       categoryColor: s.category_color ?? undefined,
+      balanceAfter: balanceAfterByAccount?.get(s.account_id),
     }));
 
     return {

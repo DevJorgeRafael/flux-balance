@@ -8,7 +8,7 @@ import { IconButton } from '@/components/ui/atoms/IconButton';
 import { radius, spacing, useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
-const DETAIL_VALUE_WIDTHS = [150, 190, 230];
+const DETAIL_VALUE_WIDTHS = [150, 190, 230, 170];
 
 function DetailRowSkeleton({ valueWidth }: { valueWidth: number }) {
   return (

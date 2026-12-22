@@ -244,6 +244,16 @@ test('el repositorio mantiene el residual al crear con fecha pasada, editar y bo
   const destinationList = await repository.getAll({ accountId: 'acc_s' });
   assert.equal(destinationList.find((tx) => tx.id === transfer.id)?.balanceAfter, 110);
 
+  const transferDetail = await repository.getById(transfer.id);
+  assert.equal(
+    transferDetail?.splits.find((split) => split.accountId === 'acc_r')?.balanceAfter,
+    15
+  );
+  assert.equal(
+    transferDetail?.splits.find((split) => split.accountId === 'acc_s')?.balanceAfter,
+    110
+  );
+
   const account = raw.prepare('SELECT balance FROM accounts WHERE id = ?').get('acc_r');
   assert.equal(account.balance, 15);
 });

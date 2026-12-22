@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.7.4] - 2026-12-22
+
+### Añadido
+
+- El detalle del movimiento muestra el saldo residual: en el desglose por cuenta, cada cuenta presenta cuánto tiene justo después del movimiento (en una transferencia, el saldo del origen tras debitar y el del destino tras acreditar, con el signo correcto en cada pierna), y en los movimientos de una sola cuenta aparece como fila propia en «Detalles de la operación» («Saldo tras el movimiento»). El desglose se muestra ahora antes de «Información adicional», por ser contenido principal del movimiento.
+
+### Cambiado
+
+- Versión de la app actualizada a 3.7.4; `versionCode` actualizado a 15 para su publicación en Play Console.
+
 ## [3.7.3] - 2026-12-22
 
 ### Cambiado

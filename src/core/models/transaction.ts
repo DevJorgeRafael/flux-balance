@@ -7,6 +7,8 @@ export interface TransactionSplit {
   categoryId: string;
   amount: number;
   notes?: string | null;
+  /** Saldo residual de esta cuenta tras el movimiento (detalle por cuenta). */
+  balanceAfter?: number;
   // Hydrated references (optional, when joined)
   accountName?: string;
   categoryName?: string;
