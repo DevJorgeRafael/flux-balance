@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View, Text, Pressable, type LayoutChangeEvent } from 'react-native';
-import CalendarRange from 'lucide-react-native/icons/calendar-range';
+import ListFilter from 'lucide-react-native/icons/list-filter';
 import Receipt from 'lucide-react-native/icons/receipt';
 import X from 'lucide-react-native/icons/x';
 import Animated from 'react-native-reanimated';
@@ -8,16 +8,18 @@ import { useElasticIndicator, type SegmentFrame } from '@/components/ui/hooks/us
 import { Transaction } from '@/core/models/transaction';
 import { fontSize, radius, spacing, useColors, useReduceMotion } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
-import { DateRangeFilterSheet } from '@/components/accounts/DateRangeFilterSheet';
+import { TransactionFiltersSheet } from '@/components/accounts/TransactionFiltersSheet';
 import type { DateRange } from '@/components/ui/organisms/DatePicker';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import {
+  filterTransactionsByCategory,
   filterTransactionsByDateRange,
-  formatDateRangeLabel,
+  getCategoryFilterOptions,
 } from '@/core/services/transaction-date-filter';
 import {
   formatTransactionGroupTitle,
+  getDayEndBalanceByDate,
   groupTransactionsByDate,
 } from '@/core/services/transaction-groups';
 import { AccountTransactionRow } from './AccountTransactionRow';
@@ -39,25 +41,38 @@ export function AccountTransactionsList({
 }: AccountTransactionsListProps) {
   const [filterType, setFilterType] = useState<FilterType>('ALL');
   const [dateRange, setDateRange] = useState<DateRange | null>(null);
-  const [isDateSheetVisible, setIsDateSheetVisible] = useState(false);
-  const [dateSheetKey, setDateSheetKey] = useState(0);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [isFiltersSheetVisible, setIsFiltersSheetVisible] = useState(false);
+  const [filtersSheetKey, setFiltersSheetKey] = useState(0);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const colors = useColors();
   const { format, locale } = useCurrency();
   const { t } = useTranslation();
 
+  const categoryOptions = useMemo(
+    () => getCategoryFilterOptions(transactions),
+    [transactions]
+  );
+
   const dateFilteredTransactions = useMemo(
     () => filterTransactionsByDateRange(transactions, dateRange),
     [transactions, dateRange]
   );
-  const filteredTransactions = dateFilteredTransactions.filter((tx) => {
+  const categoryFilteredTransactions = useMemo(
+    () => filterTransactionsByCategory(dateFilteredTransactions, selectedCategoryId),
+    [dateFilteredTransactions, selectedCategoryId]
+  );
+  const filteredTransactions = categoryFilteredTransactions.filter((tx) => {
     if (filterType === 'ALL') return true;
     return tx.type === filterType;
   });
-  const incomeCount = dateFilteredTransactions.filter((tx) => tx.type === 'INCOME').length;
-  const expenseCount = dateFilteredTransactions.filter((tx) => tx.type === 'EXPENSE').length;
-  const dateLabel = formatDateRangeLabel(dateRange, locale);
-  const filterKey = `${filterType}|${dateRange?.start.getTime() ?? ''}|${dateRange?.end?.getTime() ?? ''}|${transactions.length}`;
+  const incomeCount = categoryFilteredTransactions.filter((tx) => tx.type === 'INCOME').length;
+  const expenseCount = categoryFilteredTransactions.filter((tx) => tx.type === 'EXPENSE').length;
+  const hasSheetFilters = dateRange !== null || selectedCategoryId !== null;
+  const selectedCategoryName = categoryOptions.find(
+    (category) => category.id === selectedCategoryId
+  )?.name;
+  const filterKey = `${filterType}|${selectedCategoryId ?? ''}|${dateRange?.start.getTime() ?? ''}|${dateRange?.end?.getTime() ?? ''}|${transactions.length}`;
   const [previousFilterKey, setPreviousFilterKey] = useState(filterKey);
 
   if (filterKey !== previousFilterKey) {
@@ -71,13 +86,7 @@ export function AccountTransactionsList({
   // Cierre de cada día: residual del movimiento más reciente del día en el
   // historial completo (sin filtrar), para que el encabezado diga cómo
   // terminó la fecha aunque haya filtros activos.
-  const dayEndBalanceByDate = new Map<string, number>();
-  for (const group of groupTransactionsByDate(transactions)) {
-    const balanceAfter = group.transactions[0]?.balanceAfter;
-    if (balanceAfter !== undefined) {
-      dayEndBalanceByDate.set(group.dateKey, balanceAfter);
-    }
-  }
+  const dayEndBalanceByDate = getDayEndBalanceByDate(transactions);
   const filters: { type: FilterType; label: string; count: number }[] = [
     { type: 'ALL', label: t('allMovements'), count: dateFilteredTransactions.length },
     { type: 'INCOME', label: t('income'), count: incomeCount },
@@ -200,43 +209,48 @@ export function AccountTransactionsList({
             styles.filterPillBtn,
             styles.filterPillWithIcon,
             {
-              backgroundColor: dateRange ? colors.primarySoft : colors.surface,
-              borderColor: dateRange ? colors.primaryText : colors.border,
+              backgroundColor: hasSheetFilters ? colors.primarySoft : colors.surface,
+              borderColor: hasSheetFilters ? colors.primaryText : colors.border,
             },
             pressed && styles.pressed,
           ]}
           onPress={() => {
-            setDateSheetKey((current) => current + 1);
-            setIsDateSheetVisible(true);
+            setFiltersSheetKey((current) => current + 1);
+            setIsFiltersSheetVisible(true);
           }}
           accessibilityRole="button"
-          accessibilityLabel={t('filterByDate')}
+          accessibilityLabel={
+            selectedCategoryName ? `${t('filters')}: ${selectedCategoryName}` : t('filters')
+          }
           hitSlop={2}
         >
-          <CalendarRange
+          <ListFilter
             size={16}
-            color={dateRange ? colors.primaryText : colors.textLight}
+            color={hasSheetFilters ? colors.primaryText : colors.textLight}
             strokeWidth={2.2}
           />
           <Text
             style={[
               styles.filterPillText,
-              { color: dateRange ? colors.primaryText : colors.textLight },
+              { color: hasSheetFilters ? colors.primaryText : colors.textLight },
             ]}
             numberOfLines={1}
           >
-            {dateLabel ?? t('filterByDate')}
+            {t('filters')}
           </Text>
         </Pressable>
 
-        {dateRange ? (
+        {hasSheetFilters ? (
           <Pressable
             style={({ pressed }) => [
               styles.dateClearButton,
               { backgroundColor: colors.surface, borderColor: colors.border },
               pressed && styles.pressed,
             ]}
-            onPress={() => setDateRange(null)}
+            onPress={() => {
+              setDateRange(null);
+              setSelectedCategoryId(null);
+            }}
             accessibilityRole="button"
             accessibilityLabel={t('clearDateFilter')}
             hitSlop={2}
@@ -254,8 +268,8 @@ export function AccountTransactionsList({
           </View>
           <Text style={[styles.emptyHeading, { color: colors.text }]}>{t('noMovements')}</Text>
           <Text style={[styles.emptySubtext, { color: colors.textLight }]}>
-            {dateRange
-              ? t('noDateRangeMovements')
+            {dateRange || selectedCategoryId
+              ? t('noFilteredMovements')
               : filterType === 'ALL'
                 ? t('noAccountMovements')
                 : t('noFilteredMovements')}
@@ -330,14 +344,17 @@ export function AccountTransactionsList({
         </Pressable>
       ) : null}
 
-      <DateRangeFilterSheet
-        key={dateSheetKey}
-        visible={isDateSheetVisible}
+      <TransactionFiltersSheet
+        key={filtersSheetKey}
+        visible={isFiltersSheetVisible}
         range={dateRange}
-        onClose={() => setIsDateSheetVisible(false)}
-        onApply={(range) => {
-          setDateRange(range);
-          setIsDateSheetVisible(false);
+        categoryId={selectedCategoryId}
+        categories={categoryOptions}
+        onClose={() => setIsFiltersSheetVisible(false)}
+        onApply={(filters) => {
+          setDateRange(filters.range);
+          setSelectedCategoryId(filters.categoryId);
+          setIsFiltersSheetVisible(false);
         }}
       />
     </>

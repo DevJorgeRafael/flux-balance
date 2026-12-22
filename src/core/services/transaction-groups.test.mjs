@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   calendarDateKey,
   formatTransactionGroupTitle,
+  getDayEndBalanceByDate,
   groupTransactionsByDate,
   transactionDateKey,
 } from './transaction-groups.ts';
@@ -23,6 +24,19 @@ test('agrupa por día conservando el orden de llegada', () => {
       ['2026-12-21', ['c']],
     ]
   );
+});
+
+test('el cierre del día es el residual del movimiento más reciente de la fecha', () => {
+  const closings = getDayEndBalanceByDate([
+    { date: '2026-12-22', balanceAfter: 1401.55 },
+    { date: '2026-12-22', balanceAfter: 1491.55 },
+    { date: '2026-12-21', balanceAfter: 1497.55 },
+    { date: '2026-12-20' },
+  ]);
+
+  assert.equal(closings.get('2026-12-22'), 1401.55);
+  assert.equal(closings.get('2026-12-21'), 1497.55);
+  assert.equal(closings.has('2026-12-20'), false);
 });
 
 test('sin movimientos no hay grupos', () => {

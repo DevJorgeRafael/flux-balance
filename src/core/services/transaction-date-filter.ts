@@ -32,6 +32,54 @@ export function filterTransactionsByDateRange<T extends { date: string }>(
   return transactions.filter((transaction) => isDateInRange(transaction.date, range));
 }
 
+export function filterTransactionsByCategory<
+  T extends { splits?: readonly { categoryId?: string }[] },
+>(transactions: readonly T[], categoryId: string | null): T[] {
+  if (!categoryId) return transactions.slice();
+  return transactions.filter((transaction) =>
+    transaction.splits?.some((split) => split.categoryId === categoryId)
+  );
+}
+
+export interface CategoryFilterOption {
+  id: string;
+  name: string;
+  count: number;
+}
+
+/**
+ * Categorías presentes en los movimientos, en orden de primera aparición,
+ * con su conteo de movimientos (un movimiento cuenta una vez por categoría
+ * aunque la repita en varios splits).
+ */
+export function getCategoryFilterOptions<
+  T extends {
+    splits?: readonly { categoryId?: string; categoryName?: string | null }[];
+  },
+>(transactions: readonly T[]): CategoryFilterOption[] {
+  const byId = new Map<string, CategoryFilterOption>();
+
+  for (const transaction of transactions) {
+    const seenInTransaction = new Set<string>();
+    for (const split of transaction.splits ?? []) {
+      if (!split.categoryId || seenInTransaction.has(split.categoryId)) continue;
+      seenInTransaction.add(split.categoryId);
+      const existing = byId.get(split.categoryId);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        byId.set(split.categoryId, {
+          id: split.categoryId,
+          name: split.categoryName ?? split.categoryId,
+          count: 1,
+        });
+      }
+    }
+  }
+
+  return [...byId.values()];
+}
+
 export function formatDateRangeLabel(
   range: DateRangeFilter | null,
   locale: string

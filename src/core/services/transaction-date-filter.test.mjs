@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  filterTransactionsByCategory,
   filterTransactionsByDateRange,
   formatDateRangeLabel,
+  getCategoryFilterOptions,
   isDateInRange,
 } from './transaction-date-filter.ts';
 
@@ -51,6 +53,47 @@ test('un rango invertido se normaliza al día inicial', () => {
   const range = { start: new Date(2026, 10, 21), end: new Date(2026, 10, 15) };
   assert.equal(isDateInRange('2026-11-21', range), true);
   assert.equal(isDateInRange('2026-11-15', range), false);
+});
+
+test('sin categoría devuelve todas las transacciones', () => {
+  const all = [
+    { id: 'a', splits: [{ categoryId: 'cat-1' }] },
+    { id: 'b', splits: [{ categoryId: 'cat-2' }] },
+  ];
+  assert.deepEqual(filterTransactionsByCategory(all, null), all);
+});
+
+test('filtra por cualquier split con la categoría elegida', () => {
+  const all = [
+    { id: 'a', splits: [{ categoryId: 'cat-1' }] },
+    { id: 'b', splits: [{ categoryId: 'cat-2' }, { categoryId: 'cat-1' }] },
+    { id: 'c', splits: [{ categoryId: '' }] },
+    { id: 'd' },
+  ];
+  assert.deepEqual(
+    filterTransactionsByCategory(all, 'cat-1').map((item) => item.id),
+    ['a', 'b']
+  );
+});
+
+test('las opciones de categoría cuentan movimientos una vez por categoría y conservan el orden de aparición', () => {
+  const options = getCategoryFilterOptions([
+    {
+      id: 'a',
+      splits: [
+        { categoryId: 'cat-1', categoryName: 'Vivienda' },
+        { categoryId: 'cat-1', categoryName: 'Vivienda' },
+      ],
+    },
+    { id: 'b', splits: [{ categoryId: 'cat-2' }] },
+    { id: 'c', splits: [{ categoryId: 'cat-1', categoryName: 'Vivienda' }] },
+    { id: 'd', splits: [{ categoryId: '' }] },
+  ]);
+
+  assert.deepEqual(options, [
+    { id: 'cat-1', name: 'Vivienda', count: 2 },
+    { id: 'cat-2', name: 'cat-2', count: 1 },
+  ]);
 });
 
 test('formatDateRangeLabel muestra un día o un intervalo', () => {

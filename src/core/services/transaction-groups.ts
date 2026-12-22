@@ -56,6 +56,23 @@ export function formatTransactionGroupTitle(
 }
 
 /**
+ * Cierre de cada día: saldo residual del movimiento más reciente de la fecha
+ * (el primero de cada grupo en orden descendente), sobre el historial dado.
+ */
+export function getDayEndBalanceByDate<T extends { date: string; balanceAfter?: number }>(
+  transactions: readonly T[]
+): Map<string, number> {
+  const result = new Map<string, number>();
+  for (const group of groupTransactionsByDate(transactions)) {
+    const balanceAfter = group.transactions[0]?.balanceAfter;
+    if (balanceAfter !== undefined) {
+      result.set(group.dateKey, balanceAfter);
+    }
+  }
+  return result;
+}
+
+/**
  * Agrupa movimientos por día conservando el orden de llegada (las listas ya
  * vienen ordenadas por fecha descendente desde el repositorio).
  */
