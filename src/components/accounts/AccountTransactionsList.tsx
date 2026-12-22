@@ -287,29 +287,29 @@ export function AccountTransactionsList({
                   <Text style={[styles.transactionMeta, { color: colors.textLight }]}>
                     {dateFormatted}
                   </Text>
+                </View>
+
+                <View style={styles.transactionAmountColumn}>
+                  <Text
+                    style={[
+                      styles.transactionValue,
+                      { color: isIncome ? colors.successText : colors.text },
+                    ]}
+                  >
+                    {format(isIncome ? tx.totalAmount : -tx.totalAmount, {
+                      showSign: isIncome,
+                      hidden: !isBalanceVisible,
+                    })}
+                  </Text>
                   {tx.balanceAfter !== undefined ? (
                     <Text
                       style={[styles.transactionBalanceAfter, { color: colors.textLight }]}
                       numberOfLines={1}
                     >
-                      {t('balanceAfter', {
-                        amount: format(tx.balanceAfter, { hidden: !isBalanceVisible }),
-                      })}
+                      {format(tx.balanceAfter, { hidden: !isBalanceVisible })}
                     </Text>
                   ) : null}
                 </View>
-
-                <Text
-                  style={[
-                    styles.transactionValue,
-                    { color: isIncome ? colors.successText : colors.text },
-                  ]}
-                >
-                  {format(isIncome ? tx.totalAmount : -tx.totalAmount, {
-                    showSign: isIncome,
-                    hidden: !isBalanceVisible,
-                  })}
-                </Text>
               </Card>
             );
           })}
@@ -453,6 +453,9 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xs,
     fontWeight: '600',
     marginTop: spacing.xxs,
+  },
+  transactionAmountColumn: {
+    alignItems: 'flex-end',
   },
   transactionValue: {
     fontSize: 15,

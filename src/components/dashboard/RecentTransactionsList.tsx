@@ -170,15 +170,18 @@ export function RecentTransactionsList({
               showCurrency: false,
               hidden: !isBalanceVisible,
             });
-            const balanceAfterLabel =
+            const balanceAfterAmount =
               tx.balanceAfter !== undefined
-                ? t('balanceAfter', {
-                    amount: format(tx.balanceAfter, {
-                      showCurrency: false,
-                      hidden: !isBalanceVisible,
-                    }),
+                ? format(tx.balanceAfter, {
+                    showCurrency: false,
+                    hidden: !isBalanceVisible,
                   })
                 : null;
+            // La etiqueta «Saldo:» no se dibuja (el número va solo, bajo el
+            // importe); queda únicamente en la etiqueta de accesibilidad.
+            const balanceAfterLabel = balanceAfterAmount
+              ? t('balanceAfter', { amount: balanceAfterAmount })
+              : null;
 
             return (
               <Animated.View
@@ -225,24 +228,26 @@ export function RecentTransactionsList({
                     <Text style={[styles.transactionMeta, { color: colors.textLight }]}>
                       {tx.splits?.[0]?.accountName ?? t('account')} • {dateFormatted}
                     </Text>
-                    {balanceAfterLabel ? (
+                  </View>
+
+                  <View style={styles.transactionAmountColumn}>
+                    <Text
+                      style={[
+                        styles.transactionValue,
+                        { color: isIncome ? colors.successText : colors.text },
+                      ]}
+                    >
+                      {amountLabel}
+                    </Text>
+                    {balanceAfterAmount ? (
                       <Text
                         style={[styles.transactionBalanceAfter, { color: colors.textLight }]}
                         numberOfLines={1}
                       >
-                        {balanceAfterLabel}
+                        {balanceAfterAmount}
                       </Text>
                     ) : null}
                   </View>
-
-                  <Text
-                    style={[
-                      styles.transactionValue,
-                      { color: isIncome ? colors.successText : colors.text },
-                    ]}
-                  >
-                    {amountLabel}
-                  </Text>
                 </Pressable>
               </Animated.View>
             );
@@ -346,6 +351,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
     marginTop: 3,
+  },
+  transactionAmountColumn: {
+    alignItems: 'flex-end',
   },
   transactionBalanceAfter: {
     fontSize: fontSize.xs,
