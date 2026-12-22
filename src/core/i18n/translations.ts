@@ -1,5 +1,6 @@
 import { accountTranslations } from './account-translations';
 import { alertTranslations } from './alert-translations';
+import { feedbackTranslations } from './feedback-translations';
 import { anticipationTranslations } from './anticipation-translations';
 import { backupExcelTranslations } from './backup-excel-translations';
 import { categoryRulesTranslations } from './category-rules-translations';
@@ -18,7 +19,7 @@ export type Language = 'es' | 'en';
 
 export const translations = {
   es: {
-    ...accountTranslations.es, ...alertTranslations.es, ...anticipationTranslations.es, ...movementTranslations.es, ...transactionTranslations.es,
+    ...accountTranslations.es, ...alertTranslations.es, ...feedbackTranslations.es, ...anticipationTranslations.es, ...movementTranslations.es, ...transactionTranslations.es,
     ...dataTransferTranslations.es, ...backupExcelTranslations.es, ...transferTranslations.es, ...categoryRulesTranslations.es, ...financialTwinTranslations.es,
     ...validationTranslations.es, ...startupTranslations.es, ...statsTranslations.es, ...homeTranslations.es,
     ...reminderTranslations.es, ...helpTranslations.es, ...securityTranslations.es,
@@ -229,7 +230,7 @@ export const translations = {
     months: 'meses',
   },
   en: {
-    ...accountTranslations.en, ...alertTranslations.en, ...anticipationTranslations.en, ...movementTranslations.en, ...transactionTranslations.en,
+    ...accountTranslations.en, ...alertTranslations.en, ...feedbackTranslations.en, ...anticipationTranslations.en, ...movementTranslations.en, ...transactionTranslations.en,
     ...dataTransferTranslations.en, ...backupExcelTranslations.en, ...transferTranslations.en, ...categoryRulesTranslations.en, ...financialTwinTranslations.en,
     ...validationTranslations.en, ...startupTranslations.en, ...statsTranslations.en, ...homeTranslations.en,
     ...reminderTranslations.en, ...helpTranslations.en, ...securityTranslations.en,

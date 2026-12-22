@@ -11,7 +11,7 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import { ReminderScreenHeader } from '@/components/reminders/ReminderScreenHeader';
 import { appAlert } from '@/components/ui/alert/appAlert';
-import { playSuccessSound } from '@/components/ui/feedback/sounds';
+import { feedbackSuccess } from '@/components/ui/feedback/feedback';
 import { Button } from '@/components/ui/atoms/Button';
 import { useColors, useInsets } from '@/components/ui/theme';
 import { TransactionFormFields } from '@/components/transactions/TransactionFormFields';
@@ -264,7 +264,7 @@ export default function EditTransactionScreen() {
         console.error('Error clearing transaction draft:', error);
       });
       refreshData();
-      playSuccessSound();
+      feedbackSuccess();
       router.back();
     } catch (error) {
       console.error('Error updating transaction:', error);

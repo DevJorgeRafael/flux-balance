@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.6.0] - 2026-12-21
+
+### Añadido
+
+- En Ajustes, «Sonido y vibración» permite elegir la respuesta al guardar, editar, eliminar o restaurar un movimiento: solo sonido (por defecto), solo vibración, ambos o ninguno. La elección se conserva entre sesiones y el sonido respeta el modo silencio del sistema.
+
+### Cambiado
+
+- Versión de la app actualizada a 3.6.0; `versionCode` se mantiene en 14.
+
 ## [3.5.0] - 2026-12-21
 
 ### Añadido

@@ -12,6 +12,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { AlertHost } from '@/components/ui/alert/AlertHost';
 import { UndoToastHost } from '@/components/ui/alert/UndoToastHost';
+import { setFeedbackMode } from '@/components/ui/feedback/feedback';
 import { AppErrorBoundary } from '@/components/errors/AppErrorBoundary';
 import { FatalErrorScreen } from '@/components/errors/FatalErrorScreen';
 import {
@@ -95,6 +96,7 @@ type StartupPreferences = StoredPreferences & { currency: string };
 function applyStartupPreferences(preferences: StartupPreferences): void {
   useThemePreferenceStore.getState().setPreference(preferences.themePreference);
   useLanguagePreferenceStore.getState().setPreference(preferences.languagePreference);
+  setFeedbackMode(preferences.feedbackPreference);
   useCurrencyStore.getState().setCode(preferences.currency);
   useHomeCardsStore.getState().hydrate(preferences.homeCardVisibility);
   useLockStore
