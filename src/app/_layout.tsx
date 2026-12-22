@@ -11,6 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 
 import { StatusBar } from 'expo-status-bar';
 import { AlertHost } from '@/components/ui/alert/AlertHost';
+import { UndoToastHost } from '@/components/ui/alert/UndoToastHost';
 import { AppErrorBoundary } from '@/components/errors/AppErrorBoundary';
 import { FatalErrorScreen } from '@/components/errors/FatalErrorScreen';
 import {
@@ -294,8 +295,9 @@ function RootWithTheme({
                           }}
                         >
                           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                        </Stack>
-                      </GestureHandlerRootView>
+                          </Stack>
+                          <UndoToastHost />
+                        </GestureHandlerRootView>
                     </BankCaptureProvider>
                   </ReminderNotificationsProvider>
                 </Suspense>

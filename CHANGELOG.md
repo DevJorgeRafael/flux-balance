@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.5.0] - 2026-12-21
+
+### Añadido
+
+- Feedback háptico al guardar o editar un movimiento, al eliminarlo y al restaurarlo con Deshacer, en el mismo momento del cambio visual.
+- Al eliminar un movimiento ya no hay confirmación previa: aparece una mini-notificación con «Deshacer» durante unos 5 segundos que restaura el movimiento completo con sus saldos; se puede arrastrar hacia abajo para confirmar al instante y el temporizador se pausa con la app en segundo plano. Los borrados en cascada (cuenta, categoría) mantienen su confirmación.
+
+### Cambiado
+
+- Versión de la app actualizada a 3.5.0; `versionCode` se mantiene en 14.
+
 ## [3.4.0] - 2026-12-21
 
 ### Añadido
