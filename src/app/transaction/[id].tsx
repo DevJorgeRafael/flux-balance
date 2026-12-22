@@ -5,7 +5,6 @@ import {
   View,
   ScrollView,
   Pressable,
-  ActivityIndicator,
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
 import Pencil from 'lucide-react-native/icons/pencil';
@@ -21,6 +20,7 @@ import { useDashboard } from '@/context/DashboardContext';
 import { SqliteTransactionRepository } from '@/infrastructure/repositories';
 import { Transaction } from '@/core/models/transaction';
 import { TransactionDetailCard } from '@/components/transactions/TransactionDetailCard';
+import { TransactionDetailSkeleton } from '@/components/transactions/TransactionDetailSkeleton';
 
 const transactionRepo = new SqliteTransactionRepository();
 
@@ -118,11 +118,7 @@ export default function TransactionDetailScreen() {
   };
 
   if (isLoading) {
-    return (
-      <View style={[styles.centered, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <TransactionDetailSkeleton />;
   }
 
   if (!transaction) {
