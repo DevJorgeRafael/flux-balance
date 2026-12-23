@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,15 +13,15 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import Check from 'lucide-react-native/icons/check';
 import Trash from 'lucide-react-native/icons/trash';
-import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
+import { appAlert } from '@/components/ui/alert/appAlert';
+import { Button } from '@/components/ui/atoms/Button';
+import { CategoryDeleteSheet } from '@/components/categories/CategoryDeleteSheet';
+import { useCategoryDeletion } from '@/components/categories/useCategoryDeletion';
 import { CategoryColorGrid } from '@/components/categories/CategoryColorGrid';
 import { publishCreatedCategory, useRestoreTransactionModalOnUnmount } from '@/components/settings/categoryHandoff';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
-import { bestTextColor, fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
-import {
-  CATEGORY_TYPE_ACCENTS,
-  pickUnusedPaletteColor,
-} from '@/core/constants/categoryPalettes';
+import { fontWeight, radius, spacing, useColors, useInsets } from '@/components/ui/theme';
+import { pickUnusedPaletteColor } from '@/core/constants/categoryPalettes';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import type { Category } from '@/core/models/category';
 import {
@@ -40,9 +40,11 @@ export default function CategoryFormScreen() {
   const rawParams = useLocalSearchParams<{
     type?: string | string[];
     id?: string | string[];
+    action?: string | string[];
   }>();
   const rawType = Array.isArray(rawParams.type) ? rawParams.type[0] : rawParams.type;
   const id = Array.isArray(rawParams.id) ? rawParams.id[0] : rawParams.id;
+  const action = Array.isArray(rawParams.action) ? rawParams.action[0] : rawParams.action;
   const type = parseCategoryType(rawType);
 
   const colors = useColors();
@@ -57,7 +59,36 @@ export default function CategoryFormScreen() {
   const [notFound, setNotFound] = useState(false);
   const [showNameError, setShowNameError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+
+  const {
+    showSheet: showDeleteSheet,
+    usageCount: deleteUsageCount,
+    isDeleting,
+    requestDelete,
+    confirmDelete,
+    closeSheet,
+  } = useCategoryDeletion({
+    category,
+    type: type ?? null,
+    onDeleted: () => router.back(),
+  });
+
+  const autoDeleteRequested = useRef(false);
+
+  // La papelera de la lista navega aquí con action=delete: la hoja de
+  // eliminación se abre sola en cuanto la categoría está lista.
+  useEffect(() => {
+    if (
+      action !== 'delete' ||
+      !isReady ||
+      !category ||
+      autoDeleteRequested.current
+    ) {
+      return;
+    }
+    autoDeleteRequested.current = true;
+    void requestDelete();
+  }, [action, category, isReady, requestDelete]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -180,55 +211,7 @@ export default function CategoryFormScreen() {
     }
   };
 
-  const handleDelete = async () => {
-    if (!category || !type) return;
-
-    try {
-      setIsDeleting(true);
-      const usageCount = await categoryRepo.getUsageCount(category.id, type);
-      const messageKey = usageCount === 1 ? 'deleteCategoryMessageOne' : 'deleteCategoryMessageOther';
-
-      const confirmed = await appConfirm({
-        title: t('deleteCategoryTitle'),
-        message: t(messageKey, { count: usageCount }),
-        confirmText: t('delete'),
-        cancelText: t('cancel'),
-        destructive: true,
-      });
-
-      if (!confirmed) {
-        setIsDeleting(false);
-        return;
-      }
-
-      try {
-        await categoryRepo.delete(category.id, type);
-        router.back();
-      } catch (error) {
-        console.error('Error deleting category:', error);
-        void appAlert({
-          type: 'error',
-          title: t('error'),
-          message: t('errorDeletingCategory'),
-          buttons: [{ text: t('accept') }],
-        });
-        setIsDeleting(false);
-      }
-    } catch (error) {
-      console.error('Error counting category movements:', error);
-      setIsDeleting(false);
-      void appAlert({
-        type: 'error',
-        title: t('error'),
-        message: t('errorDeletingCategory'),
-        buttons: [{ text: t('accept') }],
-      });
-    }
-  };
-
   const title = category ? t('editCategory') : t('newCategory');
-  const accent = type ? CATEGORY_TYPE_ACCENTS[type] : colors.primary;
-  const accentText = bestTextColor(accent, colors.white, colors.black);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
@@ -242,7 +225,7 @@ export default function CategoryFormScreen() {
         </View>
       ) : !isReady ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color={accent} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : (
         <KeyboardAvoidingView
@@ -305,31 +288,22 @@ export default function CategoryFormScreen() {
               </Text>
             ) : null}
 
-            <Pressable
-              onPress={handleSave}
+            <Button
+              title={category ? t('saveChanges') : t('createCategory')}
+              onPress={() => void handleSave()}
+              loading={isSaving}
               disabled={isSaving}
-              accessibilityRole="button"
-              accessibilityLabel={category ? t('saveChanges') : t('createCategory')}
-              style={({ pressed }) => [
-                styles.primaryButton,
-                { backgroundColor: accent, opacity: isSaving ? 0.72 : pressed ? 0.85 : 1 },
-              ]}
-            >
-              {isSaving ? (
-                <ActivityIndicator color={accentText} />
-              ) : (
-                <>
-                  <Check size={19} color={accentText} strokeWidth={2.8} />
-                  <Text style={[styles.primaryButtonText, { color: accentText }]}>
-                    {category ? t('saveChanges') : t('createCategory')}
-                  </Text>
-                </>
-              )}
-            </Pressable>
+              leftIcon={
+                <View style={styles.buttonIcon}>
+                  <Check size={19} color={colors.onPrimary} strokeWidth={2.8} />
+                </View>
+              }
+              style={styles.primaryButton}
+            />
 
-            {category && !category.isDefault ? (
+            {category ? (
               <Pressable
-                onPress={() => void handleDelete()}
+                onPress={() => void requestDelete()}
                 disabled={isDeleting}
                 accessibilityRole="button"
                 accessibilityLabel={t('deleteCategory')}
@@ -353,6 +327,17 @@ export default function CategoryFormScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
       )}
+
+      {category && type ? (
+        <CategoryDeleteSheet
+          visible={showDeleteSheet}
+          category={category}
+          categories={categories}
+          usageCount={deleteUsageCount}
+          onClose={closeSheet}
+          onConfirm={confirmDelete}
+        />
+      ) : null}
     </View>
   );
 }
@@ -410,17 +395,10 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     minHeight: 56,
-    borderRadius: radius.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
     marginTop: 28,
   },
-  primaryButtonText: {
-    fontSize: 16,
-    fontWeight: fontWeight.extraBold,
-    letterSpacing: -0.2,
+  buttonIcon: {
+    marginRight: spacing.sm,
   },
   deleteButton: {
     minHeight: 52,

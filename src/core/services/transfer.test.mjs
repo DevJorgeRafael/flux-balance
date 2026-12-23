@@ -6,6 +6,7 @@ import {
   TRANSFER_SOURCE_INDEX,
   buildReconciliationDraft,
   buildTransferDraft,
+  getEffectiveTypeForAccount,
   getSplitBalanceDelta,
   getTransferBalanceDelta,
   isTransferDraftValid,
@@ -64,6 +65,27 @@ test('el delta de saldo depende del tipo y del lado de la transferencia', () => 
     100
   );
   assert.throws(() => getSplitBalanceDelta('TRANSFER', 2, 100));
+});
+
+test('el tipo efectivo de una transferencia depende de la cuenta: destino ingreso, origen gasto', () => {
+  const transfer = {
+    type: 'TRANSFER',
+    splits: [
+      { accountId: 'acc-origin', amount: 150 },
+      { accountId: 'acc-target', amount: 150 },
+    ],
+  };
+
+  assert.equal(getEffectiveTypeForAccount(transfer, 'acc-target'), 'INCOME');
+  assert.equal(getEffectiveTypeForAccount(transfer, 'acc-origin'), 'EXPENSE');
+  assert.equal(
+    getEffectiveTypeForAccount({ type: 'INCOME', splits: [] }, 'acc-origin'),
+    'INCOME'
+  );
+  assert.equal(
+    getEffectiveTypeForAccount({ type: 'EXPENSE', splits: [] }, 'acc-target'),
+    'EXPENSE'
+  );
 });
 
 test('calcula el efecto neto por cuenta en una transferencia', () => {

@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { StyleSheet, Text, TextInput } from 'react-native';
+import { FieldError } from '@/components/ui/FieldError';
 import { OptionChips } from '@/components/ui/OptionChips';
 import { SelectField } from '@/components/ui/SelectField';
 import { useColors } from '@/components/ui/theme';
@@ -16,23 +17,26 @@ import type {
   ReminderRecurrence,
   ReminderType,
 } from '@/core/models/reminder';
+import type { ReminderDraft } from '@/core/services/reminderDraft';
 import { ReminderScheduleFields } from './ReminderScheduleFields';
 import { REMINDER_RECURRENCE_LABELS } from './reminderLabels';
 
-export interface ReminderFormValues {
-  title: string;
-  description: string;
-  amount: string;
-  type: ReminderType;
-  accountId: string;
-  categoryId: string;
-  recurrence: ReminderRecurrence;
-  startDate: string;
-  time: string;
-}
+export type ReminderFormValues = ReminderDraft;
+
+export type ReminderFieldKey =
+  | 'title'
+  | 'description'
+  | 'amount'
+  | 'accountId'
+  | 'categoryId'
+  | 'startDate'
+  | 'time';
+
+export type ReminderFormErrors = Partial<Record<ReminderFieldKey, string>>;
 
 interface ReminderFormFieldsProps {
   values: ReminderFormValues;
+  errors?: ReminderFormErrors;
   onChange: <K extends keyof ReminderFormValues>(
     key: K,
     value: ReminderFormValues[K]
@@ -54,6 +58,7 @@ const RECURRENCES: readonly ReminderRecurrence[] = [
 
 export function ReminderFormFields({
   values,
+  errors,
   onChange,
   onTypeChange,
   accounts,
@@ -123,8 +128,10 @@ export function ReminderFormFields({
         style={[
           styles.input,
           { color: colors.text, backgroundColor: colors.inputBackground },
+          errors?.title ? { borderWidth: 1, borderColor: colors.errorText } : null,
         ]}
       />
+      <FieldError message={errors?.title} />
 
       <Text style={[styles.label, styles.fieldLabel, { color: colors.textLight }]}>
         {t('description')}
@@ -143,8 +150,10 @@ export function ReminderFormFields({
         style={[
           styles.input,
           { color: colors.text, backgroundColor: colors.inputBackground },
+          errors?.description ? { borderWidth: 1, borderColor: colors.errorText } : null,
         ]}
       />
+      <FieldError message={errors?.description} />
 
       <Text style={[styles.label, styles.fieldLabel, { color: colors.textLight }]}>
         {t('reminderAmountOptional')}
@@ -163,8 +172,10 @@ export function ReminderFormFields({
         style={[
           styles.input,
           { color: colors.text, backgroundColor: colors.inputBackground },
+          errors?.amount ? { borderWidth: 1, borderColor: colors.errorText } : null,
         ]}
       />
+      <FieldError message={errors?.amount} />
 
       <Text style={[styles.label, styles.fieldLabel, { color: colors.textLight }]}>
         {t('recurrence')}
@@ -181,6 +192,7 @@ export function ReminderFormFields({
       <ReminderScheduleFields
         startDate={values.startDate}
         time={values.time}
+        errors={{ startDate: errors?.startDate, time: errors?.time }}
         onChange={(key, value) => onChange(key, value)}
       />
 
@@ -204,6 +216,7 @@ export function ReminderFormFields({
               selectedId={values.accountId}
               onSelect={(id) => onChange('accountId', id)}
               allowDeselect
+              error={errors?.accountId}
             />
           </>
         ) : (
@@ -220,6 +233,7 @@ export function ReminderFormFields({
             }))}
             selectedId={values.accountId}
             onSelect={(id) => onChange('accountId', id)}
+            error={errors?.accountId}
           />
         )
       ) : null}
@@ -238,6 +252,7 @@ export function ReminderFormFields({
         }))}
         selectedId={values.categoryId}
         onSelect={(id) => onChange('categoryId', id)}
+        error={errors?.categoryId}
         showColor
         searchable
         searchPlaceholder={t('reminderSearch')}

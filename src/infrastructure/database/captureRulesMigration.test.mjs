@@ -59,7 +59,7 @@ test('la migración 008 conserva pendientes CSV y amplía source a NOTIFICATION'
 
   await runMigrations(db);
 
-  assert.equal(raw.prepare('PRAGMA user_version').get().user_version, 10);
+  assert.equal(raw.prepare('PRAGMA user_version').get().user_version, 12);
   const old = raw
     .prepare('SELECT * FROM pending_transactions WHERE id = ?')
     .get('cap_csv_1');

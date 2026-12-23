@@ -7,19 +7,26 @@ import {
 
 const TRANSACTION_DRAFT_KEY = 'transactionDraft';
 
-export async function loadTransactionDraft(): Promise<TransactionDraft | null> {
+function getTransactionDraftKey(id?: string): string {
+  return id ? `transactionEditDraft:${id}` : TRANSACTION_DRAFT_KEY;
+}
+
+export async function loadTransactionDraft(id?: string): Promise<TransactionDraft | null> {
   try {
-    return parseTransactionDraft(await getAppSetting(TRANSACTION_DRAFT_KEY));
+    return parseTransactionDraft(await getAppSetting(getTransactionDraftKey(id)));
   } catch (error) {
     console.error('Error loading transaction draft:', error);
     return null;
   }
 }
 
-export async function saveTransactionDraft(draft: TransactionDraft): Promise<void> {
-  await setAppSetting(TRANSACTION_DRAFT_KEY, serializeTransactionDraft(draft));
+export async function saveTransactionDraft(
+  draft: TransactionDraft,
+  id?: string
+): Promise<void> {
+  await setAppSetting(getTransactionDraftKey(id), serializeTransactionDraft(draft));
 }
 
-export async function clearTransactionDraft(): Promise<void> {
-  await setAppSetting(TRANSACTION_DRAFT_KEY, '');
+export async function clearTransactionDraft(id?: string): Promise<void> {
+  await setAppSetting(getTransactionDraftKey(id), '');
 }

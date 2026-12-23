@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
 import { Button } from '@/components/ui/atoms/Button';
-import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
+import { BottomSheetModal, SheetScrollView } from '@/components/ui/BottomSheetModal';
 import { SegmentedTypeControl } from '@/components/ui/SegmentedTypeControl';
 import { DatePicker } from '@/components/ui/organisms/DatePicker';
 import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
@@ -334,7 +334,7 @@ export function ConfirmPendingSheet({
     <BottomSheetModal visible={visible} onClose={onClose} bottomPaddingExtra={16}>
       <SheetHeader title={t('confirmPendingTitle')} onClose={onClose} />
       {form && formValues ? (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.form}>
+        <SheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.form}>
           {needsReview ? (
             <Text style={[styles.reviewHint, { color: colors.warningText }]}>
               {t('reviewRequired')}
@@ -452,7 +452,7 @@ export function ConfirmPendingSheet({
               </Text>
             </Pressable>
           </View>
-        </ScrollView>
+        </SheetScrollView>
       ) : null}
     </BottomSheetModal>
   );

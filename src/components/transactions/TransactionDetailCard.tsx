@@ -1,35 +1,43 @@
-import React from 'react';
-import { StyleSheet, View, Text } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, View, Text } from 'react-native';
 import Tag from 'lucide-react-native/icons/tag';
 import CreditCard from 'lucide-react-native/icons/credit-card';
 import Calendar from 'lucide-react-native/icons/calendar';
 import Clock from 'lucide-react-native/icons/clock';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import FileText from 'lucide-react-native/icons/file-text';
 import Receipt from 'lucide-react-native/icons/receipt';
 import Plus from 'lucide-react-native/icons/plus';
 import Minus from 'lucide-react-native/icons/minus';
 import Trash from 'lucide-react-native/icons/trash';
+import Wallet from 'lucide-react-native/icons/wallet';
 import { Transaction } from '@/core/models/transaction';
 import { Button } from '@/components/ui/atoms/Button';
 import { radius, spacing, useColors } from '@/components/ui/theme';
+import { TransactionSplitBreakdown } from './TransactionSplitBreakdown';
 import { Card } from '@/components/ui/Card';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
 interface TransactionDetailCardProps {
   transaction: Transaction;
+  isBalanceVisible: boolean;
   isDeleting: boolean;
   onDelete: () => void;
 }
 
 export function TransactionDetailCard({
   transaction,
+  isBalanceVisible,
   isDeleting,
   onDelete,
 }: TransactionDetailCardProps) {
   const colors = useColors();
   const { format, locale } = useCurrency();
   const { t } = useTranslation();
+  const [isAdditionalOpen, setIsAdditionalOpen] = useState(false);
+  const hidden = !isBalanceVisible;
 
   const isIncome = transaction.type === 'INCOME';
   const primarySplit = transaction.splits?.[0];
@@ -37,6 +45,13 @@ export function TransactionDetailCard({
   const categoryColor = primarySplit?.categoryColor || (isIncome ? colors.success : colors.expense);
   const accountName = primarySplit?.accountName || t('account');
   const notes = primarySplit?.notes;
+  // Con una sola cuenta implicada, el residual va como fila más de «Detalles»;
+  // con varias (transferencias), ya lo muestra el desglose por cuenta.
+  const hasSingleAccount =
+    new Set(transaction.splits?.map((split) => split.accountId) ?? []).size === 1;
+  const singleAccountBalanceAfter = hasSingleAccount
+    ? primarySplit?.balanceAfter
+    : undefined;
 
   const formatFullDate = (dateStr: string) => {
     try {
@@ -103,7 +118,10 @@ export function TransactionDetailCard({
           adjustsFontSizeToFit
           numberOfLines={1}
         >
-          {format(isIncome ? transaction.totalAmount : -transaction.totalAmount, { showSign: isIncome })}
+          {format(isIncome ? transaction.totalAmount : -transaction.totalAmount, {
+            showSign: isIncome,
+            hidden,
+          })}
         </Text>
 
         <Text style={[styles.heroDescription, { color: colors.text }]}>
@@ -153,99 +171,108 @@ export function TransactionDetailCard({
           </View>
         </View>
 
-        <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />
-
-        <View style={styles.detailRow}>
-          <View style={[styles.detailIconBox, { backgroundColor: colors.surfaceMuted }]}>
-            <Clock size={18} color={colors.text} strokeWidth={2.2} />
-          </View>
-          <View style={styles.detailTextContainer}>
-            <Text style={[styles.detailLabel, { color: colors.textLight }]}>
-              {t('recordedTime')}
-            </Text>
-            <Text style={[styles.detailValue, { color: colors.text }]}>
-              {formatTime(transaction.date, transaction.createdAt)}
-            </Text>
-          </View>
-        </View>
-      </Card>
-
-      {/* NOTAS Y REFERENCIA */}
-      <Text style={[styles.sectionHeading, { color: colors.text, marginTop: 24 }]}>
-        {t('additionalInformation')}
-      </Text>
-
-      <Card style={styles.detailsGroupCard}>
-        <View style={styles.detailRow}>
-          <View style={[styles.detailIconBox, { backgroundColor: colors.surfaceMuted }]}>
-            <FileText size={18} color={colors.textLight} strokeWidth={2.2} />
-          </View>
-          <View style={styles.detailTextContainer}>
-            <Text style={[styles.detailLabel, { color: colors.textLight }]}>
-              {t('notesObservations')}
-            </Text>
-            <Text style={[styles.detailValue, { color: notes ? colors.text : colors.textLight }]}>
-              {notes || t('noNotes')}
-            </Text>
-          </View>
-        </View>
-
-        <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />
-
-        <View style={styles.detailRow}>
-          <View style={[styles.detailIconBox, { backgroundColor: colors.surfaceMuted }]}>
-            <Receipt size={18} color={colors.textLight} strokeWidth={2.2} />
-          </View>
-          <View style={styles.detailTextContainer}>
-            <Text style={[styles.detailLabel, { color: colors.textLight }]}>
-              {t('internalIdentifier')}
-            </Text>
-            <Text style={[styles.idValueText, { color: colors.textLight }]} numberOfLines={1}>
-              {transaction.id}
-            </Text>
-          </View>
-        </View>
+        {singleAccountBalanceAfter !== undefined ? (
+          <>
+            <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />
+            <View style={styles.detailRow}>
+              <View style={[styles.detailIconBox, { backgroundColor: colors.surfaceMuted }]}>
+                <Wallet size={18} color={colors.text} strokeWidth={2.2} />
+              </View>
+              <View style={styles.detailTextContainer}>
+                <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                  {t('balanceAfterMovement')}
+                </Text>
+                <Text style={[styles.detailValue, { color: colors.text }]}>
+                  {format(singleAccountBalanceAfter, { hidden })}
+                </Text>
+              </View>
+            </View>
+          </>
+        ) : null}
       </Card>
 
       {/* DESGLOSE SPLITS */}
-      {transaction.splits && transaction.splits.length > 1 && (
-        <View style={{ marginTop: 24 }}>
-          <Text style={[styles.sectionHeading, { color: colors.text }]}>
-            {t('transactionBreakdown', { count: transaction.splits.length })}
-          </Text>
+      <TransactionSplitBreakdown transaction={transaction} hidden={hidden} />
 
-          <Card style={styles.detailsGroupCard}>
-            {transaction.splits.map((split, sIdx) => {
-              const isLastSplit = sIdx === transaction.splits.length - 1;
-              return (
-                <View key={split.id || sIdx}>
-                  <View style={styles.splitRow}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.splitCategory, { color: colors.text }]}>
-                        {split.categoryName || t('general')}
-                      </Text>
-                      <Text style={[styles.splitAccount, { color: colors.textLight }]}>
-                        {split.accountName || t('account')}
-                      </Text>
-                      {split.notes && (
-                        <Text style={[styles.splitNotes, { color: colors.textLight }]}>
-                          {split.notes}
-                        </Text>
-                      )}
-                    </View>
-                    <Text style={[styles.splitAmount, { color: isIncome ? colors.successText : colors.text }]}>
-                      {format(isIncome ? split.amount : -split.amount, { showSign: isIncome })}
-                    </Text>
-                  </View>
-                  {!isLastSplit && (
-                    <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />
-                  )}
-                </View>
-              );
-            })}
-          </Card>
+      {/* INFORMACIÓN ADICIONAL */}
+      <Pressable
+        onPress={() => setIsAdditionalOpen((open) => !open)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isAdditionalOpen }}
+        accessibilityLabel={`${t('additionalInformation')}: ${t(
+          isAdditionalOpen ? 'seeLess' : 'seeMore'
+        )}`}
+        hitSlop={{ top: 8, bottom: 8 }}
+        style={({ pressed }) => [
+          styles.additionalToggle,
+          pressed && styles.actionPressed,
+        ]}
+      >
+        <Text style={[styles.sectionHeading, styles.additionalToggleTitle, { color: colors.text }]}>
+          {t('additionalInformation')}
+        </Text>
+        <View style={styles.additionalToggleAction}>
+          <Text style={[styles.additionalToggleLabel, { color: colors.primaryText }]}>
+            {t(isAdditionalOpen ? 'seeLess' : 'seeMore')}
+          </Text>
+          {isAdditionalOpen ? (
+            <ChevronUp size={16} color={colors.primaryText} strokeWidth={2.4} />
+          ) : (
+            <ChevronDown size={16} color={colors.primaryText} strokeWidth={2.4} />
+          )}
         </View>
-      )}
+      </Pressable>
+
+      {isAdditionalOpen ? (
+        <Card style={styles.detailsGroupCard}>
+          <View style={styles.detailRow}>
+            <View style={[styles.detailIconBox, { backgroundColor: colors.surfaceMuted }]}>
+              <Clock size={18} color={colors.text} strokeWidth={2.2} />
+            </View>
+            <View style={styles.detailTextContainer}>
+              <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                {t('recordedTime')}
+              </Text>
+              <Text style={[styles.detailValue, { color: colors.text }]}>
+                {formatTime(transaction.date, transaction.createdAt)}
+              </Text>
+            </View>
+          </View>
+
+          {notes ? (
+            <>
+              <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />
+              <View style={styles.detailRow}>
+                <View style={[styles.detailIconBox, { backgroundColor: colors.surfaceMuted }]}>
+                  <FileText size={18} color={colors.textLight} strokeWidth={2.2} />
+                </View>
+                <View style={styles.detailTextContainer}>
+                  <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                    {t('notesObservations')}
+                  </Text>
+                  <Text style={[styles.detailValue, { color: colors.text }]}>{notes}</Text>
+                </View>
+              </View>
+            </>
+          ) : null}
+
+          <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />
+
+          <View style={styles.detailRow}>
+            <View style={[styles.detailIconBox, { backgroundColor: colors.surfaceMuted }]}>
+              <Receipt size={18} color={colors.textLight} strokeWidth={2.2} />
+            </View>
+            <View style={styles.detailTextContainer}>
+              <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                {t('internalIdentifier')}
+              </Text>
+              <Text style={[styles.idValueText, { color: colors.textLight }]} numberOfLines={1}>
+                {transaction.id}
+              </Text>
+            </View>
+          </View>
+        </Card>
+      ) : null}
 
       <Button
         title={isDeleting ? t('deleting') : t('deleteThisMovement')}
@@ -299,6 +326,30 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 14,
   },
+  additionalToggle: {
+    minHeight: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginTop: 24,
+    marginBottom: spacing.sm,
+  },
+  additionalToggleTitle: {
+    marginBottom: 0,
+  },
+  additionalToggleAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  additionalToggleLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  actionPressed: {
+    opacity: 0.7,
+  },
   sectionHeading: {
     fontSize: 15,
     fontWeight: '800',
@@ -342,30 +393,6 @@ const styles = StyleSheet.create({
   rowDivider: {
     height: 1,
     marginLeft: 68,
-  },
-  splitRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  splitCategory: {
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  splitAccount: {
-    fontSize: 12,
-    marginTop: 2,
-  },
-  splitNotes: {
-    fontSize: 11,
-    fontStyle: 'italic',
-    marginTop: 2,
-  },
-  splitAmount: {
-    fontSize: 16,
-    fontWeight: '800',
   },
   deleteAction: {
     alignSelf: 'center',

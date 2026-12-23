@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/atoms/Button';
-import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
+import { BottomSheetModal, SheetScrollView } from '@/components/ui/BottomSheetModal';
 import { DatePicker, type DateRange } from '@/components/ui/organisms/DatePicker';
 import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
 import { spacing, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
+import { useDashboard } from '@/context/DashboardContext';
 
 interface DateRangeFilterSheetProps {
   visible: boolean;
@@ -22,6 +23,7 @@ export function DateRangeFilterSheet({
 }: DateRangeFilterSheetProps) {
   const colors = useColors();
   const { t, language } = useTranslation();
+  const { blurTarget } = useDashboard();
   const [draft, setDraft] = useState<DateRange | null>(range);
   const today = useMemo(() => new Date(), []);
 
@@ -29,12 +31,13 @@ export function DateRangeFilterSheet({
     <BottomSheetModal
       visible={visible}
       onClose={onClose}
+      blurTarget={blurTarget}
       maxHeight="90%"
       bottomPaddingExtra={16}
     >
       <SheetHeader title={t('dateRangeTitle')} onClose={onClose} />
 
-      <ScrollView
+      <SheetScrollView
         bounces={false}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
@@ -47,7 +50,7 @@ export function DateRangeFilterSheet({
           maxDate={today}
           firstDayOfWeek={language === 'es' ? 1 : 0}
         />
-      </ScrollView>
+      </SheetScrollView>
 
       <View style={styles.actions}>
         <Button

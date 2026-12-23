@@ -9,9 +9,10 @@ import {
 import CreditCard from 'lucide-react-native/icons/credit-card';
 import Plus from 'lucide-react-native/icons/plus';
 import Layers from 'lucide-react-native/icons/layers';
-import { Account } from '@/core/models/account';
-import { radius, spacing, useColors, useThemeMode } from '@/components/ui/theme';
+import { Account, AccountType } from '@/core/models/account';
+import { fontSize, lineHeight, radius, spacing, useColors, useThemeMode } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
+import { SectionHeading } from '@/components/ui/molecules/SectionHeading';
 import { useCurrency } from '@/core/currency/useCurrency';
 import { AccountCard, ACCOUNT_CARD_HEIGHT } from './AccountCard';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -45,17 +46,23 @@ export function AccountCarousel({
   const { isDark } = useThemeMode();
   const { format } = useCurrency();
   const { t } = useTranslation();
+  // Descripción corta de la card «Todas»: tipos de cuenta incluidos en el filtro,
+  // con las mismas keys del selector de creación. Dato derivado, sin copy nuevo.
+  const typeLabelByType = {
+    CHECKING: t('checking'),
+    FLEXIBLE_SAVINGS: t('flexible'),
+    FIXED_TERM: t('fixedTerm'),
+  } as const;
+  const includedTypesLabel = (Object.keys(typeLabelByType) as AccountType[])
+    .filter((type) => accounts.some((account) => account.type === type))
+    .map((type) => typeLabelByType[type])
+    .join(' · ');
 
   return (
     <>
       {showHeader && (
         <View style={styles.sectionHeaderRow}>
-          <View style={styles.titleWithBadge}>
-            <Text style={[styles.sectionHeading, { color: colors.text }]}>{t('accounts')}</Text>
-            <View style={[styles.counterBadge, { backgroundColor: colors.cardRaised, borderColor: colors.border }]}>
-              <Text style={[styles.counterBadgeText, { color: colors.textLight }]}>{accounts.length}</Text>
-            </View>
-          </View>
+          <SectionHeading title={t('accounts')} count={accounts.length} color={colors.text} />
 
           {showNewAccount && (
             <Pressable
@@ -113,7 +120,7 @@ export function AccountCarousel({
           style={styles.horizontalCardsScroll}
           contentContainerStyle={styles.horizontalCardsTrack}
         >
-          {showAllFilter && (
+          {showAllFilter && accounts.length > 1 && (
             <Card
               variant={selectedFilterAccountId === null ? 'raised' : 'default'}
               shadowSize="sm"
@@ -124,19 +131,35 @@ export function AccountCarousel({
               })}`}
               accessibilityState={{ selected: selectedFilterAccountId === null }}
               >
-                <View style={styles.accountCardTitleRow}>
+                {/* Mismo esqueleto de 3 filas que las cards de cuenta: título junto
+                    al logo pero con el estilo gris del nombre de las hermanas,
+                    descripción derivada (tipos incluidos) y saldo un pelín mayor.
+                    Sin pill de conteo (ya está el badge del encabezado) ni
+                    «Consolidado» del hero. */}
+                <View style={styles.allAccountsTitleRow}>
                   <Layers size={16} color={colors.primaryText} />
                   <Text
-                    style={[styles.accountCardTitle, { color: colors.text, marginBottom: 0 }]}
+                    style={[styles.allAccountsTitle, { color: colors.textLight }]}
                     numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
                   >
                     {t('allAccounts')}
                   </Text>
                 </View>
 
                 <Text
+                  style={[styles.allAccountsDescription, { color: colors.textLight }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  {includedTypesLabel}
+                </Text>
+
+                <Text
                   style={[
-                    styles.accountCardBalance,
+                    styles.allAccountsBalance,
                     {
                       color:
                         selectedFilterAccountId === null ? colors.primaryText : colors.text,
@@ -197,26 +220,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  titleWithBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  sectionHeading: {
-    fontSize: 18,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-  },
-  counterBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  counterBadgeText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
   addAccountHeaderBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -273,7 +276,7 @@ const styles = StyleSheet.create({
     // Margen de reposo: la primera y la última card alinean con el resto.
     paddingHorizontal: 24,
     // 16px verticales: aire para la sombra (offsetY 2 + blur 6) para que el
-    // ScrollView no la recorte y el ritmo entre secciones siga en 16px.
+    // ScrollView no la recorte.
     paddingVertical: spacing.lg,
     gap: 14,
   },
@@ -282,19 +285,34 @@ const styles = StyleSheet.create({
     minHeight: ACCOUNT_CARD_HEIGHT,
     padding: spacing.lg,
   },
-  accountCardTitleRow: {
+  // Fila de 28px (spacing.xxl + spacing.xs) con solo spacing.xs abajo: el aire
+  // título→descripción queda igual al de descripción→saldo, y 28+4 compensa el
+  // 24+8 de las hermanas, así el saldo arranca a la misma altura en todas.
+  allAccountsTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 4,
-  },
-  accountCardTitle: {
-    fontSize: 16,
-    fontWeight: '800',
+    minHeight: spacing.xxl + spacing.xs,
+    gap: spacing.sm,
     marginBottom: spacing.xs,
   },
-  accountCardBalance: {
-    fontSize: 20,
+  // Mismo estilo que el nombre de las cards de cuenta (16/700, color textLight).
+  allAccountsTitle: {
+    flexShrink: 1,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  allAccountsDescription: {
+    fontSize: fontSize.sm,
+    fontWeight: '600',
+    // Mismo lineHeight que el nombre de AccountCard: con el default, el texto de
+    // 12px mide ~16px contra ~21px del nombre de 16px y el saldo sube unos px.
+    lineHeight: lineHeight.md,
+    marginBottom: spacing.xs,
+  },
+  // Un pelín mayor que el saldo de las hermanas (20px), solo en esta card: con la
+  // menor separación de arriba, los dos aireados se ven iguales.
+  allAccountsBalance: {
+    fontSize: 22,
     fontWeight: '900',
     letterSpacing: -0.5,
   },

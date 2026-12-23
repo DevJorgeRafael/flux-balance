@@ -7,6 +7,8 @@ export interface TransactionSplit {
   categoryId: string;
   amount: number;
   notes?: string | null;
+  /** Saldo residual de esta cuenta tras el movimiento (detalle por cuenta). */
+  balanceAfter?: number;
   // Hydrated references (optional, when joined)
   accountName?: string;
   categoryName?: string;
@@ -22,6 +24,12 @@ export interface Transaction {
   date: string; // ISO date / datetime
   createdAt: string;
   splits: TransactionSplit[];
+  /**
+   * Saldo residual tras este movimiento de la cuenta mostrada: la filtrada en
+   * lecturas por cuenta, o la primera cuenta del movimiento en lecturas
+   * generales (la que nombran las listas del inicio).
+   */
+  balanceAfter?: number;
 }
 
 export interface CreateTransactionSplitDTO {

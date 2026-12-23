@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Check from 'lucide-react-native/icons/check';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import Wallet from 'lucide-react-native/icons/wallet';
 import X from 'lucide-react-native/icons/x';
-import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
+import { BottomSheetModal, SheetFlatList } from '@/components/ui/BottomSheetModal';
 import { radius, spacing, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import type { Account } from '@/core/models/account';
@@ -105,7 +105,7 @@ export function StatsAccountSelector({
           </Pressable>
         </View>
 
-        <FlatList
+        <SheetFlatList
           data={accounts}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}

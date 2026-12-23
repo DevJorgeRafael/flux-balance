@@ -10,6 +10,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
+import CreditCard from 'lucide-react-native/icons/credit-card';
+import Plus from 'lucide-react-native/icons/plus';
 import {
   heroGradientDark,
   heroGradientLight,
@@ -22,16 +24,15 @@ import { DashboardHero } from '@/components/dashboard/DashboardHero';
 import { DashboardSummaryCard } from '@/components/dashboard/DashboardSummaryCard';
 import { AccountCarousel } from '@/components/dashboard/AccountCarousel';
 import { RecentTransactionsList } from '@/components/dashboard/RecentTransactionsList';
-import { PendingHomeCard } from '@/components/pending/PendingHomeCard';
-import { UpcomingRemindersCard } from '@/components/reminders/UpcomingRemindersCard';
-import { AnticipationCard } from '@/components/anticipation/AnticipationCard';
-import { GoalProgressCard } from '@/components/goals/GoalProgressCard';
+import { HomeReviewCard } from '@/components/dashboard/HomeReviewCard';
 import { HomeReveal } from '@/components/dashboard/HomeReveal';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { BottomFade } from '@/components/ui/BottomFade';
 import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
+import { Button } from '@/components/ui/atoms/Button';
+import { EmptyState } from '@/components/ui/organisms/EmptyState';
+import { useTranslation } from '@/core/i18n/useTranslation';
 import { useDashboard } from '@/context/DashboardContext';
-import { useHomeCards } from '@/store/homeCardsStore';
 import { useUiPreviewStore } from '@/store/uiPreviewStore';
 import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
 
@@ -41,6 +42,7 @@ export default function DashboardScreen() {
   const colors = useColors();
   const insets = useInsets();
   const { isDark } = useThemeMode();
+  const { t } = useTranslation();
   const {
     accounts,
     totalBalance,
@@ -55,17 +57,11 @@ export default function DashboardScreen() {
     handleSelectAccountFilter,
     handleRefresh,
     openAccountModal,
+    openTransactionModal,
   } = useDashboard();
-  const { visibility } = useHomeCards();
   const showSkeletonPreview = useUiPreviewStore(
     (state) => state.showDashboardSkeleton
   );
-  const insightsKey = [
-    visibility.pendingMovements ? 'p' : '',
-    visibility.upcomingReminders ? 'r' : '',
-    visibility.anticipations ? 'a' : '',
-    visibility.goals ? 'g' : '',
-  ].join('');
 
   const heroGradient = isDark ? heroGradientDark : heroGradientLight;
   const scrollY = useSharedValue(0);
@@ -152,30 +148,43 @@ export default function DashboardScreen() {
           >
             <ResponsiveContent>
               <HomeReveal delay={140}>
-                <AccountCarousel
-                  accounts={accounts}
-                  totalBalance={totalBalance}
-                  isBalanceVisible={isBalanceVisible}
-                  selectedFilterAccountId={selectedFilterAccountId}
-                  onSelectAccountFilter={handleSelectAccountFilter}
-                  onOpenCreateAccountModal={openAccountModal}
-                  showNewAccount={false}
+              {accounts.length === 0 ? (
+                <EmptyState
+                  icon={<CreditCard size={28} color={colors.primaryText} strokeWidth={1.8} />}
+                  title={t('noAccounts')}
+                  hint={t('noAccountsHint')}
+                  actions={
+                    <Button
+                      title={t('createFirstAccount')}
+                      onPress={openAccountModal}
+                      leftIcon={<Plus size={17} color={colors.onPrimary} strokeWidth={2.6} />}
+                    />
+                  }
                 />
+              ) : (
+                <>
+                  <AccountCarousel
+                    accounts={accounts}
+                    totalBalance={totalBalance}
+                    isBalanceVisible={isBalanceVisible}
+                    selectedFilterAccountId={selectedFilterAccountId}
+                    onSelectAccountFilter={handleSelectAccountFilter}
+                    onOpenCreateAccountModal={openAccountModal}
+                    showNewAccount={false}
+                  />
 
-                <RecentTransactionsList
-                  transactions={accounts.length === 0 ? [] : transactions}
-                  isBalanceVisible={isBalanceVisible}
-                  selectedFilterAccountId={selectedFilterAccountId}
-                  selectedAccountName={selectedAccountName}
-                  defaultAccountId={accounts[0]?.id}
-                />
+                  <RecentTransactionsList
+                    transactions={transactions}
+                    isBalanceVisible={isBalanceVisible}
+                    selectedFilterAccountId={selectedFilterAccountId}
+                    selectedAccountName={selectedAccountName}
+                    defaultAccountId={accounts[0]?.id}
+                    onRegisterFirstMovement={() => openTransactionModal('EXPENSE')}
+                  />
 
-                <View key={insightsKey}>
-                  <PendingHomeCard />
-                  <UpcomingRemindersCard />
-                  <AnticipationCard />
-                  <GoalProgressCard />
-                </View>
+                  <HomeReviewCard />
+                </>
+              )}
               </HomeReveal>
             </ResponsiveContent>
           </View>

@@ -1,5 +1,6 @@
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type LanguagePreference = 'system' | 'es' | 'en';
+export type FeedbackPreference = 'sound' | 'haptics' | 'both' | 'none';
 export type ResolvedTheme = 'light' | 'dark';
 export type ResolvedLanguage = 'es' | 'en';
 
@@ -25,20 +26,28 @@ export const HOME_CARD_PREFERENCE_KEYS: Record<HomeCardKey, string> = {
 };
 
 export const DEFAULT_HOME_CARD_VISIBILITY: Record<HomeCardKey, boolean> = {
-  anticipations: false,
-  goals: false,
+  anticipations: true,
+  goals: true,
   upcomingReminders: true,
-  pendingMovements: false,
+  pendingMovements: true,
 };
 
 export const THEME_PREFERENCE_KEY = 'themePreference';
 export const LANGUAGE_PREFERENCE_KEY = 'languagePreference';
+export const FEEDBACK_PREFERENCE_KEY = 'feedbackPreference';
 
 export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'system';
 export const DEFAULT_LANGUAGE_PREFERENCE: LanguagePreference = 'system';
+export const DEFAULT_FEEDBACK_PREFERENCE: FeedbackPreference = 'sound';
 
 export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
 export const LANGUAGE_PREFERENCES: readonly LanguagePreference[] = ['system', 'es', 'en'];
+export const FEEDBACK_PREFERENCES: readonly FeedbackPreference[] = [
+  'sound',
+  'haptics',
+  'both',
+  'none',
+];
 
 function normalize(value: string | null | undefined): string {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
@@ -56,6 +65,15 @@ export function parseLanguagePreference(value: string | null | undefined): Langu
   return (LANGUAGE_PREFERENCES as readonly string[]).includes(normalized)
     ? (normalized as LanguagePreference)
     : DEFAULT_LANGUAGE_PREFERENCE;
+}
+
+export function parseFeedbackPreference(
+  value: string | null | undefined
+): FeedbackPreference {
+  const normalized = normalize(value);
+  return (FEEDBACK_PREFERENCES as readonly string[]).includes(normalized)
+    ? (normalized as FeedbackPreference)
+    : DEFAULT_FEEDBACK_PREFERENCE;
 }
 
 export function parseHomeCardVisibility(value: string | null | undefined): boolean {

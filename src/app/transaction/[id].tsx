@@ -5,19 +5,22 @@ import {
   View,
   ScrollView,
   Pressable,
-  ActivityIndicator,
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
 import Pencil from 'lucide-react-native/icons/pencil';
-import { appAlert, appConfirm } from '@/components/ui/alert/appAlert';
+import { appAlert } from '@/components/ui/alert/appAlert';
+import { showUndoToast } from '@/components/ui/alert/appUndoToast';
+import { feedbackDestructive, feedbackSuccess } from '@/components/ui/feedback/feedback';
 import { ScreenHeader } from '@/components/ui/organisms/ScreenHeader';
 import { fontWeight, radius, useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { canEditTransaction } from '@/core/services/transaction-edit';
+import { transactionToCreateDTO } from '@/core/services/transaction-snapshot';
 import { useDashboard } from '@/context/DashboardContext';
 import { SqliteTransactionRepository } from '@/infrastructure/repositories';
 import { Transaction } from '@/core/models/transaction';
 import { TransactionDetailCard } from '@/components/transactions/TransactionDetailCard';
+import { TransactionDetailSkeleton } from '@/components/transactions/TransactionDetailSkeleton';
 
 const transactionRepo = new SqliteTransactionRepository();
 
@@ -27,7 +30,7 @@ export default function TransactionDetailScreen() {
   const colors = useColors();
   const insets = useInsets();
   const { t } = useTranslation();
-  const { refreshData } = useDashboard();
+  const { refreshData, isBalanceVisible } = useDashboard();
 
   const [transaction, setTransaction] = useState<Transaction | null>(null);
   const [isLoading, setIsLoading] = useState(() => Boolean(id));
@@ -69,23 +72,39 @@ export default function TransactionDetailScreen() {
     }, [id])
   );
 
+  // Sin confirmación previa: se elimina al instante y la mini-notificación
+  // con Deshacer restaura la copia completa (saldos incluidos) si el usuario
+  // se arrepiente dentro de la ventana.
   const handleDelete = async () => {
-    if (!id || !transaction) return;
+    if (!id || !transaction || isDeleting) return;
 
-    const confirmed = await appConfirm({
-      title: t('deleteTransactionTitle'),
-      message: t('deleteTransactionMessage'),
-      confirmText: t('delete'),
-      cancelText: t('cancel'),
-      destructive: true,
-    });
-    if (!confirmed) return;
+    const snapshot = transactionToCreateDTO(transaction);
+    feedbackDestructive();
 
     try {
       setIsDeleting(true);
       await transactionRepo.delete(id);
       refreshData();
       router.back();
+      showUndoToast({
+        message: t('movementDeleted'),
+        actionLabel: t('undo'),
+        onUndo: async () => {
+          try {
+            await transactionRepo.createWithSplits(snapshot);
+            refreshData();
+            feedbackSuccess();
+          } catch (err) {
+            console.error('Error restaurando el movimiento:', err);
+            void appAlert({
+              type: 'error',
+              title: t('error'),
+              message: t('restoreTransactionError'),
+              buttons: [{ text: t('accept') }],
+            });
+          }
+        },
+      });
     } catch (err) {
       console.error('Error eliminando transacción:', err);
       void appAlert({
@@ -99,11 +118,7 @@ export default function TransactionDetailScreen() {
   };
 
   if (isLoading) {
-    return (
-      <View style={[styles.centered, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <TransactionDetailSkeleton />;
   }
 
   if (!transaction) {
@@ -162,6 +177,7 @@ export default function TransactionDetailScreen() {
       >
         <TransactionDetailCard
           transaction={transaction}
+          isBalanceVisible={isBalanceVisible}
           isDeleting={isDeleting}
           onDelete={handleDelete}
         />

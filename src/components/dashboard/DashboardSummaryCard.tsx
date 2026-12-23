@@ -47,12 +47,11 @@ export function DashboardSummaryCard({
           </Text>
         </View>
         <Text
-          style={[styles.metricValue, { color: colors.text }]}
+          style={[styles.metricValue, { color: colors.expenseText }]}
           numberOfLines={1}
           adjustsFontSizeToFit
         >
-          {format(monthlyTotals.totalExpense, {
-            showSign: true,
+          {format(-monthlyTotals.totalExpense, {
             showCurrency: false,
             hidden: !isBalanceVisible,
           })}

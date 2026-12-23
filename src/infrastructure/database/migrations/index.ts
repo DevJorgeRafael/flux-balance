@@ -9,6 +9,8 @@ import { migration as capture } from './007_capture';
 import { migration as captureRules } from './008_capture_rules';
 import { migration as captureRulesSynthetic } from './009_capture_rules_synthetic';
 import { migration as pendingTransfers } from './010_pending_transfers';
+import { migration as transactionRunningBalances } from './011_transaction_running_balances';
+import { migration as orphanSplitsCleanup } from './012_orphan_splits_cleanup';
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -21,4 +23,6 @@ export const MIGRATIONS: readonly Migration[] = [
   captureRules,
   captureRulesSynthetic,
   pendingTransfers,
+  transactionRunningBalances,
+  orphanSplitsCleanup,
 ];

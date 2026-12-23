@@ -3,7 +3,6 @@ import {
   StyleSheet,
   View,
   Text,
-  ScrollView,
   Pressable,
   TextInput,
 } from 'react-native';
@@ -30,7 +29,7 @@ import { AccountProjectionPreview } from '@/components/dashboard/AccountProjecti
 import { AccountTypeSelector } from '@/components/dashboard/AccountTypeSelector';
 import { useTranslation } from '@/core/i18n/useTranslation';
 import { useCurrency } from '@/core/currency/useCurrency';
-import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
+import { BottomSheetModal, SheetScrollView } from '@/components/ui/BottomSheetModal';
 import { getCurrencyDecimals } from '@/core/constants/currencies';
 import {
   MAX_ACCOUNT_NAME_LENGTH,
@@ -215,7 +214,7 @@ export function CreateAccountModal({
         </Pressable>
       </View>
 
-      <ScrollView
+      <SheetScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 32 }}
@@ -343,7 +342,7 @@ export function CreateAccountModal({
               loading={isCreatingAccount}
               style={styles.submitTransactionButton}
             />
-      </ScrollView>
+      </SheetScrollView>
     </BottomSheetModal>
   );
 }

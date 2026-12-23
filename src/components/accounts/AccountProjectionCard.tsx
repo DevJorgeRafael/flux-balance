@@ -11,16 +11,22 @@ import {
 import { useCurrency } from '@/core/currency/useCurrency';
 import { useColors } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
+import { HelpButton } from '@/components/ui/HelpButton';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
 interface AccountProjectionCardProps {
   account: Account;
+  isBalanceVisible: boolean;
 }
 
-export function AccountProjectionCard({ account }: AccountProjectionCardProps) {
+export function AccountProjectionCard({
+  account,
+  isBalanceVisible,
+}: AccountProjectionCardProps) {
   const colors = useColors();
   const { format } = useCurrency();
   const { t } = useTranslation();
+  const hidden = !isBalanceVisible;
   const isFlexible = account.type === 'FLEXIBLE_SAVINGS';
   const isFixed = account.type === 'FIXED_TERM';
 
@@ -67,7 +73,10 @@ export function AccountProjectionCard({ account }: AccountProjectionCardProps) {
       </View>
 
       <View style={[styles.rateRow, { borderBottomColor: colors.border }]}>
-        <Text style={[styles.label, { color: colors.textLight }]}>{t('appliedRate')}</Text>
+        <View style={styles.rateLabelRow}>
+          <Text style={[styles.label, { color: colors.textLight }]}>{t('appliedRate')}</Text>
+          <HelpButton title={t('helpTnaTitle')} message={t('helpTnaMessage')} />
+        </View>
         <Text style={[styles.rate, { color: isFixed ? colors.warningText : colors.successText }]}>
           {rate.toFixed(2)}% {t('annualRateShort')}
         </Text>
@@ -76,14 +85,16 @@ export function AccountProjectionCard({ account }: AccountProjectionCardProps) {
       <View style={styles.metricsRow}>
         <View style={styles.metric}>
           <Text style={[styles.label, { color: colors.textLight }]}>{t('monthlyGeneration')}</Text>
-          <Text style={[styles.value, { color: colors.text }]}>{format(monthlyGain)}</Text>
+          <Text style={[styles.value, { color: colors.text }]}>
+            {format(monthlyGain, { hidden })}
+          </Text>
         </View>
         <View style={styles.metric}>
           <Text style={[styles.label, { color: colors.textLight }]}>
             {isFixed ? t('maturityAmount') : t('estimatedYearAmount')}
           </Text>
           <Text style={[styles.value, { color: colors.primaryText }]}>
-            {format(fixedMaturity ?? flexibleYearEnd)}
+            {format(fixedMaturity ?? flexibleYearEnd, { hidden })}
           </Text>
         </View>
       </View>
@@ -92,7 +103,8 @@ export function AccountProjectionCard({ account }: AccountProjectionCardProps) {
         {isFixed
           ? t('simpleInterestCapital')
           : `${t('accumulatedReturn')} ${format(
-              flexibleYearEnd - account.balance
+              flexibleYearEnd - account.balance,
+              { hidden }
             )}.`}
       </Text>
     </Card>
@@ -136,6 +148,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     paddingBottom: 12,
     marginBottom: 12,
+  },
+  rateLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   label: {
     fontSize: 11,

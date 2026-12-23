@@ -22,11 +22,15 @@ import {
   validateTransactionUpdate,
 } from '@/core/services/transaction-edit';
 import { getDatabase } from '../database/db';
+import {
+  getBalanceAfterForTransactions,
+  recomputeAccountRunningBalances,
+} from '../database/runningBalances';
 
 type DatabaseProvider = () => Promise<SQLiteDatabase>;
 type TransactionReadDatabase = Pick<
   SQLiteDatabase,
-  'getFirstAsync' | 'getAllAsync'
+  'getFirstAsync' | 'getAllAsync' | 'runAsync'
 >;
 
 export type TransactionWriteDatabase = Pick<SQLiteDatabase, 'runAsync'> &
@@ -145,6 +149,15 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       });
     }
 
+    // El saldo residual pertenece a una cuenta: con filtro es esa; sin filtro
+    // (listas generales como el inicio) es la primera cuenta del movimiento,
+    // la misma que esas listas muestran en el subtítulo de la fila.
+    const balanceAfterByTx = await getBalanceAfterForTransactions(db, txIds);
+    const balanceAfterFor = (tx: TransactionRow) => {
+      const shownAccountId = filter?.accountId ?? splitsByTx[tx.id]?.[0]?.accountId;
+      return shownAccountId ? balanceAfterByTx.get(tx.id)?.get(shownAccountId) : undefined;
+    };
+
     return txRows.map((tx) => ({
       id: tx.id,
       type: tx.type,
@@ -153,6 +166,7 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       date: tx.date,
       createdAt: tx.created_at,
       splits: splitsByTx[tx.id] ?? [],
+      balanceAfter: balanceAfterFor(tx),
     }));
   }
 
@@ -188,6 +202,10 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       ORDER BY s.rowid ASC
     `, [id]);
 
+    const balanceAfterByAccount = (
+      await getBalanceAfterForTransactions(db, [id])
+    ).get(id);
+
     const splits: TransactionSplit[] = splitRows.map((s) => ({
       id: s.id,
       transactionId: s.transaction_id,
@@ -199,6 +217,7 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       categoryName: s.category_name ?? undefined,
       categoryIcon: s.category_icon ?? undefined,
       categoryColor: s.category_color ?? undefined,
+      balanceAfter: balanceAfterByAccount?.get(s.account_id),
     }));
 
     return {
@@ -303,6 +322,10 @@ export class SqliteTransactionRepository implements ITransactionRepository {
         'UPDATE accounts SET balance = balance + ?, updated_at = ? WHERE id = ?',
         [balanceDelta, now, split.accountId]
       );
+    }
+
+    for (const accountId of new Set(splits.map((split) => split.accountId))) {
+      await recomputeAccountRunningBalances(txn, accountId);
     }
 
     const created = await this.getByIdWithDb(txn, txId);
@@ -423,6 +446,14 @@ export class SqliteTransactionRepository implements ITransactionRepository {
         );
       }
 
+      const affectedAccountIds = new Set([
+        ...current.splits.map((split) => split.accountId),
+        ...newSplits.map((split) => split.accountId),
+      ]);
+      for (const accountId of affectedAccountIds) {
+        await recomputeAccountRunningBalances(txn, accountId);
+      }
+
       const result = await this.getByIdWithDb(txn, id);
       if (!result) {
         throw new Error(`El movimiento ${id} no se pudo actualizar.`);
@@ -454,6 +485,10 @@ export class SqliteTransactionRepository implements ITransactionRepository {
       }
       // Eliminar transacción
       await txn.runAsync('DELETE FROM transactions WHERE id = ?', [id]);
+
+      for (const accountId of new Set(tx.splits.map((split) => split.accountId))) {
+        await recomputeAccountRunningBalances(txn, accountId);
+      }
     });
   }
 

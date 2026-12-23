@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import { Button } from '@/components/ui/atoms/Button';
+import { FieldError } from '@/components/ui/FieldError';
 import { DatePicker } from '@/components/ui/organisms/DatePicker';
 import { radius, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -14,9 +15,10 @@ import {
 interface TransactionDateFieldProps {
   value: string;
   onChange: (value: string) => void;
+  error?: string;
 }
 
-export function TransactionDateField({ value, onChange }: TransactionDateFieldProps) {
+export function TransactionDateField({ value, onChange, error }: TransactionDateFieldProps) {
   const colors = useColors();
   const { language, t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -55,12 +57,15 @@ export function TransactionDateField({ value, onChange }: TransactionDateFieldPr
         style={({ pressed }) => [
           styles.fieldRow,
           { backgroundColor: colors.inputBackground },
+          error ? { borderWidth: 1, borderColor: colors.errorText } : null,
           pressed && styles.pressed,
         ]}
       >
         <CalendarDays size={18} color={colors.textLight} strokeWidth={2.2} />
         <Text style={[styles.fieldText, { color: colors.text }]}>{label}</Text>
       </Pressable>
+
+      <FieldError message={error} />
 
       {isOpen && (
         <View

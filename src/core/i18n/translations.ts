@@ -1,5 +1,6 @@
 import { accountTranslations } from './account-translations';
 import { alertTranslations } from './alert-translations';
+import { feedbackTranslations } from './feedback-translations';
 import { anticipationTranslations } from './anticipation-translations';
 import { backupExcelTranslations } from './backup-excel-translations';
 import { categoryRulesTranslations } from './category-rules-translations';
@@ -18,7 +19,7 @@ export type Language = 'es' | 'en';
 
 export const translations = {
   es: {
-    ...accountTranslations.es, ...alertTranslations.es, ...anticipationTranslations.es, ...movementTranslations.es, ...transactionTranslations.es,
+    ...accountTranslations.es, ...alertTranslations.es, ...feedbackTranslations.es, ...anticipationTranslations.es, ...movementTranslations.es, ...transactionTranslations.es,
     ...dataTransferTranslations.es, ...backupExcelTranslations.es, ...transferTranslations.es, ...categoryRulesTranslations.es, ...financialTwinTranslations.es,
     ...validationTranslations.es, ...startupTranslations.es, ...statsTranslations.es, ...homeTranslations.es,
     ...reminderTranslations.es, ...helpTranslations.es, ...securityTranslations.es,
@@ -39,6 +40,7 @@ export const translations = {
     income: 'Ingresos',
     expense: 'Gastos',
     net: 'Neto',
+    balanceAfter: 'Saldo: {{amount}}',
     accounts: 'Mis cuentas',
     distribution: 'Distribución',
     otherAccounts: 'Otras',
@@ -62,11 +64,15 @@ export const translations = {
     saveChanges: 'Guardar cambios',
     categoryNameRequired: 'El nombre es obligatorio.',
     categoryNameDuplicate: 'Ya existe una categoría con ese nombre en este tipo.',
-    defaultCategoryHint: 'Las categorías predeterminadas se pueden editar, pero no eliminar.',
+    defaultCategoryHint: 'Las categorías predeterminadas se pueden editar o eliminar; si la eliminas, no volverá a aparecer.',
     deleteCategory: 'Eliminar categoría',
     deleteCategoryTitle: '¿Eliminar categoría?',
-    deleteCategoryMessageOne: 'Esta categoría está en 1 movimiento. Al eliminarla, ese movimiento pasará a "Sin categoría".',
-    deleteCategoryMessageOther: 'Esta categoría está en {{count}} movimientos. Al eliminarla, esos movimientos pasarán a "Sin categoría".',
+    deleteCategoryMessageEmpty: 'Esta categoría no tiene movimientos asociados. Se eliminará.',
+    deleteCategoryChooseOne: 'Esta categoría está en 1 movimiento. Elige qué hacer con él al eliminarla:',
+    deleteCategoryChooseOther: 'Esta categoría está en {{count}} movimientos. Elige qué hacer con ellos al eliminar la categoría:',
+    deleteCategoryMoveToTitle: 'Mover a otra categoría',
+    deleteCategoryDeleteMovementsOne: 'Eliminar el movimiento',
+    deleteCategoryDeleteMovementsOther: 'Eliminar los {{count}} movimientos',
     categoryNotFound: 'Categoría no encontrada.',
     noCategories: 'Aún no hay categorías de este tipo.',
     invalidCategoryType: 'Tipo de categoría inválido.',
@@ -225,7 +231,7 @@ export const translations = {
     months: 'meses',
   },
   en: {
-    ...accountTranslations.en, ...alertTranslations.en, ...anticipationTranslations.en, ...movementTranslations.en, ...transactionTranslations.en,
+    ...accountTranslations.en, ...alertTranslations.en, ...feedbackTranslations.en, ...anticipationTranslations.en, ...movementTranslations.en, ...transactionTranslations.en,
     ...dataTransferTranslations.en, ...backupExcelTranslations.en, ...transferTranslations.en, ...categoryRulesTranslations.en, ...financialTwinTranslations.en,
     ...validationTranslations.en, ...startupTranslations.en, ...statsTranslations.en, ...homeTranslations.en,
     ...reminderTranslations.en, ...helpTranslations.en, ...securityTranslations.en,
@@ -246,6 +252,7 @@ export const translations = {
     income: 'Income',
     expense: 'Expenses',
     net: 'Net',
+    balanceAfter: 'Balance: {{amount}}',
     accounts: 'My accounts',
     distribution: 'Distribution',
     otherAccounts: 'Other',
@@ -269,11 +276,15 @@ export const translations = {
     saveChanges: 'Save changes',
     categoryNameRequired: 'Name is required.',
     categoryNameDuplicate: 'A category with that name already exists for this type.',
-    defaultCategoryHint: 'Default categories can be edited, but not deleted.',
+    defaultCategoryHint: 'Default categories can be edited or deleted; if you delete one, it will not reappear.',
     deleteCategory: 'Delete category',
     deleteCategoryTitle: 'Delete category?',
-    deleteCategoryMessageOne: 'This category is used by 1 movement. If you delete it, that movement will move to "Uncategorized".',
-    deleteCategoryMessageOther: 'This category is used by {{count}} movements. If you delete it, those movements will move to "Uncategorized".',
+    deleteCategoryMessageEmpty: 'This category has no linked movements. It will be deleted.',
+    deleteCategoryChooseOne: 'This category is used by 1 movement. Choose what to do with it when deleting the category:',
+    deleteCategoryChooseOther: 'This category is used by {{count}} movements. Choose what to do with them when deleting the category:',
+    deleteCategoryMoveToTitle: 'Move to another category',
+    deleteCategoryDeleteMovementsOne: 'Delete the movement',
+    deleteCategoryDeleteMovementsOther: 'Delete the {{count}} movements',
     categoryNotFound: 'Category not found.',
     noCategories: 'There are no categories of this type yet.',
     invalidCategoryType: 'Invalid category type.',

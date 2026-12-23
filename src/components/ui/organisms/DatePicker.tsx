@@ -1,7 +1,18 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  FlatList,
+  Text,
+  TouchableOpacity,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { createStyles } from '../theme/createStyles';
 import { useAllowFontScaling, useLabels } from '../theme/UIProvider';
+import { useReduceMotion } from '../theme/useReduceMotion';
 import { IconButton } from '../atoms/IconButton';
 
 export const DEFAULT_MONTH_NAMES = [
@@ -44,7 +55,7 @@ export interface DatePickerProps {
   weekdayNames?: string[];
   /** 0 = Sunday, 1 = Monday. @default 0 */
   firstDayOfWeek?: 0 | 1;
-  /** Reports which month became visible when navigating with the arrows. */
+  /** Reports which month became visible, by arrows or by swiping. */
   onVisibleMonthChange?: (month: Date) => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -94,6 +105,18 @@ export function buildMonthGrid(year: number, month: number, firstDayOfWeek: 0 | 
   return rows;
 }
 
+/**
+ * Months the pager can travel in each direction: a century each way. The
+ * list virtualizes, so only the pages around the visible one are ever
+ * rendered and the wide canvas costs nothing. It is wide enough that the
+ * pager never has to recenter its content (which flashes), and a swipe past
+ * the limits simply slides back.
+ */
+const PAGE_RADIUS = 600;
+const PAGE_COUNT = PAGE_RADIUS * 2 + 1;
+const MIDDLE_PAGE = PAGE_RADIUS;
+const PAGES = Array.from({ length: PAGE_COUNT }, (_, index) => index);
+
 /** Drawn size of a day; hitSlop takes the touch target to 44pt (Fitts). */
 const DAY_SIZE = 36;
 const MIN_TOUCH = 44;
@@ -121,6 +144,8 @@ const useStyles = createStyles((theme) => ({
     paddingVertical: theme.tokens.spacing.sm,
   },
   row: { flexDirection: 'row' },
+  // The plain grid shown under the pager until its first page lays out.
+  pageFallback: { position: 'absolute', top: 0, left: 0, right: 0 },
   cell: { flex: 1, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
   dayButton: { width: DAY_SIZE, height: DAY_SIZE, borderRadius: DAY_SIZE / 2, alignItems: 'center', justifyContent: 'center' },
   dayText: { fontSize: theme.tokens.fontSize.md, color: theme.colors.text },
@@ -217,8 +242,16 @@ DayCell.displayName = 'DayCell';
  * filled, today outlined, out of range dimmed). Continuity: a range is one
  * band from start to end, not separate dots. Fitts: each day reaches a 44pt touch target (36pt circle + hitSlop).
  *
+ * Continuity, again, for the month: it isn't only changed with the arrows.
+ * The grid is a paged horizontal list, so on a phone the month is swiped like
+ * every other page, and the arrows just jump the same pager. The list is
+ * virtualized over a century each way, so pages never have to be recentered
+ * (which would flash), and a swipe past a limit slides back to the month it
+ * left.
+ *
  * Accessibility: the month is a header, each day reads its full date, and the
- * arrows' names come from `labels` (`previousMonth`, `nextMonth`).
+ * arrows' names come from `labels` (`previousMonth`, `nextMonth`). Pages other
+ * than the visible one leave the accessibility tree.
  */
 const PRESSED_OPACITY = 0.7;
 
@@ -242,6 +275,7 @@ export const DatePicker = memo(
     const styles = useStyles();
     const labels = useLabels();
     const allowFontScaling = useAllowFontScaling();
+    const reduceMotion = useReduceMotion();
     const isRange = mode === 'range';
 
     const months = monthNames ?? labels.months;
@@ -269,6 +303,32 @@ export const DatePicker = memo(
       () => new Date((anchor ?? new Date()).getFullYear(), (anchor ?? new Date()).getMonth(), 1)
     );
 
+    // The pager is a fixed canvas of months around the one it mounted with:
+    // baseMonth is what page MIDDLE_PAGE maps to.
+    const baseMonth = useRef(visibleMonth);
+    const listRef = useRef<FlatList<number>>(null);
+    const [pageWidth, setPageWidth] = useState(0);
+    const syncedWidth = useRef(0);
+    // The plain grid stays mounted underneath until the pager has laid out
+    // its first page: swapping it out cold left one blank frame (a blink)
+    // whenever the picker opened.
+    const [listLaidOut, setListLaidOut] = useState(false);
+
+    const toPage = useCallback((month: number) => MIDDLE_PAGE + month - monthIndex(baseMonth.current), []);
+    const fromPage = useCallback((page: number) => {
+      const month = monthIndex(baseMonth.current) + page - MIDDLE_PAGE;
+      return new Date(Math.floor(month / 12), month % 12, 1);
+    }, []);
+    // Clamped: an anchor centuries away from the mounted one would ask for a
+    // page outside the canvas.
+    const scrollToMonth = useCallback(
+      (month: number, animated: boolean) => {
+        const index = Math.min(Math.max(toPage(month), 0), PAGE_COUNT - 1);
+        listRef.current?.scrollToIndex({ index, animated });
+      },
+      [toPage]
+    );
+
     // The selected date can change from outside (controlled use): without this,
     // the calendar stayed stuck on the month it mounted with.
     const anchorMonth = anchor ? monthIndex(anchor) : undefined;
@@ -277,7 +337,8 @@ export const DatePicker = memo(
       if (anchorMonth === undefined || anchorMonth === lastAnchorMonth.current) return;
       lastAnchorMonth.current = anchorMonth;
       setVisibleMonth(new Date(Math.floor(anchorMonth / 12), anchorMonth % 12, 1));
-    }, [anchorMonth]);
+      scrollToMonth(anchorMonth, false);
+    }, [anchorMonth, scrollToMonth]);
 
     // "Today" is recalculated at the next midnight: an app left open all
     // night marked the previous day.
@@ -286,11 +347,6 @@ export const DatePicker = memo(
       const timer = setTimeout(() => setTodayTs(dayTime(new Date())), msUntilNextMidnight(new Date()));
       return () => clearTimeout(timer);
     }, [todayTs]);
-
-    const grid = useMemo(
-      () => buildMonthGrid(visibleMonth.getFullYear(), visibleMonth.getMonth(), firstDayOfWeek),
-      [visibleMonth, firstDayOfWeek]
-    );
 
     const orderedWeekdays = useMemo(
       () => (firstDayOfWeek === 0 ? weekdays : [...weekdays.slice(1), weekdays[0]!]),
@@ -310,19 +366,102 @@ export const DatePicker = memo(
       [minDate, maxDate, range?.start, range?.end, value]
     );
 
-    const shiftMonth = (delta: number) =>
-      setVisibleMonth((m) => {
-        const next = new Date(m.getFullYear(), m.getMonth() + delta, 1);
-        onVisibleMonthChange?.(next);
-        return next;
-      });
-
     // A month entirely outside the limits has nothing to pick: the arrow
     // leading there turns off instead of letting you navigate into the void.
     const visibleIndex = monthIndex(visibleMonth);
     const canGoBack = !minDate || visibleIndex > monthIndex(minDate);
     const canGoForward = !maxDate || visibleIndex < monthIndex(maxDate);
 
+    const shiftMonth = (delta: number) => {
+      const next = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + delta, 1);
+      setVisibleMonth(next);
+      onVisibleMonthChange?.(next);
+      scrollToMonth(monthIndex(next), !reduceMotion);
+    };
+
+    // The width of a page is the width of the grid: the pager only exists
+    // once it is known, and before that the plain grid is drawn (identical
+    // pixels, so the swap isn't visible).
+    const handlePagerLayout = useCallback((event: LayoutChangeEvent) => {
+      const width = event.nativeEvent.layout.width;
+      setPageWidth((current) => (current === width ? current : width));
+    }, []);
+
+    // A new width (rotation, resize) changes getItemLayout but not the native
+    // offset in pixels: put the pager back on the visible month.
+    useEffect(() => {
+      if (pageWidth <= 0 || syncedWidth.current === pageWidth) return;
+      syncedWidth.current = pageWidth;
+      setListLaidOut(false);
+      scrollToMonth(monthIndex(visibleMonth), false);
+    }, [pageWidth, visibleMonth, scrollToMonth]);
+
+    const handlePageSettled = useCallback(
+      (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (pageWidth <= 0) return;
+        const page = Math.round(event.nativeEvent.contentOffset.x / pageWidth);
+        const month = fromPage(page);
+        const target = monthIndex(month);
+        const current = monthIndex(visibleMonth);
+        if (target === current) return;
+        const backwards = target < current;
+        if ((backwards && !canGoBack) || (!backwards && !canGoForward)) {
+          // The pager ran past a limit: slide back to the month it left.
+          scrollToMonth(current, !reduceMotion);
+          return;
+        }
+        setVisibleMonth(month);
+        onVisibleMonthChange?.(month);
+      },
+      [pageWidth, fromPage, scrollToMonth, visibleMonth, canGoBack, canGoForward, reduceMotion, onVisibleMonthChange]
+    );
+
+    const renderGrid = useCallback(
+      (month: Date) => {
+        const grid = buildMonthGrid(month.getFullYear(), month.getMonth(), firstDayOfWeek);
+        return (
+          <>
+            {grid.map((row, rowIndex) => (
+              <View style={styles.row} key={rowIndex}>
+                {row.map((day, cellIndex) => {
+                  if (!day) return <View style={styles.cell} key={cellIndex} />;
+
+                  const t = dayTime(day);
+                  const disabled = (bounds.min !== undefined && t < bounds.min) || (bounds.max !== undefined && t > bounds.max);
+                  const isStart = isRange && bounds.start === t;
+                  const isEnd = isRange && bounds.end === t;
+                  const closed = isRange && bounds.start !== undefined && bounds.end !== undefined;
+                  const between = closed && t > bounds.start! && t < bounds.end!;
+                  const selected = isRange ? isStart || isEnd : bounds.selected === t;
+
+                  return (
+                    <DayCell
+                      key={cellIndex}
+                      day={day}
+                      label={`${months[day.getMonth()]} ${day.getDate()}, ${day.getFullYear()}`}
+                      selected={selected}
+                      // A day outside the limits isn't painted as part of the
+                      // range: it looks disabled, and that is what it is.
+                      inRange={between && !disabled}
+                      isRangeStart={!!closed && isStart && !disabled}
+                      isRangeEnd={isEnd && !disabled}
+                      isToday={t === todayTs}
+                      disabled={disabled}
+                      allowFontScaling={allowFontScaling}
+                      styles={styles}
+                      onPress={handlePress}
+                    />
+                  );
+                })}
+              </View>
+            ))}
+          </>
+        );
+      },
+      [firstDayOfWeek, bounds, isRange, months, todayTs, allowFontScaling, styles, handlePress]
+    );
+
+    const currentPage = toPage(visibleIndex);
     const monthLabel = `${months[visibleMonth.getMonth()]} ${visibleMonth.getFullYear()}`;
 
     return (
@@ -353,40 +492,59 @@ export const DatePicker = memo(
           ))}
         </View>
 
-        {grid.map((row, rowIndex) => (
-          <View style={styles.row} key={rowIndex}>
-            {row.map((day, cellIndex) => {
-              if (!day) return <View style={styles.cell} key={cellIndex} />;
-
-              const t = dayTime(day);
-              const disabled = (bounds.min !== undefined && t < bounds.min) || (bounds.max !== undefined && t > bounds.max);
-              const isStart = isRange && bounds.start === t;
-              const isEnd = isRange && bounds.end === t;
-              const closed = isRange && bounds.start !== undefined && bounds.end !== undefined;
-              const between = closed && t > bounds.start! && t < bounds.end!;
-              const selected = isRange ? isStart || isEnd : bounds.selected === t;
-
-              return (
-                <DayCell
-                  key={cellIndex}
-                  day={day}
-                  label={`${months[day.getMonth()]} ${day.getDate()}, ${day.getFullYear()}`}
-                  selected={selected}
-                  // A day outside the limits isn't painted as part of the
-                  // range: it looks disabled, and that is what it is.
-                  inRange={between && !disabled}
-                  isRangeStart={!!closed && isStart && !disabled}
-                  isRangeEnd={isEnd && !disabled}
-                  isToday={t === todayTs}
-                  disabled={disabled}
-                  allowFontScaling={allowFontScaling}
-                  styles={styles}
-                  onPress={handlePress}
-                />
-              );
-            })}
-          </View>
-        ))}
+        <View onLayout={handlePagerLayout}>
+          {pageWidth > 0 ? (
+            <>
+              {!listLaidOut && (
+                <View
+                  pointerEvents="none"
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={styles.pageFallback}
+                >
+                  {renderGrid(visibleMonth)}
+                </View>
+              )}
+              <FlatList
+                ref={listRef}
+                data={PAGES}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                onLayout={() => setListLaidOut(true)}
+                keyExtractor={(page) => String(page)}
+              getItemLayout={(_, index) => ({ length: pageWidth, offset: pageWidth * index, index })}
+              initialScrollIndex={currentPage}
+              // Only the visible month paints on open; neighbours stream in
+              // by batch. The defaults render 10 pages (420 cells) in one
+              // jolt, which saturates the JS thread right after opening.
+              initialNumToRender={1}
+              maxToRenderPerBatch={2}
+              windowSize={3}
+              // No extraData: changing it at every settle made the list
+              // recompute its window and blank a frame. Pages re-render via
+              // the renderItem closure on the picker's own renders instead.
+              removeClippedSubviews={false}
+              onMomentumScrollEnd={handlePageSettled}
+              renderItem={({ item: page }) => {
+                const isCurrent = page === currentPage;
+                return (
+                  <View
+                    style={{ width: pageWidth }}
+                    accessibilityElementsHidden={!isCurrent}
+                    importantForAccessibility={isCurrent ? 'auto' : 'no-hide-descendants'}
+                    testID={testID && `${testID}-page-${page === currentPage - 1 ? 'prev' : page === currentPage ? 'current' : 'next'}`}
+                  >
+                    {renderGrid(fromPage(page))}
+                  </View>
+                );
+                }}
+              />
+            </>
+          ) : (
+            renderGrid(visibleMonth)
+          )}
+        </View>
       </View>
     );
   }

@@ -2,6 +2,266 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.7.9] - 2026-12-23
+
+### Corregido
+
+- Las hojas inferiores ya se arrastran para cerrar desde cualquier parte del sheet, no solo desde la tira superior: en los formularios con scroll, el arrastre sigue scrolleando el contenido hasta arriba y recién ahí mueve la hoja, que se puede agarrar a mitad de camino y regresa con la velocidad del dedo si no supera el umbral. La tira conserva el mismo gesto y el cierre sigue aceptando distancia o velocidad.
+- El detalle de cuenta entra con la misma animación que el inicio: el esqueleto se funde con el contenido (crossfade de 240 ms) en vez de cortarse de golpe.
+
+- Versión de la app actualizada a 3.7.9; `versionCode` se mantiene en 15.
+
+## [3.7.8] - 2026-12-23
+
+### Corregido
+
+- El esqueleto de carga del detalle de cuenta coincide de nuevo con la pantalla: dibuja el segmentado de tipo a ancho completo con las píldoras de Fecha y Categoría en mitades iguales, el encabezado del grupo por fecha con su cierre del día y el saldo residual bajo cada importe.
+- Estadísticas ya no muestra un spinner al cargar: su esqueleto calca la vista Categorías (selector de mes, segmentado de vista, Ingresos/Gastos, la dona con su total central y la lista de categorías en una sola Card) con los mismos estilos, para que la pantalla aparezca formada.
+
+- Versión de la app actualizada a 3.7.8; `versionCode` se mantiene en 15.
+
+## [3.7.7] - 2026-12-23
+
+### Corregido
+
+- La verificación de claves foráneas al arrancar ya no reporta filas inválidas en `transaction_splits`: la migración 012 borra las divisiones huérfanas legadas (sin movimiento o sin cuenta existente), que ningún camino actual crea —todo borrado las elimina antes o en cascada— y que ya eran invisibles para saldos y residuales. Sin cambios en los datos visibles.
+
+- Versión de la app actualizada a 3.7.7; `versionCode` se mantiene en 15.
+
+## [3.7.6] - 2026-12-23
+
+### Corregido
+
+- El splash ya no repite la caída de la moneda ni parpadea al arrancar: el timeout de inicio pasa de 8 a 30 s (la primera inicialización tras la migración de saldos residuales puede tardar más en Expo Go, y un éxito tardío ahora rescata el arranque en lugar de descartarse) y la pantalla de error de arranque se muestra sobre el splash retenido en vez de reemplazarlo, así la animación corre una sola vez por arranque —también en desarrollo, donde los remontajes de Fast Refresh ya no la repiten— y, si los datos aún no están, se ve el esqueleto del inicio hasta que cargan. Las migraciones no se repiten: siguen gobernadas por `PRAGMA user_version`, por lo que la 011 solo corre una vez.
+
+- Versión de la app actualizada a 3.7.6; `versionCode` se mantiene en 15.
+
+## [3.7.5] - 2026-12-22
+
+### Cambiado
+
+- Los filtros del historial de la cuenta ya no se arrastran: Todos, Ingresos y Gastos van agrupados en el mismo control segmentado de Estadísticas, a ancho completo y con sus conteos sin truncar, y Fecha y Categoría quedan como píldoras en una segunda fila, en mitades iguales, cada una con su hoja. Al limpiar con la «×», ambas se expanden y contraen con la misma velocidad de layout de las tabs.
+- Cambiar de tab en los filtros responde al primer toque, incluso cambiando muy rápido: la selección confirma al tocar, la primavera compartida arranca en el commit sin demora inicial, el filtrado de la lista se interrumpible ante el toque siguiente y los cómputos y filas de la lista van memoizados para no repintar todo en cada cambio.
+- Las transferencias cuentan según la cuenta desde la que se miran: en la cuenta destino suman como ingreso y en la de origen como gasto, tanto en los conteos y el filtro de las tabs (que ahora suman contra «Todos»), como en los totales del héroe y en el signo y color de cada fila. Siempre estuvieron en la lista general; ahora también en su tab según dirección.
+
+- Versión de la app actualizada a 3.7.5; `versionCode` se mantiene en 15.
+
+## [3.7.4] - 2026-12-22
+
+### Añadido
+
+- El detalle del movimiento muestra el saldo residual: en el desglose por cuenta, cada cuenta presenta cuánto tiene justo después del movimiento (en una transferencia, el saldo del origen tras debitar y el del destino tras acreditar, con el signo correcto en cada pierna), y en los movimientos de una sola cuenta aparece como fila propia en «Detalles de la operación» («Saldo tras el movimiento»). El desglose se muestra ahora antes de «Información adicional», por ser contenido principal del movimiento.
+
+- Filtro por categoría en el historial de la cuenta: la fila de filtros suma una píldora de categoría con icono de embudo junto a la de fecha, cada una con su hoja; la de categoría agrupa gastos e ingresos por separado, muestra conteos por categoría y aplica al tocar. La «×» limpia fecha y categoría juntas. Entra en esta misma versión porque el AAB aún no se generó.
+
+### Cambiado
+
+- Versión de la app actualizada a 3.7.4; `versionCode` actualizado a 15 para su publicación en Play Console.
+
+## [3.7.3] - 2026-12-22
+
+### Cambiado
+
+- La columna de números de las listas de movimientos tiene jerarquía: el importe lleva su color semántico (ingreso en verde, gasto en el rojo apagado `expenseText`, también en el resumen «Gastos» del inicio), el saldo residual va sin moneda en gris pequeño bajo el importe, y el cierre del día en el encabezado de cada fecha se muestra en texto fuerte semibold.
+- El divisor entre grupos de fecha es apenas más grueso (2px) que el divisor entre filas (1px) y el título de la fecha crece un poco (14px), para que las secciones se distingan sin exagerar.
+- Versión de la app actualizada a 3.7.3; `versionCode` se mantiene en 14.
+
+## [3.7.2] - 2026-12-22
+
+### Añadido
+
+- Esqueleto de carga en el detalle de un movimiento, con los colores del tema ya definidos para modo claro y oscuro y las dimensiones exactas de las tarjetas al terminar de cargar (héroe, detalles de la operación, información adicional y eliminar), en lugar del indicador circular.
+
+### Cambiado
+
+- Las listas de movimientos del detalle de cuenta y del inicio comparten el mismo patrón: una sola tarjeta con filas separadas por divisores finos, agrupadas por fecha con encabezados estilo WhatsApp (Hoy/Ayer; nombre del día de semana dentro de la semana; fecha numérica día/mes/año desde una semana atrás). Cada fila ya no repite la fecha: en el detalle el meta es la categoría (en transferencias, la otra cuenta) y en el inicio la cuenta, con menos altura por fila.
+- El detalle de cuenta muestra además, a la derecha del encabezado de cada fecha, cómo terminó ese día (saldo residual del movimiento más reciente de la fecha, calculado sobre el historial sin filtrar).
+- Versión de la app actualizada a 3.7.2; `versionCode` se mantiene en 14.
+
+## [3.7.1] - 2026-12-22
+
+### Cambiado
+
+- El saldo residual se muestra ahora sin la etiqueta «Saldo:» y debajo del importe, alineado a la derecha, en gris y en letra pequeña, tanto en el detalle de cuenta como en los últimos movimientos del inicio.
+- Versión de la app actualizada a 3.7.1; `versionCode` se mantiene en 14.
+
+## [3.7.0] - 2026-12-22
+
+### Añadido
+
+- Saldo residual tras cada movimiento: el detalle de cuenta y los últimos movimientos del inicio muestran debajo de cada movimiento, en gris y en letra pequeña, el saldo de la cuenta que la fila muestra inmediatamente después de aplicarlo (por ejemplo, tras gastar 10 desde 50 debajo del importe se lee 40; en una transferencia, el saldo de la cuenta de origen que nombra la fila), respetando el modo privado que oculta los saldos. El saldo final por sí solo ya no es la única referencia: se puede reconstruir la trayectoria completa de la cuenta movimiento a movimiento.
+- El residual se guarda en una tabla derivada por cuenta y movimiento, con un saldo propio por cada pierna en las transferencias y con los depósitos a plazo fijo intercalados en la caminata cronológica. La migración 11 rellena el historial de las instalaciones existentes al actualizar (deriva el saldo inicial desde el saldo actual y verifica que la caminata cierre con él), y el recálculo se mantiene al crear, editar, borrar o restaurar movimientos, al crear depósitos, al eliminar cuentas o categorías con movimientos y al importar un respaldo, donde se reconstruye sin viajar en el archivo.
+
+### Cambiado
+
+- Versión de la app actualizada a 3.7.0; `versionCode` se mantiene en 14.
+
+## [3.6.1] - 2026-12-22
+
+### Cambiado
+
+- El carrusel de cuentas del inicio comparte un esqueleto de 3 filas con alto de fila superior reservado, para que el nombre y el saldo queden siempre a la misma altura entre cards: el tipo se muestra específico («Corriente», «Flexible» o «Plazo fijo», los mismos nombres del selector de creación) y a la derecha va un único badge con solo el porcentaje, sin las letras «TNA» —la tasa de la cuenta flexible o, en plazo fijo, el promedio ponderado por capital de sus depósitos activos—, solo cuando hay una tasa cargada. La selección ya no se anuncia con un badge «Activa» que ocultaba la TNA, y el plazo fijo ya no repite su etiqueta como badge.
+- «Todas las cuentas» comparte ese esqueleto: título junto al ícono con el estilo gris del nombre de las demás cards, una descripción corta derivada con los tipos incluidos en el filtro («Corriente · Flexible»), sin repetir el conteo del encabezado ni la palabra «Consolidado» del héroe, y el saldo un pelín mayor (22 px) con la separación título/descripción reducida para igualar los aireados sin mover el arranque del saldo respecto de las hermanas. El nombre de cada cuenta va en gris atenuado y el saldo en fuerte (azul solo cuando está seleccionada), en modo claro y oscuro.
+- Versión de la app actualizada a 3.6.1; `versionCode` se mantiene en 14.
+
+## [3.6.0] - 2026-12-21
+
+### Añadido
+
+- En Ajustes, «Sonido y vibración» permite elegir la respuesta al guardar, editar, eliminar o restaurar un movimiento: solo sonido (por defecto), solo vibración, ambos o ninguno. La elección se conserva entre sesiones y el sonido respeta el modo silencio del sistema.
+
+### Cambiado
+
+- Versión de la app actualizada a 3.6.0; `versionCode` se mantiene en 14.
+
+## [3.5.0] - 2026-12-21
+
+### Añadido
+
+- Sonido breve y distinto al guardar o editar un movimiento, al eliminarlo y al restaurarlo con Deshacer, en el mismo momento del cambio visual y respetando el modo silencio del sistema.
+- Al eliminar un movimiento ya no hay confirmación previa: aparece una mini-notificación con «Deshacer» durante unos 5 segundos que restaura el movimiento completo con sus saldos; se puede arrastrar hacia abajo para confirmar al instante y el temporizador se pausa con la app en segundo plano. Los borrados en cascada (cuenta, categoría) mantienen su confirmación.
+
+### Cambiado
+
+- Versión de la app actualizada a 3.5.0; `versionCode` se mantiene en 14.
+
+## [3.4.0] - 2026-12-21
+
+### Añadido
+
+- Eliminar una categoría con movimientos ahora pregunta qué hacer con ellos, con aviso del conteo: se pueden mover a otra categoría elegida, dejar sin categoría o eliminar los movimientos completos. Al eliminar movimientos se revierten los saldos de todas sus divisiones, igual que al eliminar una cuenta. Sin movimientos asociados, la eliminación es directa con una confirmación simple.
+- Papelera de eliminación en cada fila del listado de categorías de Ajustes, además del botón del formulario de edición.
+
+### Cambiado
+
+- Las categorías predeterminadas también se pueden eliminar para una configuración 100 % flexible: al eliminarlas no vuelven a aparecer al reiniciar la app, aunque el restablecimiento completo de datos sí las restaura.
+- Al eliminar una categoría, sus reglas automáticas se reasignan a la categoría destino cuando los movimientos se mueven (o se eliminan si no hay destino) y sus presupuestos se borran, en lugar de quedar huérfanos.
+- Versión de la app actualizada a 3.4.0; `versionCode` se mantiene en 14.
+
+## [3.3.7] - 2026-12-21
+
+### Añadido
+
+- El detalle de cuenta muestra un esqueleto de carga con la forma de la pantalla (encabezado, saldo, flujos e historial) en lugar del indicador circular, con colores del tema para modo claro y oscuro.
+
+### Cambiado
+
+- Todas las hojas se pueden cerrar arrastrando la pestaña superior hacia abajo, con seguimiento del dedo, cierre por velocidad o distancia y regreso con resorte si el arrastre fue corto; el desenfoque del fondo se desvanece en sincronía con la caída, igual que al tocar la X.
+- Los filtros del historial por tipo de movimiento comparten el indicador elástico de los controles segmentados, con viaje más lento y deformable y lavado de color por tipo; el filtro de fecha usa ícono de calendario y su hoja desenfoca el fondo de verdad.
+- Los chips de opción (cuentas en formularios) se encogen ligeramente al presionarlos y vuelven con resorte, en lugar de solo bajar la opacidad.
+- El calendario ya no parpadea al abrir ni satura al primer pintado: el mes visible se dibuja de inmediato y los vecinos entran por tandas.
+- Versión de la app actualizada a 3.3.7; `versionCode` se mantiene en 14.
+
+## [3.3.6] - 2026-12-21
+
+### Cambiado
+
+- El calendario permite deslizar entre meses arrastrando con el dedo, igual que cualquier página en una app móvil; las flechas siguen disponibles y al llegar a un límite el mes rebota al último válido.
+- El selector de hora deja de parar en seco: el desplazamiento frena de forma progresiva y asienta en la fila con un resorte que conserva la velocidad del gesto, con un pequeño rebote al llegar.
+- La ventana central de los rodillos y el indicador de AM/PM se deforman como gelatina mientras viajan (se estiran en ancho y se comprimen en alto) y recuperan su forma al asentar, con el mismo resorte que la píldora de la barra inferior.
+- Versión de la app actualizada a 3.3.6; `versionCode` se mantiene en 14.
+
+## [3.3.5] - 2026-12-19
+
+### Corregido
+
+- El resumen de Ingresos, Gastos y Neto muestra los gastos con signo negativo, igual que los movimientos, en lugar de un `+` que contradecía la regla de signo y color del importe.
+- Versión de la app actualizada a 3.3.5; `versionCode` actualizado a 14 para generar el AAB.
+
+## [3.3.4] - 2026-12-19
+
+### Corregido
+
+- La hoja «Seleccionar fecha» al crear una meta separa el calendario del botón «Aceptar» con el mismo espaciado que los formularios, para que dejen de tocarse.
+- Los encabezados de sección del inicio comparten tipografía y badge de conteo: «Mis cuentas» y «Avisos» muestran el mismo pill con los tokens del tema.
+- Versión de la app actualizada a 3.3.4; `versionCode` se mantiene en 13.
+
+## [3.3.3] - 2026-12-19
+
+### Corregido
+
+- Los recortes internos de los iconos rellenos del tab activo coinciden con el hueco del trazo original: la puerta de Home y el círculo de Settings dejan de verse más expandidos, sin alterar el contorno ni el tamaño del glifo.
+- Versión de la app actualizada a 3.3.3; `versionCode` se mantiene en 13.
+
+## [3.3.2] - 2026-12-19
+
+### Cambiado
+
+- El primer uso del Home muestra una sola `EmptyState` para crear la primera cuenta con un CTA claro; «Últimos movimientos» y «Para revisar» aparecen solo cuando ya existe una cuenta.
+- El botón «+» de la barra inferior crea la primera cuenta mientras no haya ninguna y vuelve a registrar movimientos después.
+- «Últimos movimientos» usa un estado vacío completo con icono, beneficio y acción para registrar el primer ingreso o gasto cuando la cuenta aún no tiene transacciones.
+- Versión de la app actualizada a 3.3.2; `versionCode` se mantiene en 13.
+
+## [3.3.1] - 2026-12-19
+
+### Cambiado
+
+- Los iconos del tab activo usan la variante rellena/sólida del mismo glifo, con recortes internos y contorno redondeado idéntico al del estado inactivo: Home, Accounts, Stats y Settings conservan su forma original.
+- Se compensa el tamaño visual de los iconos rellenos para que no parezcan más pequeños que los de trazo.
+- Versión de la app actualizada a 3.3.1; `versionCode` se mantiene en 13.
+
+## [3.3.0] - 2026-12-19
+
+### Cambiado
+
+- La barra inferior deja de expandir el tab activo: los cuatro tabs tienen el mismo ancho y muestran siempre icono y etiqueta; el botón «+» pasa al centro, con dos tabs a cada lado.
+- La píldora del tab activo se desplaza con un resorte amortiguado y una deformación ligada a su progreso: viaja comprimida en ancho y ligeramente más alta, recupera su forma al llegar y rebota sin pasar el destino; mantiene 24 px extra, radio concéntrico e iconos quietos y centrados.
+- El toque acusa el movimiento de la píldora desde el primer frame y la navegación se despacha de forma síncrona para reducir la espera percibida.
+- Se agrupan las cargas al cambiar de pestaña, se diferencia el refresco de Ajustes y se evita recargar Estadísticas con datos sin cambios para reducir micro-lags.
+- Versión de la app actualizada a 3.3.0; `versionCode` se mantiene en 13.
+
+## [3.2.8] - 2026-12-17
+
+### Añadido
+
+- Validación inline con `FieldError` y borde de error en movimientos, recordatorios, metas, presupuestos y simulador; los errores se limpian al corregir el campo y los datos inválidos ya no abren un alert global.
+- Borradores persistentes por entidad para movimientos y recordatorios, incluidos los borradores de edición por identificador.
+- Selección de la cuenta por defecto según su uso y recencia al crear movimientos.
+
+### Cambiado
+
+- El bloque de señales del inicio se llama «Avisos», mantiene las cuatro filas activas por defecto (pendientes → recordatorios → anticipaciones → metas), cada fila navega a su pantalla y queda debajo de Últimos movimientos con su separación superior.
+- En metas y presupuestos se conserva el engranaje de personalizar inicio; se retiran etiquetas duplicadas y los errores de sus formularios se muestran junto a cada campo.
+- El simulador conserva el último resultado válido si falla un cálculo, acepta inicial y mensual vacíos como cero, valida la tasa entre 0 y 1000 % y el plazo entero entre 1 y 1200 meses.
+- Los recordatorios y metas solo permiten fechas futuras; los movimientos admiten fechas pasadas. La edición de movimientos bloquea el cambio a transferencia y conserva su borrador.
+- El modo privacidad oculta los importes en detalle de cuenta, proyecciones, rendimientos y detalle de movimiento, además del inicio.
+- En el detalle de movimiento, «Información adicional» queda plegada por defecto, muestra notas solo si existen y elimina «Sin observaciones».
+- El desglose por categorías de Estadísticas usa una sola Card con divisores finos; la barra inferior muestra siempre icono y etiqueta en vertical con ajuste de fuente, y mantiene el botón circular de 56 px.
+- Mejoras de accesibilidad en switches, filas de ajustes, errores de formulario y navegación por pestañas.
+- Versión de la app actualizada a 3.2.8; `versionCode` se mantiene en 13.
+
+### Corregido
+
+- La edición de movimientos rechaza tipos no editables y ya no permite guardar una transferencia desde el formulario de edición.
+- Los borradores de edición quedan aislados por movimiento y por recordatorio, sin mezclarse con los de creación.
+
+## [3.2.7] - 2026-12-16
+
+### Añadido
+
+- Ayuda contextual de TNA mediante el botón de información en el simulador de ahorro y en la tarjeta de proyección de rendimiento de la cuenta.
+
+### Cambiado
+
+- En Seguridad, cada interruptor muestra la descripción de lo que hace en lugar de repetir su estado; se conservan la nota de privacidad y el aviso de bloqueo no disponible.
+- Versión de la app actualizada a 3.2.7; `versionCode` se mantiene en 13.
+
+## [3.2.6] - 2026-12-16
+
+### Cambiado
+
+- El inicio reemplaza las tarjetas independientes de pendientes, recordatorios, anticipaciones y metas por un único bloque «Para revisar» debajo de Últimos movimientos, con una fila por señal activa y navegación directa a su pantalla.
+- Cada fila resume la señal en título y detalle con el mismo tratamiento visual, se oculta cuando no tiene datos y el bloque desaparece si no queda ninguna señal. Se retiraron del inicio el botón «Nuevo» de recordatorios y el anillo de progreso de metas.
+- Los pendientes solo aparecen cuando hay movimientos pendientes; la selección de señales sigue en Personalizar inicio.
+- Versión de la app actualizada a 3.2.6; `versionCode` se mantiene en 13.
+
+## [3.2.5] - 2026-12-16
+
+### Cambiado
+
+- Instrumentación de navegación en desarrollo, precarga de los módulos de los modales cuando el inicio ya es visible y arranque inmediato del bottom sheet sin modificar sus duraciones.
+- Versión de la app actualizada a 3.2.5; `versionCode` se mantiene en 13.
+
 ## [3.2.4] - 2026-12-16
 
 ### Cambiado

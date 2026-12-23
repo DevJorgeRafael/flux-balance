@@ -2,12 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  DEFAULT_FEEDBACK_PREFERENCE,
   DEFAULT_HOME_CARD_VISIBILITY,
   DEFAULT_LANGUAGE_PREFERENCE,
   DEFAULT_THEME_PREFERENCE,
+  FEEDBACK_PREFERENCE_KEY,
   HOME_CARD_PREFERENCE_KEYS,
   LANGUAGE_PREFERENCE_KEY,
   THEME_PREFERENCE_KEY,
+  parseFeedbackPreference,
   parseHomeCardVisibility,
   parseLanguagePreference,
   parseThemePreference,
@@ -53,6 +56,26 @@ test('parseLanguagePreference cae en system con valores ausentes o inválidos', 
   assert.equal(parseLanguagePreference(undefined), 'system');
   assert.equal(parseLanguagePreference(''), 'system');
   assert.equal(parseLanguagePreference('fr'), 'system');
+});
+
+test('el feedback por defecto es solo sonido', () => {
+  assert.equal(DEFAULT_FEEDBACK_PREFERENCE, 'sound');
+  assert.equal(FEEDBACK_PREFERENCE_KEY, 'feedbackPreference');
+});
+
+test('parseFeedbackPreference acepta los cuatro modos y normaliza', () => {
+  assert.equal(parseFeedbackPreference('sound'), 'sound');
+  assert.equal(parseFeedbackPreference('haptics'), 'haptics');
+  assert.equal(parseFeedbackPreference('both'), 'both');
+  assert.equal(parseFeedbackPreference('none'), 'none');
+  assert.equal(parseFeedbackPreference(' Both '), 'both');
+});
+
+test('parseFeedbackPreference cae en sound con valores ausentes o inválidos', () => {
+  assert.equal(parseFeedbackPreference(null), 'sound');
+  assert.equal(parseFeedbackPreference(undefined), 'sound');
+  assert.equal(parseFeedbackPreference(''), 'sound');
+  assert.equal(parseFeedbackPreference('vibracion'), 'sound');
 });
 
 test('resolveThemeMode en system sigue el esquema del dispositivo', () => {
@@ -101,12 +124,12 @@ test('resolveLanguage con una preferencia inválida se comporta como system', ()
   assert.equal(resolveLanguage('fr', 'de-DE'), 'en');
 });
 
-test('solo los recordatorios son visibles por defecto en el inicio', () => {
+test('todas las tarjetas de revisión son visibles por defecto en el inicio', () => {
   assert.deepEqual(DEFAULT_HOME_CARD_VISIBILITY, {
-    anticipations: false,
-    goals: false,
+    anticipations: true,
+    goals: true,
     upcomingReminders: true,
-    pendingMovements: false,
+    pendingMovements: true,
   });
   assert.equal(HOME_CARD_PREFERENCE_KEYS.anticipations, 'homeCardAnticipations');
   assert.equal(HOME_CARD_PREFERENCE_KEYS.goals, 'homeCardGoals');

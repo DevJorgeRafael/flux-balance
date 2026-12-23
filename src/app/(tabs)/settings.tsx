@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import Bell from 'lucide-react-native/icons/bell';
@@ -12,6 +12,7 @@ import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import Target from 'lucide-react-native/icons/target';
 import Brain from 'lucide-react-native/icons/brain';
 import Calculator from 'lucide-react-native/icons/calculator';
+import Volume2 from 'lucide-react-native/icons/volume-2';
 import TrendingDown from 'lucide-react-native/icons/trending-down';
 import TrendingUp from 'lucide-react-native/icons/trending-up';
 import { useColors, useInsets, useThemeMode } from '@/components/ui/theme';
@@ -28,6 +29,8 @@ import { useCurrency } from '@/core/currency/useCurrency';
 import { useDashboard } from '@/context/DashboardContext';
 import { useReminderOverview } from '@/hooks/useReminderOverview';
 import { useLockStore } from '@/store/lockStore';
+import { getFeedbackMode } from '@/components/ui/feedback/feedback';
+import type { FeedbackPreference } from '@/core/preferences/preferences';
 import { TAB_BAR_CONTENT_GAP, TAB_BAR_CONTENT_OFFSET } from '@/components/navigation/tabBarLayout';
 
 export default function SettingsScreen() {
@@ -37,13 +40,23 @@ export default function SettingsScreen() {
   const { language, languagePreference, t } = useTranslation();
   const { currency } = useCurrency();
   const { handleRefresh } = useDashboard();
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { reminders } = useReminderOverview();
   const securityLockEnabled = useLockStore((state) => state.enabled);
   const activeReminderCount = reminders.length;
 
+  const [feedbackMode, setFeedbackModeState] = useState<FeedbackPreference>(() =>
+    getFeedbackMode()
+  );
+
   useFocusEffect(
     useCallback(() => {
-      handleRefresh();
+      setFeedbackModeState(getFeedbackMode());
+      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+      refreshTimerRef.current = setTimeout(() => {
+        refreshTimerRef.current = null;
+        handleRefresh();
+      }, 250);
     }, [handleRefresh])
   );
 
@@ -81,6 +94,21 @@ export default function SettingsScreen() {
             value={languagePreference === 'system' ? t('system') : language.toUpperCase()}
             showChevron
             onPress={() => router.push('/settings/language')}
+          />
+          <SettingsRow
+            icon={Volume2}
+            label={t('feedbackTitle')}
+            value={
+              feedbackMode === 'sound'
+                ? t('feedbackSound')
+                : feedbackMode === 'haptics'
+                  ? t('feedbackHaptics')
+                  : feedbackMode === 'both'
+                    ? t('feedbackBoth')
+                    : t('feedbackNone')
+            }
+            showChevron
+            onPress={() => router.push('/settings/feedback')}
           />
           <SettingsRow
             icon={SlidersHorizontal}

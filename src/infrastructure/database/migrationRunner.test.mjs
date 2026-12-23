@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 
 import { runMigrations } from './migrationRunner.ts';
+import { MIGRATIONS } from './migrations/index.ts';
 import { BASELINE_DDL } from './migrations/001_baseline.ts';
 
 function createDatabase() {
@@ -196,12 +197,12 @@ function createLegacyDatabase() {
   return { raw, db };
 }
 
-test('instalación nueva termina en user_version 10 y crea todas las tablas', async () => {
+test('instalación nueva termina en user_version 12 y crea todas las tablas', async () => {
   const { raw, db } = createDatabase();
 
   await runMigrations(db);
 
-  assert.equal(userVersion(raw), 10);
+  assert.equal(userVersion(raw), 12);
   assert.deepEqual(tableNames(raw), [
     'accounts',
     'app_settings',
@@ -215,6 +216,7 @@ test('instalación nueva termina en user_version 10 y crea todas las tablas', as
     'income_categories',
     'pending_transactions',
     'reminders',
+    'transaction_account_balances',
     'transaction_splits',
     'transactions',
   ]);
@@ -257,7 +259,7 @@ test('base en versión 0 con esquema actual y filas migra sin perder datos', asy
 
   await runMigrations(db);
 
-  assert.equal(userVersion(raw), 10);
+  assert.equal(userVersion(raw), 12);
   assert.equal(count(raw, 'accounts'), 1);
   assert.equal(count(raw, 'transactions'), 1);
   assert.equal(count(raw, 'transaction_splits'), 1);
@@ -287,7 +289,7 @@ test('base con tabla legacy categories crea el respaldo y migra las categorías'
 
   await runMigrations(db);
 
-  assert.equal(userVersion(raw), 10);
+  assert.equal(userVersion(raw), 12);
   assert.equal(tableExists(raw, 'categories'), false);
   assert.equal(tableExists(raw, 'categories_backup_v1'), true);
   assert.equal(count(raw, 'categories_backup_v1'), 3);
@@ -327,10 +329,10 @@ test('base con tabla legacy categories crea el respaldo y migra las categorías'
 test('una migración que falla después de un CREATE TABLE no avanza la versión ni deja la tabla', async () => {
   const { raw, db } = createDatabase();
   await runMigrations(db);
-  assert.equal(userVersion(raw), 10);
+  assert.equal(userVersion(raw), 12);
 
   const failingMigration = {
-    version: 11,
+    version: 13,
     name: 'falla_despues_de_crear',
     up: async (txn) => {
       await txn.execAsync(
@@ -345,7 +347,7 @@ test('una migración que falla después de un CREATE TABLE no avanza la versión
     /fallo intencional/
   );
 
-  assert.equal(userVersion(raw), 10);
+  assert.equal(userVersion(raw), 12);
   assert.equal(tableExists(raw, 'migracion_fallida'), false);
 });
 
@@ -397,13 +399,15 @@ test('foreign_key_check advierte por consola y no bloquea el arranque con filas 
     warnings.push(args.join(' '));
   };
 
+  // Hasta la 11 a propósito: la 012 limpia las huérfanas antes del chequeo,
+  // y lo que aquí se prueba es el aviso cuando todavía existen.
   try {
-    await runMigrations(db);
+    await runMigrations(db, MIGRATIONS.slice(0, 11));
   } finally {
     console.warn = originalWarn;
   }
 
-  assert.equal(userVersion(raw), 10);
+  assert.equal(userVersion(raw), 11);
   assert.equal(count(raw, 'transaction_splits'), 1);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /1 fila\(s\) inválida\(s\)/);

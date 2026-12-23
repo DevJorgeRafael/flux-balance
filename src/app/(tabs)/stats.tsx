@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
   isHexColor,
@@ -25,6 +25,7 @@ import { DailyTrendSummary } from '@/components/stats/DailyTrendSummary';
 import { BalanceEvolutionChart } from '@/components/stats/BalanceEvolutionChart';
 import { BalanceEvolutionSummary } from '@/components/stats/BalanceEvolutionSummary';
 import { StatsEmptyState } from '@/components/stats/StatsEmptyState';
+import { StatsSkeleton } from '@/components/stats/StatsSkeleton';
 import { AccountsEmptyState } from '@/components/accounts/AccountsEmptyState';
 import { BottomFade } from '@/components/ui/BottomFade';
 import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
@@ -69,7 +70,7 @@ export default function StatsScreen() {
   const [isTransactionsLoading, setIsTransactionsLoading] = useState(true);
   const hasLoadedTransactions = useRef(false);
   const requestId = useRef(0);
-  const previousDashboardTransactions = useRef(dashboardTransactions);
+  const lastLoadedDashboardTransactions = useRef(dashboardTransactions);
 
   const loadTransactions = useCallback(async () => {
     const currentRequest = requestId.current + 1;
@@ -98,19 +99,19 @@ export default function StatsScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      if (
+        hasLoadedTransactions.current &&
+        lastLoadedDashboardTransactions.current === dashboardTransactions
+      ) {
+        return;
+      }
+      lastLoadedDashboardTransactions.current = dashboardTransactions;
       void loadTransactions();
       return () => {
         requestId.current += 1;
       };
-    }, [loadTransactions])
+    }, [dashboardTransactions, loadTransactions])
   );
-
-  useEffect(() => {
-    if (previousDashboardTransactions.current === dashboardTransactions) return;
-
-    previousDashboardTransactions.current = dashboardTransactions;
-    void loadTransactions();
-  }, [dashboardTransactions, loadTransactions]);
 
   const monthlyStats = useMemo(
     () =>
@@ -230,11 +231,7 @@ export default function StatsScreen() {
   };
 
   if (isLoading || isTransactionsLoading) {
-    return (
-      <View style={[styles.centered, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <StatsSkeleton />;
   }
 
   return (
@@ -267,33 +264,54 @@ export default function StatsScreen() {
           />
         ) : null}
 
-        {activeView === 'balance' ? (
-          accounts.length === 0 ? (
+        {/*
+          The three views stay mounted and the inactive one is hidden, like
+          the tab screens (lazy: false): switching never remounts an SVG
+          chart, which is what made the pill hitch on Trend/Balance. A new
+          movement flows in through props like always — the mounted charts
+          just re-render with the new points.
+        */}
+        {accounts.length === 0 ? (
+          activeView === 'balance' ? (
             <AccountsEmptyState onCreateAccount={openAccountModal} />
-          ) : (
-            <>
-              <Card style={styles.chartCard}>
-                <StatsAccountSelector
-                  accounts={accounts}
-                  selectedAccountId={activeSelectedAccountId}
-                  onChange={handleAccountChange}
-                />
-                <BalanceEvolutionChart
-                  points={balanceStats.points}
-                  month={selectedMonth}
-                  selectedDay={selectedDay}
-                  onSelectDay={setSelectedDay}
-                />
-              </Card>
-              <BalanceEvolutionSummary stats={balanceStats} />
-            </>
-          )
-        ) : activeBreakdown.slices.length === 0 ? (
-          <StatsEmptyState type={selectedType} />
+          ) : null
         ) : (
-          <View style={[styles.breakdown, isExpanded && styles.breakdownExpanded]}>
-            <Card style={[styles.chartCard, isExpanded && styles.chartCardExpanded]}>
-              {activeView === 'categories' ? (
+          <View
+            style={activeView !== 'balance' && styles.hidden}
+            accessibilityElementsHidden={activeView !== 'balance'}
+            importantForAccessibility={activeView === 'balance' ? 'auto' : 'no-hide-descendants'}
+          >
+            <Card style={styles.chartCard}>
+              <StatsAccountSelector
+                accounts={accounts}
+                selectedAccountId={activeSelectedAccountId}
+                onChange={handleAccountChange}
+              />
+              <BalanceEvolutionChart
+                points={balanceStats.points}
+                month={selectedMonth}
+                selectedDay={selectedDay}
+                onSelectDay={setSelectedDay}
+              />
+            </Card>
+            <BalanceEvolutionSummary stats={balanceStats} />
+          </View>
+        )}
+
+        {activeView !== 'balance' && activeBreakdown.slices.length === 0 ? (
+          <StatsEmptyState type={selectedType} />
+        ) : activeBreakdown.slices.length > 0 ? (
+          <>
+            <View
+              style={[
+                styles.breakdown,
+                isExpanded && styles.breakdownExpanded,
+                activeView !== 'categories' && styles.hidden,
+              ]}
+              accessibilityElementsHidden={activeView !== 'categories'}
+              importantForAccessibility={activeView === 'categories' ? 'auto' : 'no-hide-descendants'}
+            >
+              <Card style={[styles.chartCard, isExpanded && styles.chartCardExpanded]}>
                 <View style={[styles.donutWrap, isExpanded && styles.donutWrapExpanded]}>
                   <CategoryDonut
                     slices={donutSlices}
@@ -301,7 +319,27 @@ export default function StatsScreen() {
                     selectedId={activeSelectedSliceId}
                   />
                 </View>
-              ) : (
+              </Card>
+
+              <View style={isExpanded && styles.breakdownSide}>
+                <CategoryBreakdownList
+                  items={donutSlices}
+                  selectedId={activeSelectedSliceId}
+                  onSelect={handleSelectSlice}
+                />
+              </View>
+            </View>
+
+            <View
+              style={[
+                styles.breakdown,
+                isExpanded && styles.breakdownExpanded,
+                activeView !== 'trend' && styles.hidden,
+              ]}
+              accessibilityElementsHidden={activeView !== 'trend'}
+              importantForAccessibility={activeView === 'trend' ? 'auto' : 'no-hide-descendants'}
+            >
+              <Card style={[styles.chartCard, isExpanded && styles.chartCardExpanded]}>
                 <DailyTrendChart
                   points={dailyStats.points}
                   type={selectedType}
@@ -309,26 +347,18 @@ export default function StatsScreen() {
                   selectedDay={selectedDay}
                   onSelectDay={setSelectedDay}
                 />
-              )}
-            </Card>
+              </Card>
 
-            <View style={isExpanded && styles.breakdownSide}>
-              {activeView === 'categories' ? (
-                <CategoryBreakdownList
-                  items={donutSlices}
-                  selectedId={activeSelectedSliceId}
-                  onSelect={handleSelectSlice}
-                />
-              ) : (
+              <View style={isExpanded && styles.breakdownSide}>
                 <DailyTrendSummary
                   stats={dailyStats}
                   type={selectedType}
                   month={selectedMonth}
                 />
-              )}
+              </View>
             </View>
-          </View>
-        )}
+          </>
+        ) : null}
         </ResponsiveContent>
       </ScrollView>
 
@@ -341,11 +371,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   content: {
     paddingHorizontal: 20,
     paddingTop: 12,
@@ -357,6 +382,11 @@ const styles = StyleSheet.create({
   },
   breakdown: {
     gap: 20,
+  },
+  // Inactive stats view: kept mounted (no remount cost) but out of layout,
+  // touch and the accessibility tree.
+  hidden: {
+    display: 'none',
   },
   breakdownExpanded: {
     flexDirection: 'row',
