@@ -1,11 +1,17 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  FlatList,
   KeyboardAvoidingView,
   Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   View,
   type DimensionValue,
+  type FlatListProps,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewProps,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -16,8 +22,15 @@ import Animated, {
   useSharedValue,
   withSpring,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+  LegacyFlatList,
+  LegacyScrollView,
+} from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useColors, useInsets, useReduceMotion } from '@/components/ui/theme';
 import { BackdropBlur } from '@/components/ui/BackdropBlur';
@@ -49,6 +62,68 @@ const OFFSCREEN_TRAVEL = 1200;
 /** Upward drags meet friction instead of a hard wall. */
 const UPWARD_FRICTION = 0.35;
 
+// El arrastre para cerrar nace en todo el sheet, no solo en la tira del
+// handle. Cuando el contenido scrollea, el Pan corre simultáneo a su gesto
+// y la hoja no se mueve hasta que el scroll llega arriba: el exceso de
+// arrastre pasa a la hoja (la cesión nativa de iOS/Android). Los sheets con
+// scroll registran su lista con estos componentes para participar; los que
+// no scrollean se arrastran desde cualquier parte sin registrar nada.
+interface SheetScrollContextValue {
+  scrollRef: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
+  scrollOffsetY: SharedValue<number>;
+}
+
+const SheetScrollContext = createContext<SheetScrollContextValue | null>(null);
+
+type SheetScrollProps = Omit<ScrollViewProps, 'onScroll' | 'scrollEventThrottle'> & {
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  scrollEventThrottle?: number;
+};
+
+export function SheetScrollView({ onScroll, scrollEventThrottle, ...props }: SheetScrollProps) {
+  const sheetScroll = useContext(SheetScrollContext);
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    sheetScroll?.scrollOffsetY.set(
+      Math.max(0, event.nativeEvent.contentOffset.y)
+    );
+    onScroll?.(event);
+  };
+
+  // El envoltorio de RNGH registra el handler nativo del scroll: sin él,
+  // `simultaneousWithExternalGesture` no encuentra qué enlazar y el Pan de
+  // la hoja le gana el gesto al contenido (no scrollea, mueve la hoja).
+  return (
+    <LegacyScrollView
+      {...props}
+      ref={sheetScroll?.scrollRef}
+      onScroll={handleScroll}
+      scrollEventThrottle={scrollEventThrottle ?? 16}
+    />
+  );
+}
+
+export function SheetFlatList<ItemT>(props: FlatListProps<ItemT>) {
+  const sheetScroll = useContext(SheetScrollContext);
+  const { onScroll, scrollEventThrottle, ...rest } = props;
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    sheetScroll?.scrollOffsetY.set(
+      Math.max(0, event.nativeEvent.contentOffset.y)
+    );
+    onScroll?.(event);
+  };
+
+  return (
+    <LegacyFlatList<ItemT>
+      {...rest}
+      ref={sheetScroll?.scrollRef as unknown as React.Ref<FlatList<ItemT>> | undefined}
+      onScroll={handleScroll}
+      scrollEventThrottle={scrollEventThrottle ?? 16}
+    />
+  );
+}
+
 export function BottomSheetModal({
   visible,
   onClose,
@@ -67,6 +142,17 @@ export function BottomSheetModal({
   const sheetProgress = useSharedValue(0);
   // Extra travel from dragging the sheet down by its handle.
   const dragY = useSharedValue(0);
+  // Scroll registrado por el contenido (si scrollea) y foto al iniciar el
+  // arrastre: offset del scroll y posición de la hoja, para ceder el gesto
+  // al scroll hasta arriba y poder agarrar la hoja a mitad de un spring.
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scrollOffsetY = useSharedValue(0);
+  const dragStartOffsetY = useSharedValue(0);
+  const dragStartY = useSharedValue(0);
+  const sheetScrollContext = useMemo<SheetScrollContextValue>(
+    () => ({ scrollRef, scrollOffsetY }),
+    [scrollOffsetY]
+  );
 
   const closeFromGesture = useCallback(() => onClose(), [onClose]);
 
@@ -109,20 +195,42 @@ export function BottomSheetModal({
     };
   });
 
-  // The handle is the drag seam: pulling it down follows the finger 1:1, a
-  // flick (velocity) closes even from a short pull, and releasing short
-  // springs back with the velocity it had. Reduced motion skips the gesture.
+  // El arrastre nace en todo el sheet: sigue el dedo 1:1 en destino, un
+  // flick (velocidad) cierra incluso desde un tirón corto y soltar antes de
+  // tiempo regresa con la velocidad que traía. Si el contenido scrollea, el
+  // gesto corre simultáneo a su scroll y la hoja solo recoge el arrastre
+  // que sobra tras llegar arriba; agarrarla a mitad de un spring la retoma
+  // desde ahí. Con reduce motion no hay gesto.
   /* eslint-disable react-hooks/refs -- los callbacks del gesto son worklets: corren fuera del render */
   const dragGesture = Gesture.Pan()
     // Range form: activates on any downward move, and after 4px upward (the
     // upward travel then meets friction instead of a hard stop).
     .activeOffsetY([-4, 0])
+    .simultaneousWithExternalGesture(scrollRef as never)
+    .onStart(() => {
+      dragStartOffsetY.set(Math.max(0, scrollOffsetY.get()));
+      dragStartY.set(dragY.get());
+    })
     .onUpdate((event) => {
+      const startOffsetY = dragStartOffsetY.get();
+      const startY = dragStartY.get();
       const y = event.translationY;
-      dragY.set(y >= 0 ? y : y * UPWARD_FRICTION);
+      // Hacia abajo, el scroll se come primero su propio offset; lo que
+      // sobra mueve la hoja. Hacia arriba, la hoja solo cede si el scroll
+      // ya está arriba (si no, el dedo está scrolleando el contenido).
+      const sheetY =
+        y >= 0
+          ? Math.max(0, y - startOffsetY)
+          : startOffsetY > 0
+            ? 0
+            : y * UPWARD_FRICTION;
+      dragY.set(startY + sheetY);
     })
     .onEnd((event) => {
-      const shouldDismiss = event.translationY > DISMISS_DISTANCE || event.velocityY > DISMISS_VELOCITY;
+      const effectiveDrag = Math.max(0, event.translationY - dragStartOffsetY.get());
+      const shouldDismiss =
+        effectiveDrag > DISMISS_DISTANCE ||
+        (effectiveDrag > 0 && event.velocityY > DISMISS_VELOCITY);
       if (shouldDismiss) {
         // Close now, in sync with the backdrop fade; the spring keeps the
         // finger's velocity so the exit never stalls at a seam.
@@ -132,8 +240,10 @@ export function BottomSheetModal({
             if (finished) scheduleOnRN(reconcileAfterDismiss);
           })
         );
-      } else {
+      } else if (dragY.get() > 0) {
         dragY.set(withSpring(0, { duration: 300, dampingRatio: 0.8, velocity: event.velocityY }));
+      } else {
+        dragY.set(withSpring(0, { duration: 300, dampingRatio: 0.8 }));
       }
     });
   /* eslint-enable react-hooks/refs */
@@ -149,6 +259,29 @@ export function BottomSheetModal({
   const handleClose = () => onClose();
 
   if (!isRendered) return null;
+
+  const sheetElement = (
+    <Animated.View
+      layout={LinearTransition.duration(OPEN_DURATION).easing(OPEN_EASING)}
+      style={[
+        styles.sheet,
+        {
+          backgroundColor: colors.modal,
+          paddingBottom: insets.bottom + bottomPaddingExtra,
+          maxHeight,
+        },
+        sheetStyle,
+        sheetAnimatedStyle,
+      ]}
+    >
+      <View style={styles.handleRow}>
+        <View style={[styles.handle, { backgroundColor: colors.textLight }]} />
+      </View>
+      <SheetScrollContext.Provider value={sheetScrollContext}>
+        {children}
+      </SheetScrollContext.Provider>
+    </Animated.View>
+  );
 
   return (
     <Modal
@@ -171,32 +304,11 @@ export function BottomSheetModal({
         <BackdropBlur visible={isAnimatingIn} onPress={handleClose} blurTarget={blurTarget} />
 
         <View style={styles.backdrop} pointerEvents="box-none">
-          <Animated.View
-            layout={LinearTransition.duration(OPEN_DURATION).easing(OPEN_EASING)}
-            style={[
-              styles.sheet,
-              {
-                backgroundColor: colors.modal,
-                paddingBottom: insets.bottom + bottomPaddingExtra,
-                maxHeight,
-              },
-              sheetStyle,
-              sheetAnimatedStyle,
-            ]}
-          >
-            {reduceMotion ? (
-              <View style={styles.handleRow}>
-                <View style={[styles.handle, { backgroundColor: colors.textLight }]} />
-              </View>
-            ) : (
-              <GestureDetector gesture={dragGesture}>
-                <View style={styles.handleRow}>
-                  <View style={[styles.handle, { backgroundColor: colors.textLight }]} />
-                </View>
-              </GestureDetector>
-            )}
-            {children}
-          </Animated.View>
+          {reduceMotion ? (
+            sheetElement
+          ) : (
+            <GestureDetector gesture={dragGesture}>{sheetElement}</GestureDetector>
+          )}
         </View>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>

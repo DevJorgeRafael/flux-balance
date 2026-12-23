@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Keyboard,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -11,7 +10,7 @@ import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Clock3 from 'lucide-react-native/icons/clock-3';
 import X from 'lucide-react-native/icons/x';
 import { Button } from '@/components/ui/atoms/Button';
-import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
+import { BottomSheetModal, SheetScrollView } from '@/components/ui/BottomSheetModal';
 import { FieldError } from '@/components/ui/FieldError';
 import { DatePicker } from '@/components/ui/organisms/DatePicker';
 import { TimePicker } from '@/components/ui/organisms/TimePicker';
@@ -185,7 +184,7 @@ export function ReminderScheduleFields({
           </Pressable>
         </View>
 
-        <ScrollView
+        <SheetScrollView
           bounces={false}
           showsVerticalScrollIndicator={false}
           style={styles.sheetScroll}
@@ -207,7 +206,7 @@ export function ReminderScheduleFields({
               visibleCount={3}
             />
           )}
-        </ScrollView>
+        </SheetScrollView>
 
         <Button
           title={t('done')}

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Check from 'lucide-react-native/icons/check';
 import Trash from 'lucide-react-native/icons/trash';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import { Button } from '@/components/ui/atoms/Button';
-import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
+import { BottomSheetModal, SheetScrollView } from '@/components/ui/BottomSheetModal';
 import { Card } from '@/components/ui/Card';
 import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
 import { fontSize, isHexColor, lineHeight, radius, spacing, useColors } from '@/components/ui/theme';
@@ -126,7 +126,7 @@ export function CategoryDeleteSheet({
     >
       <SheetHeader title={t('deleteCategoryTitle')} onClose={onClose} />
 
-      <ScrollView
+      <SheetScrollView
         bounces={false}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
@@ -183,7 +183,7 @@ export function CategoryDeleteSheet({
           </Text>
           {renderRadio(isDestructive)}
         </Pressable>
-      </ScrollView>
+      </SheetScrollView>
 
       <View style={styles.actions}>
         <Button

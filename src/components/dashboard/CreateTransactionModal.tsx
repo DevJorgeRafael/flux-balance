@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { appAlert } from '@/components/ui/alert/appAlert';
 import { feedbackSuccess } from '@/components/ui/feedback/feedback';
 import { Button } from '@/components/ui/atoms/Button';
-import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
+import { BottomSheetModal, SheetScrollView } from '@/components/ui/BottomSheetModal';
 import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
 import { spacing } from '@/components/ui/theme';
 import { TransactionFormFields } from '@/components/transactions/TransactionFormFields';
@@ -429,7 +429,7 @@ export function CreateTransactionModal({
         onClose={onClose}
       />
 
-      <ScrollView
+      <SheetScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         style={{ flexGrow: 0 }}
@@ -460,7 +460,7 @@ export function CreateTransactionModal({
           loading={isSubmitting}
           style={styles.submitTransactionButton}
         />
-      </ScrollView>
+      </SheetScrollView>
     </BottomSheetModal>
   );
 }

@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  FlatList,
   Keyboard,
   Pressable,
   StyleSheet,
@@ -12,7 +11,7 @@ import Check from 'lucide-react-native/icons/check';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
-import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
+import { BottomSheetModal, SheetFlatList } from '@/components/ui/BottomSheetModal';
 import { FieldError } from '@/components/ui/FieldError';
 import { isHexColor, radius, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -202,7 +201,7 @@ export function SelectField({
               </View>
             ) : null}
 
-            <FlatList
+            <SheetFlatList
               data={filteredOptions}
               keyExtractor={(item) => item.id}
               keyboardShouldPersistTaps="handled"
