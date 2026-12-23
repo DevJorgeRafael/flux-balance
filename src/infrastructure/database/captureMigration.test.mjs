@@ -74,7 +74,7 @@ test('la migración 007 se aplica sobre una base real en versión 6 con datos', 
 
   await runMigrations(db);
 
-  assert.equal(raw.prepare('PRAGMA user_version').get().user_version, 11);
+  assert.equal(raw.prepare('PRAGMA user_version').get().user_version, 12);
   assert.equal(
     raw.prepare("SELECT 1 AS found FROM sqlite_master WHERE type='table' AND name='pending_transactions'").get().found,
     1
