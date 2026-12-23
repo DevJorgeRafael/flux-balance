@@ -158,6 +158,12 @@ const styles = StyleSheet.create({
     bottom: spacing.xs,
     start: spacing.xs,
     borderRadius: radius.lg,
+    // Debajo de los segmentos: su pointerEvents="none" no basta en Android
+    // (la vista animada igual intercepta toques sobre su área en pleno
+    // viaje, y un tap rápido a otro segmento se perdía hasta que la
+    // píldora se estacionaba). Los segmentos por encima reciben siempre
+    // el toque donde el dedo apuntó, también a mitad del recorrido.
+    zIndex: -1,
   },
   segment: {
     flex: 1,
@@ -168,6 +174,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radius.lg,
     overflow: 'hidden',
+    zIndex: 1,
   },
   segmentExpanded: {
     flexGrow: 1.55,

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Plus from 'lucide-react-native/icons/plus';
@@ -12,18 +12,23 @@ interface AccountTransactionRowProps {
   transaction: Transaction;
   /** Segunda línea sin fecha (categoría o cuenta destino/origen), resuelta por la lista. */
   metaLabel: string;
+  /** Tipo efectivo en la cuenta mostrada: una transferencia entrante es ingreso, saliente es gasto. */
+  isIncome: boolean;
   isBalanceVisible: boolean;
 }
 
-export function AccountTransactionRow({
+// Memoizada: las props son estables entre renders de la lista (mismo objeto
+// de movimiento, meta ya resuelta), así abrir/cerrar sheets o re-renderizar
+// el encabezado no repinta las filas visibles.
+export const AccountTransactionRow = memo(function AccountTransactionRow({
   transaction: tx,
   metaLabel,
+  isIncome,
   isBalanceVisible,
 }: AccountTransactionRowProps) {
   const colors = useColors();
   const { format } = useCurrency();
   const { t } = useTranslation();
-  const isIncome = tx.type === 'INCOME';
 
   return (
     <Pressable
@@ -83,7 +88,7 @@ export function AccountTransactionRow({
       </View>
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   transactionItemRow: {

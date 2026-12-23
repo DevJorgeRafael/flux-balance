@@ -23,6 +23,7 @@ import { AccountTransactionsList } from '@/components/accounts/AccountTransactio
 import { AccountDetailSkeleton } from '@/components/accounts/AccountDetailSkeleton';
 import { AccountDeleteButton } from '@/components/accounts/AccountDeleteButton';
 import { useDashboard } from '@/context/DashboardContext';
+import { getEffectiveTypeForAccount } from '@/core/services/transfer';
 
 const accountRepo = new SqliteAccountRepository();
 const transactionRepo = new SqliteTransactionRepository();
@@ -78,13 +79,17 @@ export default function AccountDetailScreen() {
     router.back();
   }, [handleSelectAccountFilter, id, refreshData, selectedFilterAccountId]);
 
-  const totalIn = transactions
-    .filter((t) => t.type === 'INCOME')
-    .reduce((sum, t) => sum + t.totalAmount, 0);
-
-  const totalOut = transactions
-    .filter((t) => t.type === 'EXPENSE')
-    .reduce((sum, t) => sum + t.totalAmount, 0);
+  // Totales por cuenta: una transferencia entrante suma a ingresado y una
+  // saliente a gastado, igual que los conteos de las tabs del historial.
+  let totalIn = 0;
+  let totalOut = 0;
+  for (const t of transactions) {
+    if (getEffectiveTypeForAccount(t, id ?? '') === 'INCOME') {
+      totalIn += t.totalAmount;
+    } else {
+      totalOut += t.totalAmount;
+    }
+  }
 
   if (isLoading) {
     return <AccountDetailSkeleton />;

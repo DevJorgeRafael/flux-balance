@@ -184,3 +184,11 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 - **Los campos de fecha con fechas futuras (recordatorios y metas) usan `DatePicker` con `minDate={new Date()}`; la fecha de un movimiento permite fechas pasadas y no aplica `minDate`.** Nunca un `TextInput` con formato `YYYY-MM-DD`.
   Why: *inferido* — el usuario señaló el date-picker del formulario de recordatorios y pidió que no se pudiera elegir una fecha pasada; un movimiento histórico sí debe poder registrarse con su fecha real.
   <!-- 2026-11-23: "fíjate en el formulario de reminders ahí tengo un componente de calendario… que no le deje seleccionar una fecha del pasado" -->
+
+- **Los filtros del historial no se arrastran: tipos agrupados en `SegmentedControl` a ancho completo (como en Estadísticas, con conteo y sin truncar) y Fecha/Categoría como píldoras en mitades iguales con su sheet separado cada una.** Nada de scroll horizontal pegado al borde (chocaba con el gesto de volver y obligaba a arrastrar para ver Categoría), ni sheet combinado con dos filtros, ni tabs que truncan etiquetas.
+  Why: el usuario corrigió repetidamente que arrastrar desde «Todos» disparaba el back o no movía nada, y pidió la filosofía simple y rápida del Home/Stats: tocar y ver, sin capas que intercepten el gesto.
+  <!-- 2026-12-22: reingeniería de filtros del detalle de cuenta -->
+
+- **En el detalle de una cuenta, una transferencia cuenta como ingreso en la cuenta destino y como gasto en la cuenta origen** (`getEffectiveTypeForAccount`): conteos y filtro de tabs, totales del héroe y signo/color de la fila usan el tipo efectivo, para que Ingresos + Gastos siempre sumen Todos.
+  Why: el usuario pidió que las transferencias sumaran según la cuenta; antes los conteos no cerraban (28 ≠ 7 + 19) y las transferencias solo vivían en «Todos».
+  <!-- 2026-12-22: transferencias por cuenta en el historial -->

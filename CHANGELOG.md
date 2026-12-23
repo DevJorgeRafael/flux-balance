@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.7.5] - 2026-12-22
+
+### Cambiado
+
+- Los filtros del historial de la cuenta ya no se arrastran: Todos, Ingresos y Gastos van agrupados en el mismo control segmentado de Estadísticas, a ancho completo y con sus conteos sin truncar, y Fecha y Categoría quedan como píldoras en una segunda fila, en mitades iguales, cada una con su hoja. Al limpiar con la «×», ambas se expanden y contraen con la misma velocidad de layout de las tabs.
+- Cambiar de tab en los filtros responde al primer toque, incluso cambiando muy rápido: la selección confirma al tocar, la primavera compartida arranca en el commit sin demora inicial, el filtrado de la lista se interrumpible ante el toque siguiente y los cómputos y filas de la lista van memoizados para no repintar todo en cada cambio.
+- Las transferencias cuentan según la cuenta desde la que se miran: en la cuenta destino suman como ingreso y en la de origen como gasto, tanto en los conteos y el filtro de las tabs (que ahora suman contra «Todos»), como en los totales del héroe y en el signo y color de cada fila. Siempre estuvieron en la lista general; ahora también en su tab según dirección.
+
+- Versión de la app actualizada a 3.7.5; `versionCode` se mantiene en 15.
+
 ## [3.7.4] - 2026-12-22
 
 ### Añadido

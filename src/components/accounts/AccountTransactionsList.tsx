@@ -2,8 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, View, Text, Pressable } from 'react-native';
 import Receipt from 'lucide-react-native/icons/receipt';
 import { Transaction } from '@/core/models/transaction';
-import Animated, { FadeIn } from 'react-native-reanimated';
-import { fontSize, radius, spacing, useColors, useReduceMotion } from '@/components/ui/theme';
+import { fontSize, radius, spacing, useColors } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { DateRangeFilterSheet } from '@/components/accounts/DateRangeFilterSheet';
 import { CategoryFilterSheet } from '@/components/accounts/CategoryFilterSheet';
@@ -21,6 +20,7 @@ import {
   getDayEndBalanceByDate,
   groupTransactionsByDate,
 } from '@/core/services/transaction-groups';
+import { getEffectiveTypeForAccount } from '@/core/services/transfer';
 import { AccountTransactionRow } from './AccountTransactionRow';
 import { AccountFilterPills, type AccountFilterType } from './AccountFilterPills';
 
@@ -46,7 +46,6 @@ export function AccountTransactionsList({
   const [categorySheetKey, setCategorySheetKey] = useState(0);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const colors = useColors();
-  const reduceMotion = useReduceMotion();
   const { format, locale } = useCurrency();
   const { t } = useTranslation();
 
@@ -63,12 +62,23 @@ export function AccountTransactionsList({
     () => filterTransactionsByCategory(dateFilteredTransactions, selectedCategoryId),
     [dateFilteredTransactions, selectedCategoryId]
   );
-  const filteredTransactions = categoryFilteredTransactions.filter((tx) => {
-    if (filterType === 'ALL') return true;
-    return tx.type === filterType;
-  });
-  const incomeCount = categoryFilteredTransactions.filter((tx) => tx.type === 'INCOME').length;
-  const expenseCount = categoryFilteredTransactions.filter((tx) => tx.type === 'EXPENSE').length;
+  // Memoizado junto con los conteos: sin esto, cada render (incluida la
+  // doble pasada del ajuste de visibleCount al cambiar de filtro) refiltra
+  // y re-renderiza la lista entera, y en Expo Go el tap se siente demorado.
+  const { filteredTransactions, incomeCount, expenseCount } = useMemo(() => {
+    let income = 0;
+    let expense = 0;
+    const filtered: Transaction[] = [];
+    for (const tx of categoryFilteredTransactions) {
+      // Las transferencias cuentan según la cuenta: destino = ingreso,
+      // origen = gasto (así Ingresos + Gastos siempre suman Todos).
+      const effectiveType = getEffectiveTypeForAccount(tx, accountId);
+      if (effectiveType === 'INCOME') income += 1;
+      else expense += 1;
+      if (filterType === 'ALL' || effectiveType === filterType) filtered.push(tx);
+    }
+    return { filteredTransactions: filtered, incomeCount: income, expenseCount: expense };
+  }, [categoryFilteredTransactions, filterType, accountId]);
   const hasSheetFilters = dateRange !== null || selectedCategoryId !== null;
   const dateLabel = formatDateRangeLabel(dateRange, locale);
   const selectedCategoryName = categoryOptions.find(
@@ -82,13 +92,24 @@ export function AccountTransactionsList({
     setVisibleCount(PAGE_SIZE);
   }
 
-  const pagedTransactions = filteredTransactions.slice(0, visibleCount);
-  const transactionGroups = groupTransactionsByDate(pagedTransactions);
+  const pagedTransactions = useMemo(
+    () => filteredTransactions.slice(0, visibleCount),
+    [filteredTransactions, visibleCount]
+  );
+  const transactionGroups = useMemo(
+    () => groupTransactionsByDate(pagedTransactions),
+    [pagedTransactions]
+  );
 
   // Cierre de cada día: residual del movimiento más reciente del día en el
   // historial completo (sin filtrar), para que el encabezado diga cómo
-  // terminó la fecha aunque haya filtros activos.
-  const dayEndBalanceByDate = getDayEndBalanceByDate(transactions);
+  // terminó la fecha aunque haya filtros activos. Memoizado: agrupa todo el
+  // historial y no debe correr en cada render ni en la doble pasada del
+  // ajuste de visibleCount.
+  const dayEndBalanceByDate = useMemo(
+    () => getDayEndBalanceByDate(transactions),
+    [transactions]
+  );
   return (
     <>
       {/* HISTORIAL COMPLETO DE MOVIMIENTOS */}
@@ -143,10 +164,6 @@ export function AccountTransactionsList({
           </Text>
         </Card>
       ) : (
-        <Animated.View
-          key={filterKey}
-          entering={reduceMotion ? undefined : FadeIn.duration(320)}
-        >
         <Card>
           {transactionGroups.map((group, groupIndex) => {
             const dayEndBalance = dayEndBalanceByDate.get(group.dateKey);
@@ -187,6 +204,7 @@ export function AccountTransactionsList({
                       <AccountTransactionRow
                         transaction={tx}
                         metaLabel={metaLabel}
+                        isIncome={getEffectiveTypeForAccount(tx, accountId) === 'INCOME'}
                         isBalanceVisible={isBalanceVisible}
                       />
                     </React.Fragment>
@@ -196,7 +214,6 @@ export function AccountTransactionsList({
             );
           })}
         </Card>
-        </Animated.View>
       )}
 
       {filteredTransactions.length > visibleCount ? (
