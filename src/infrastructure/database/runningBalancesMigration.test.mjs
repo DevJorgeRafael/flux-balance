@@ -142,7 +142,7 @@ test('migración 011 rellena el saldo residual de cada cuenta desde la versión 
   await runMigrations(db);
 
   const versionRow = raw.prepare('PRAGMA user_version').get();
-  assert.equal(versionRow.user_version, 11);
+  assert.equal(versionRow.user_version, 12);
 
   const residuals = residualMap(raw);
   assert.equal(residuals.size, 7);

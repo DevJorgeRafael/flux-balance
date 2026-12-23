@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.7.7] - 2026-12-23
+
+### Corregido
+
+- La verificación de claves foráneas al arrancar ya no reporta filas inválidas en `transaction_splits`: la migración 012 borra las divisiones huérfanas legadas (sin movimiento o sin cuenta existente), que ningún camino actual crea —todo borrado las elimina antes o en cascada— y que ya eran invisibles para saldos y residuales. Sin cambios en los datos visibles.
+
+- Versión de la app actualizada a 3.7.7; `versionCode` se mantiene en 15.
+
 ## [3.7.6] - 2026-12-23
 
 ### Corregido
