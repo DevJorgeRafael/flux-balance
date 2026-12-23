@@ -2,7 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, View, Text, Pressable } from 'react-native';
 import Receipt from 'lucide-react-native/icons/receipt';
 import { Transaction } from '@/core/models/transaction';
-import { fontSize, radius, spacing, useColors } from '@/components/ui/theme';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { fontSize, radius, spacing, useColors, useReduceMotion } from '@/components/ui/theme';
 import { Card } from '@/components/ui/Card';
 import { DateRangeFilterSheet } from '@/components/accounts/DateRangeFilterSheet';
 import { CategoryFilterSheet } from '@/components/accounts/CategoryFilterSheet';
@@ -45,6 +46,7 @@ export function AccountTransactionsList({
   const [categorySheetKey, setCategorySheetKey] = useState(0);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const colors = useColors();
+  const reduceMotion = useReduceMotion();
   const { format, locale } = useCurrency();
   const { t } = useTranslation();
 
@@ -141,6 +143,10 @@ export function AccountTransactionsList({
           </Text>
         </Card>
       ) : (
+        <Animated.View
+          key={filterKey}
+          entering={reduceMotion ? undefined : FadeIn.duration(320)}
+        >
         <Card>
           {transactionGroups.map((group, groupIndex) => {
             const dayEndBalance = dayEndBalanceByDate.get(group.dateKey);
@@ -190,6 +196,7 @@ export function AccountTransactionsList({
             );
           })}
         </Card>
+        </Animated.View>
       )}
 
       {filteredTransactions.length > visibleCount ? (

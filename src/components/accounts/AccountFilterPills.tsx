@@ -1,6 +1,13 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, type LayoutChangeEvent } from 'react-native';
-import Animated from 'react-native-reanimated';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  type LayoutChangeEvent,
+  type ScrollViewInstance,
+} from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import CalendarRange from 'lucide-react-native/icons/calendar-range';
 import ListFilter from 'lucide-react-native/icons/list-filter';
 import X from 'lucide-react-native/icons/x';
@@ -86,8 +93,21 @@ export function AccountFilterPills({
     });
   };
 
+  const pillsScrollRef = useRef<ScrollViewInstance>(null);
+  const previousHasSheetFilters = useRef(hasSheetFilters);
+
+  // Al quitar los filtros de hoja, la fila vuelve animada a su posición original.
+  useEffect(() => {
+    const wasActive = previousHasSheetFilters.current;
+    previousHasSheetFilters.current = hasSheetFilters;
+    if (wasActive && !hasSheetFilters) {
+      pillsScrollRef.current?.scrollTo({ x: 0, animated: !reduceMotion });
+    }
+  }, [hasSheetFilters, reduceMotion]);
+
   return (
     <ScrollView
+      ref={pillsScrollRef}
       horizontal
       nestedScrollEnabled
       showsHorizontalScrollIndicator={false}
@@ -214,20 +234,25 @@ export function AccountFilterPills({
       </Pressable>
 
       {hasSheetFilters ? (
-        <Pressable
-          style={({ pressed }) => [
-            styles.dateClearButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-          onPress={onClearSheetFilters}
-          accessibilityRole="button"
-          accessibilityLabel={t('clearDateFilter')}
-          hitSlop={2}
+        <Animated.View
+          entering={reduceMotion ? undefined : FadeIn.duration(160)}
+          exiting={reduceMotion ? undefined : FadeOut.duration(120)}
         >
-          <X size={15} color={colors.textLight} strokeWidth={2.2} />
-        </Pressable>
-      ) : null}
+          <Pressable
+            style={({ pressed }) => [
+              styles.dateClearButton,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              pressed && styles.pressed,
+            ]}
+            onPress={onClearSheetFilters}
+            accessibilityRole="button"
+            accessibilityLabel={t('clearDateFilter')}
+            hitSlop={2}
+          >
+            <X size={15} color={colors.textLight} strokeWidth={2.2} />
+          </Pressable>
+        </Animated.View>
+        ) : null}
     </ScrollView>
   );
 }
@@ -235,7 +260,7 @@ export function AccountFilterPills({
 const styles = StyleSheet.create({
   // Carrusel a sangre, igual que el de cuentas del home: cancela el margen de
   // la pantalla para que las píldoras se recorten contra el borde y, en
-  // reposo, la primera alinee con el título de la sección.
+  // reposo, la primera alinee con el título de la sección y la Card de abajo.
   filterPillsScroll: {
     flexGrow: 0,
     marginHorizontal: -24,
@@ -245,16 +270,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    // Margen (no padding) en el borde inicial: el indicador elástico mide las
-    // píldoras desde el borde del contenedor y el padding lo correría 24px.
-    marginLeft: 24,
-    paddingRight: 24,
+    // Mismo track que el home: padding (no margin) en ambos bordes, así en
+    // reposo la primera píldora queda a 24px y al final la última también.
+    paddingHorizontal: 24,
   },
   filterPillIndicator: {
     position: 'absolute',
     top: 0,
     bottom: 0,
-    start: 0,
+    // Anclado tras el padding inicial, como en SegmentedControl: los frames
+    // van normalizados a la primera píldora, así que el indicador parte a 24px.
+    start: 24,
     borderRadius: radius.xl,
   },
   filterPillBtn: {
@@ -272,6 +298,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   filterPillText: {
+    flexShrink: 1,
     fontSize: 12,
     fontWeight: '700',
   },
