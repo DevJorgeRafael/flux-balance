@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.7.9] - 2026-12-23
+
+### Corregido
+
+- Las hojas inferiores ya se arrastran para cerrar desde cualquier parte del sheet, no solo desde la tira superior: en los formularios con scroll, el arrastre sigue scrolleando el contenido hasta arriba y recién ahí mueve la hoja, que se puede agarrar a mitad de camino y regresa con la velocidad del dedo si no supera el umbral. La tira conserva el mismo gesto y el cierre sigue aceptando distancia o velocidad.
+- El detalle de cuenta entra con la misma animación que el inicio: el esqueleto se funde con el contenido (crossfade de 240 ms) en vez de cortarse de golpe.
+
+- Versión de la app actualizada a 3.7.9; `versionCode` se mantiene en 15.
+
 ## [3.7.8] - 2026-12-23
 
 ### Corregido
