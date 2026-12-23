@@ -13,6 +13,7 @@ import type {
   BackupTransaction,
   BackupTransactionSplit,
 } from '../../core/models/backup';
+import { recomputeAllRunningBalances } from './runningBalances';
 
 type BackupDatabase = Pick<
   SQLiteDatabase,
@@ -396,6 +397,9 @@ export async function importBackupIntoDatabase(
       'INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)',
       ['languagePreference', backup.preferences.language]
     );
+
+    // Los residuales son derivados: no viajan en el respaldo, se reconstruyen.
+    await recomputeAllRunningBalances(txn);
 
     const violations = await txn.getAllAsync<ForeignKeyViolation>(
       'PRAGMA foreign_key_check'

@@ -24,7 +24,9 @@ function createDb({ failOn } = {}) {
     );
     CREATE TABLE transactions (
       id TEXT PRIMARY KEY NOT NULL,
-      type TEXT NOT NULL
+      type TEXT NOT NULL,
+      date TEXT,
+      created_at TEXT
     );
     CREATE TABLE transaction_splits (
       id TEXT PRIMARY KEY NOT NULL,
@@ -41,7 +43,15 @@ function createDb({ failOn } = {}) {
     CREATE TABLE accounts (
       id TEXT PRIMARY KEY NOT NULL,
       balance REAL NOT NULL,
+      currency TEXT,
       updated_at TEXT
+    );
+    CREATE TABLE fixed_term_deposits (
+      id TEXT PRIMARY KEY NOT NULL,
+      account_id TEXT,
+      principal_amount REAL,
+      start_date TEXT,
+      created_at TEXT
     );
     CREATE TABLE category_rules (
       id TEXT PRIMARY KEY NOT NULL,

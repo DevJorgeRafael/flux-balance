@@ -4,6 +4,7 @@ import {
 } from '../constants/inputLimits';
 import type {
   CreateTransactionDTO,
+  Transaction,
   TransactionSplit,
   TransactionType,
 } from '../models/transaction';
@@ -126,6 +127,22 @@ export function getTransferBalanceDelta(
     delta += getSplitBalanceDelta('TRANSFER', index, split.amount);
   });
   return delta;
+}
+
+/**
+ * Tipo efectivo de un movimiento visto desde una cuenta: una transferencia
+ * cuenta como ingreso en la cuenta destino y como gasto en la cuenta
+ * origen, para que los conteos y filtros por tipo de esa cuenta sumen
+ * contra su total. INCOME y EXPENSE no cambian.
+ */
+export function getEffectiveTypeForAccount(
+  tx: Pick<Transaction, 'type' | 'splits'>,
+  accountId: string
+): 'INCOME' | 'EXPENSE' {
+  if (tx.type === 'TRANSFER') {
+    return getTransferBalanceDelta(tx.splits, accountId) > 0 ? 'INCOME' : 'EXPENSE';
+  }
+  return tx.type;
 }
 
 export function buildReconciliationDraft(

@@ -1,6 +1,7 @@
 import { getDatabase } from './db';
 import { buildDemoDataSet } from './demoData';
 import { seedDefaultCategories } from './seedDefaultCategories';
+import { recomputeAllRunningBalances } from './runningBalances';
 
 export interface DemoSeedResult {
   accounts: number;
@@ -73,6 +74,8 @@ export async function seedDemoData(loadedAt: Date = new Date()): Promise<DemoSee
         ]
       );
     }
+
+    await recomputeAllRunningBalances(txn);
   });
 
   return {

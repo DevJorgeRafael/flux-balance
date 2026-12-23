@@ -2,6 +2,66 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.7.5] - 2026-12-22
+
+### Cambiado
+
+- Los filtros del historial de la cuenta ya no se arrastran: Todos, Ingresos y Gastos van agrupados en el mismo control segmentado de Estadísticas, a ancho completo y con sus conteos sin truncar, y Fecha y Categoría quedan como píldoras en una segunda fila, en mitades iguales, cada una con su hoja. Al limpiar con la «×», ambas se expanden y contraen con la misma velocidad de layout de las tabs.
+- Cambiar de tab en los filtros responde al primer toque, incluso cambiando muy rápido: la selección confirma al tocar, la primavera compartida arranca en el commit sin demora inicial, el filtrado de la lista se interrumpible ante el toque siguiente y los cómputos y filas de la lista van memoizados para no repintar todo en cada cambio.
+- Las transferencias cuentan según la cuenta desde la que se miran: en la cuenta destino suman como ingreso y en la de origen como gasto, tanto en los conteos y el filtro de las tabs (que ahora suman contra «Todos»), como en los totales del héroe y en el signo y color de cada fila. Siempre estuvieron en la lista general; ahora también en su tab según dirección.
+
+- Versión de la app actualizada a 3.7.5; `versionCode` se mantiene en 15.
+
+## [3.7.4] - 2026-12-22
+
+### Añadido
+
+- El detalle del movimiento muestra el saldo residual: en el desglose por cuenta, cada cuenta presenta cuánto tiene justo después del movimiento (en una transferencia, el saldo del origen tras debitar y el del destino tras acreditar, con el signo correcto en cada pierna), y en los movimientos de una sola cuenta aparece como fila propia en «Detalles de la operación» («Saldo tras el movimiento»). El desglose se muestra ahora antes de «Información adicional», por ser contenido principal del movimiento.
+
+- Filtro por categoría en el historial de la cuenta: la fila de filtros suma una píldora de categoría con icono de embudo junto a la de fecha, cada una con su hoja; la de categoría agrupa gastos e ingresos por separado, muestra conteos por categoría y aplica al tocar. La «×» limpia fecha y categoría juntas. Entra en esta misma versión porque el AAB aún no se generó.
+
+### Cambiado
+
+- Versión de la app actualizada a 3.7.4; `versionCode` actualizado a 15 para su publicación en Play Console.
+
+## [3.7.3] - 2026-12-22
+
+### Cambiado
+
+- La columna de números de las listas de movimientos tiene jerarquía: el importe lleva su color semántico (ingreso en verde, gasto en el rojo apagado `expenseText`, también en el resumen «Gastos» del inicio), el saldo residual va sin moneda en gris pequeño bajo el importe, y el cierre del día en el encabezado de cada fecha se muestra en texto fuerte semibold.
+- El divisor entre grupos de fecha es apenas más grueso (2px) que el divisor entre filas (1px) y el título de la fecha crece un poco (14px), para que las secciones se distingan sin exagerar.
+- Versión de la app actualizada a 3.7.3; `versionCode` se mantiene en 14.
+
+## [3.7.2] - 2026-12-22
+
+### Añadido
+
+- Esqueleto de carga en el detalle de un movimiento, con los colores del tema ya definidos para modo claro y oscuro y las dimensiones exactas de las tarjetas al terminar de cargar (héroe, detalles de la operación, información adicional y eliminar), en lugar del indicador circular.
+
+### Cambiado
+
+- Las listas de movimientos del detalle de cuenta y del inicio comparten el mismo patrón: una sola tarjeta con filas separadas por divisores finos, agrupadas por fecha con encabezados estilo WhatsApp (Hoy/Ayer; nombre del día de semana dentro de la semana; fecha numérica día/mes/año desde una semana atrás). Cada fila ya no repite la fecha: en el detalle el meta es la categoría (en transferencias, la otra cuenta) y en el inicio la cuenta, con menos altura por fila.
+- El detalle de cuenta muestra además, a la derecha del encabezado de cada fecha, cómo terminó ese día (saldo residual del movimiento más reciente de la fecha, calculado sobre el historial sin filtrar).
+- Versión de la app actualizada a 3.7.2; `versionCode` se mantiene en 14.
+
+## [3.7.1] - 2026-12-22
+
+### Cambiado
+
+- El saldo residual se muestra ahora sin la etiqueta «Saldo:» y debajo del importe, alineado a la derecha, en gris y en letra pequeña, tanto en el detalle de cuenta como en los últimos movimientos del inicio.
+- Versión de la app actualizada a 3.7.1; `versionCode` se mantiene en 14.
+
+## [3.7.0] - 2026-12-22
+
+### Añadido
+
+- Saldo residual tras cada movimiento: el detalle de cuenta y los últimos movimientos del inicio muestran debajo de cada movimiento, en gris y en letra pequeña, el saldo de la cuenta que la fila muestra inmediatamente después de aplicarlo (por ejemplo, tras gastar 10 desde 50 debajo del importe se lee 40; en una transferencia, el saldo de la cuenta de origen que nombra la fila), respetando el modo privado que oculta los saldos. El saldo final por sí solo ya no es la única referencia: se puede reconstruir la trayectoria completa de la cuenta movimiento a movimiento.
+- El residual se guarda en una tabla derivada por cuenta y movimiento, con un saldo propio por cada pierna en las transferencias y con los depósitos a plazo fijo intercalados en la caminata cronológica. La migración 11 rellena el historial de las instalaciones existentes al actualizar (deriva el saldo inicial desde el saldo actual y verifica que la caminata cierre con él), y el recálculo se mantiene al crear, editar, borrar o restaurar movimientos, al crear depósitos, al eliminar cuentas o categorías con movimientos y al importar un respaldo, donde se reconstruye sin viajar en el archivo.
+
+### Cambiado
+
+- Versión de la app actualizada a 3.7.0; `versionCode` se mantiene en 14.
+
 ## [3.6.1] - 2026-12-22
 
 ### Cambiado

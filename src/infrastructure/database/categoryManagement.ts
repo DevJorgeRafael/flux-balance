@@ -3,6 +3,7 @@ import type { CategoryDeletionMode, CategoryType } from '../../core/models/categ
 import type { TransactionType } from '../../core/models/transaction';
 import { categoryTableForType } from '../../core/services/category-resolution';
 import { getSplitBalanceDelta } from '../../core/services/transfer';
+import { recomputeAccountRunningBalances } from './runningBalances';
 
 type CategoryManagementDatabase = Pick<
   SQLiteDatabase,
@@ -227,6 +228,8 @@ async function deleteCategoryMovements(
     [categoryId, type]
   );
 
+  const affectedAccountIds = new Set<string>();
+
   for (const transaction of transactions) {
     const splits = await db.getAllAsync<DeletionSplitRow>(
       `SELECT account_id, amount
@@ -242,11 +245,16 @@ async function deleteCategoryMovements(
         'UPDATE accounts SET balance = balance + ?, updated_at = ? WHERE id = ?',
         [revertDelta, now, split.account_id]
       );
+      affectedAccountIds.add(split.account_id);
     }
 
     await db.runAsync('DELETE FROM transaction_splits WHERE transaction_id = ?', [
       transaction.id,
     ]);
     await db.runAsync('DELETE FROM transactions WHERE id = ?', [transaction.id]);
+  }
+
+  for (const accountId of affectedAccountIds) {
+    await recomputeAccountRunningBalances(db, accountId);
   }
 }

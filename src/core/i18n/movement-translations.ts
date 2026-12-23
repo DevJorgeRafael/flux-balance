@@ -12,6 +12,8 @@ export const movementTranslations = {
     noFilteredMovements: 'No se encontraron movimientos con el filtro seleccionado.',
     noDateRangeMovements: 'No hay movimientos en el rango de fechas seleccionado.',
     filterByDate: 'Filtrar por fecha',
+    filters: 'Filtrar',
+    allCategories: 'Todas las categorías',
     clearDateFilter: 'Limpiar filtro',
     dateRangeTitle: 'Rango de fechas',
     dateRangeHint:
@@ -37,6 +39,8 @@ export const movementTranslations = {
     noFilteredMovements: 'No movements found with the selected filter.',
     noDateRangeMovements: 'No movements in the selected date range.',
     filterByDate: 'Filter by date',
+    filters: 'Filter',
+    allCategories: 'All categories',
     clearDateFilter: 'Clear filter',
     dateRangeTitle: 'Date range',
     dateRangeHint:

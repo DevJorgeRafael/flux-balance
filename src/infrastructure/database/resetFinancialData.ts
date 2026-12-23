@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { DELETED_DEFAULT_CATEGORY_IDS_SETTING } from './categoryManagement';
 import { seedDefaultCategories } from './seedDefaultCategories';
+import { TRANSACTION_ACCOUNT_BALANCES_DDL } from './runningBalances';
 
 type ResetDatabase = Pick<
   SQLiteDatabase,
@@ -8,6 +9,7 @@ type ResetDatabase = Pick<
 >;
 
 const CLEAR_FINANCIAL_DATA_SQL = `
+  DELETE FROM transaction_account_balances;
   UPDATE reminders SET account_id = NULL, category_id = NULL;
   DELETE FROM transaction_splits;
   DELETE FROM transactions;
@@ -20,6 +22,8 @@ const CLEAR_FINANCIAL_DATA_SQL = `
 
 export async function resetFinancialData(db: ResetDatabase): Promise<void> {
   await db.withExclusiveTransactionAsync(async (txn) => {
+    // La tabla derivada puede no existir en DBs anteriores a la migración 011.
+    await txn.execAsync(TRANSACTION_ACCOUNT_BALANCES_DDL);
     await txn.execAsync(CLEAR_FINANCIAL_DATA_SQL);
     await seedDefaultCategories(txn);
   });

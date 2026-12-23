@@ -16,6 +16,10 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
   Why: apilar una Card por categoría multiplicaba bordes y sombras; el desglose debe leerse como una lista continua.
   <!-- 2026-12-17: auditoría UX, desglose por categorías en Estadísticas -->
 
+- **Las listas de movimientos (detalle de cuenta e inicio) van en una sola `Card` agrupadas por fecha**: encabezado de grupo dentro de la card estilo WhatsApp (Hoy/Ayer; nombre del día de semana si fue hace menos de una semana; fecha numérica día/mes/año desde una semana atrás; en `textLight` y mayúsculas), filas con divisores finos y **sin fecha en cada fila** —en el detalle el meta es la categoría (en transferencias, la otra cuenta) y en el inicio la cuenta—, con el tipo, la fecha y la categoría en píldoras separadas (la de categoría con icono de embudo y su hoja agrupada por gastos e ingresos); el saldo residual sigue bajo el importe a la derecha y el detalle de cuenta muestra además, a la derecha del encabezado de cada fecha, cómo terminó ese día (residual del movimiento más reciente del día, calculado sobre el historial sin filtrar); el importe lleva su color semántico (`successText`/`expenseText`), el residual va sin moneda en gris pequeño y el cierre del día en `text` semibold, para que la columna de números tenga jerarquía y no sea una pila uniforme.
+  Why: una Card por movimiento multiplicaba bordes y sombras, la fecha repetida en cada fila no aportaba información nueva y las dos superficies presentaban el mismo movimiento con patrones distintos; agrupar da el ancla temporal una sola vez y libera la segunda línea de la fila para categoría o cuenta.
+  <!-- 2026-12-22: rediseño de listas de movimientos por fecha -->
+
 - **Las listas largas se paginan en bloques de 20 con «Ver más movimientos».**
   Why: renderizar cientos de filas de una vez castiga el scroll en Android.
   <!-- 2026-11-23: aprobado en la evaluación crítica (rendimiento) -->
@@ -180,3 +184,11 @@ Reglas de UI extraídas de correcciones del usuario. Antes de construir o cambia
 - **Los campos de fecha con fechas futuras (recordatorios y metas) usan `DatePicker` con `minDate={new Date()}`; la fecha de un movimiento permite fechas pasadas y no aplica `minDate`.** Nunca un `TextInput` con formato `YYYY-MM-DD`.
   Why: *inferido* — el usuario señaló el date-picker del formulario de recordatorios y pidió que no se pudiera elegir una fecha pasada; un movimiento histórico sí debe poder registrarse con su fecha real.
   <!-- 2026-11-23: "fíjate en el formulario de reminders ahí tengo un componente de calendario… que no le deje seleccionar una fecha del pasado" -->
+
+- **Los filtros del historial no se arrastran: tipos agrupados en `SegmentedControl` a ancho completo (como en Estadísticas, con conteo y sin truncar) y Fecha/Categoría como píldoras en mitades iguales con su sheet separado cada una.** Nada de scroll horizontal pegado al borde (chocaba con el gesto de volver y obligaba a arrastrar para ver Categoría), ni sheet combinado con dos filtros, ni tabs que truncan etiquetas.
+  Why: el usuario corrigió repetidamente que arrastrar desde «Todos» disparaba el back o no movía nada, y pidió la filosofía simple y rápida del Home/Stats: tocar y ver, sin capas que intercepten el gesto.
+  <!-- 2026-12-22: reingeniería de filtros del detalle de cuenta -->
+
+- **En el detalle de una cuenta, una transferencia cuenta como ingreso en la cuenta destino y como gasto en la cuenta origen** (`getEffectiveTypeForAccount`): conteos y filtro de tabs, totales del héroe y signo/color de la fila usan el tipo efectivo, para que Ingresos + Gastos siempre sumen Todos.
+  Why: el usuario pidió que las transferencias sumaran según la cuenta; antes los conteos no cerraban (28 ≠ 7 + 19) y las transferencias solo vivían en «Todos».
+  <!-- 2026-12-22: transferencias por cuenta en el historial -->

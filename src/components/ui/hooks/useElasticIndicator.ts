@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 /**
@@ -74,6 +74,9 @@ export function useElasticIndicator(
 
   // The effect re-runs only when the destination actually changes: parents
   // build fresh arrays each render, and a spring must not restart on those.
+  // Layout effect on purpose: the spring starts at commit, before paint, so
+  // a tap never waits on passive-effect scheduling to begin moving. The
+  // spring itself is unchanged everywhere this hook is shared.
   const colorsKey = colors.join('|');
   const spring = {
     duration: feel?.duration ?? ELASTIC_SPRING.duration,
@@ -81,7 +84,7 @@ export function useElasticIndicator(
   };
   const signature = `${index}|${frames?.map((frame) => `${frame.x}:${frame.width}`).join(',') ?? ''}|${colorsKey}|${spring.duration}|${spring.dampingRatio}`;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!visible || !target) return;
     if (!placed.current || reduceMotion) {
       placed.current = true;
