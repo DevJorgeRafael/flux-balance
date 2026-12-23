@@ -1,30 +1,15 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentRef,
-} from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewInstance,
 } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  Easing,
-  FadeIn,
-  FadeOut,
-  scrollTo,
-  useAnimatedReaction,
-  useAnimatedRef,
-  useAnimatedScrollHandler,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import CalendarRange from 'lucide-react-native/icons/calendar-range';
 import ListFilter from 'lucide-react-native/icons/list-filter';
 import X from 'lucide-react-native/icons/x';
@@ -39,7 +24,10 @@ export type AccountFilterType = 'ALL' | 'INCOME' | 'EXPENSE';
 // en 280 ms acompasando ese regreso.
 const RETURN_SCROLL_MS = 600;
 const CLEAR_BUTTON_EXIT_MS = 280;
-const RETURN_EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1);
+
+// Ida y vuelta suave para el regreso: acelera al salir y frena al llegar.
+const easeInOutCubic = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 interface AccountFilterPillsProps {
   filterType: AccountFilterType;
@@ -117,32 +105,28 @@ export function AccountFilterPills({
     });
   };
 
-  const pillsScrollRef = useAnimatedRef<ComponentRef<typeof ScrollView>>();
-  const pillsOffset = useSharedValue(0);
-  const returnX = useSharedValue(0);
-  const isReturning = useSharedValue(false);
+  // ScrollView de RN pelado, igual que el carrusel del home: así la fila
+  // conserva sus físicas nativas (rebote al chocar con el borde y exclusión
+  // del gesto de volver del sistema sobre su área). Con Animated.ScrollView
+  // el arrastre desde la primera píldora, pegada al borde izquierdo, lo
+  // robaba el gesto de volver y no arrastraba hacia la izquierda; la vuelta
+  // lenta se logra con scrollTo por frame sin animar el contenedor.
+  const pillsScrollRef = useRef<ScrollViewInstance>(null);
+  const pillsOffsetRef = useRef(0);
+  const returnFrameRef = useRef<number | null>(null);
   const previousHasSheetFilters = useRef(hasSheetFilters);
 
-  const onPillsScroll = useAnimatedScrollHandler((event) => {
-    pillsOffset.set(event.contentOffset.x);
-  });
-
-  // Cada paso de la vuelta se escribe en el scroll desde el hilo de UI,
-  // igual que el settle de `useWheelSettle`.
-  useAnimatedReaction(
-    () => returnX.get(),
-    (x) => {
-      if (isReturning.get()) {
-        scrollTo(pillsScrollRef, x, 0, false);
-      }
-    }
-  );
+  const handlePillsScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    pillsOffsetRef.current = event.nativeEvent.contentOffset.x;
+  };
 
   // El dedo toma la fila: la vuelta en curso se cancela y no pelea el gesto.
   const cancelReturn = useCallback(() => {
-    cancelAnimation(returnX);
-    isReturning.set(false);
-  }, [isReturning, returnX]);
+    if (returnFrameRef.current !== null) {
+      cancelAnimationFrame(returnFrameRef.current);
+      returnFrameRef.current = null;
+    }
+  }, []);
 
   // Al quitar los filtros de hoja, la fila vuelve a su posición original
   // recorriendo el scroll en RETURN_SCROLL_MS con una curva de ida y vuelta.
@@ -158,34 +142,30 @@ export function AccountFilterPills({
       pillsScrollRef.current?.scrollTo({ x: 0, animated: false });
       return;
     }
-    const startX = pillsOffset.get();
+    const startX = pillsOffsetRef.current;
     if (startX <= 0) return;
-    returnX.set(startX);
-    isReturning.set(true);
-    returnX.set(
-      withTiming(0, { duration: RETURN_SCROLL_MS, easing: RETURN_EASE_IN_OUT }, (finished) => {
-        if (finished) {
-          isReturning.set(false);
-        }
-      })
-    );
-  }, [
-    cancelReturn,
-    hasSheetFilters,
-    isReturning,
-    pillsOffset,
-    pillsScrollRef,
-    reduceMotion,
-    returnX,
-  ]);
+    const startTime = Date.now();
+    const step = () => {
+      const progress = Math.min((Date.now() - startTime) / RETURN_SCROLL_MS, 1);
+      const x = startX * (1 - easeInOutCubic(progress));
+      pillsScrollRef.current?.scrollTo({ x, animated: false });
+      if (progress < 1) {
+        returnFrameRef.current = requestAnimationFrame(step);
+      } else {
+        returnFrameRef.current = null;
+      }
+    };
+    returnFrameRef.current = requestAnimationFrame(step);
+    return () => cancelReturn();
+  }, [cancelReturn, hasSheetFilters, reduceMotion]);
 
   return (
-    <Animated.ScrollView
+    <ScrollView
       ref={pillsScrollRef}
       horizontal
       nestedScrollEnabled
       showsHorizontalScrollIndicator={false}
-      onScroll={onPillsScroll}
+      onScroll={handlePillsScroll}
       scrollEventThrottle={16}
       onScrollBeginDrag={cancelReturn}
       style={styles.filterPillsScroll}
@@ -330,7 +310,7 @@ export function AccountFilterPills({
           </Pressable>
         </Animated.View>
         ) : null}
-    </Animated.ScrollView>
+    </ScrollView>
   );
 }
 
