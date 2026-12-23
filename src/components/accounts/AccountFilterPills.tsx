@@ -1,13 +1,30 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   type LayoutChangeEvent,
-  type ScrollViewInstance,
 } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  FadeIn,
+  FadeOut,
+  scrollTo,
+  useAnimatedReaction,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import CalendarRange from 'lucide-react-native/icons/calendar-range';
 import ListFilter from 'lucide-react-native/icons/list-filter';
 import X from 'lucide-react-native/icons/x';
@@ -16,6 +33,13 @@ import { radius, spacing, useColors, useReduceMotion } from '@/components/ui/the
 import { useTranslation } from '@/core/i18n/useTranslation';
 
 export type AccountFilterType = 'ALL' | 'INCOME' | 'EXPENSE';
+
+// Al tocar la ✕ la fila completa regresa a su sitio: el scroll de vuelta dura
+// 600 ms para leerse como un movimiento y no como un salto, y la ✕ se apaga
+// en 280 ms acompasando ese regreso.
+const RETURN_SCROLL_MS = 600;
+const CLEAR_BUTTON_EXIT_MS = 280;
+const RETURN_EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1);
 
 interface AccountFilterPillsProps {
   filterType: AccountFilterType;
@@ -93,24 +117,77 @@ export function AccountFilterPills({
     });
   };
 
-  const pillsScrollRef = useRef<ScrollViewInstance>(null);
+  const pillsScrollRef = useAnimatedRef<ComponentRef<typeof ScrollView>>();
+  const pillsOffset = useSharedValue(0);
+  const returnX = useSharedValue(0);
+  const isReturning = useSharedValue(false);
   const previousHasSheetFilters = useRef(hasSheetFilters);
 
-  // Al quitar los filtros de hoja, la fila vuelve animada a su posición original.
+  const onPillsScroll = useAnimatedScrollHandler((event) => {
+    pillsOffset.set(event.contentOffset.x);
+  });
+
+  // Cada paso de la vuelta se escribe en el scroll desde el hilo de UI,
+  // igual que el settle de `useWheelSettle`.
+  useAnimatedReaction(
+    () => returnX.get(),
+    (x) => {
+      if (isReturning.get()) {
+        scrollTo(pillsScrollRef, x, 0, false);
+      }
+    }
+  );
+
+  // El dedo toma la fila: la vuelta en curso se cancela y no pelea el gesto.
+  const cancelReturn = useCallback(() => {
+    cancelAnimation(returnX);
+    isReturning.set(false);
+  }, [isReturning, returnX]);
+
+  // Al quitar los filtros de hoja, la fila vuelve a su posición original
+  // recorriendo el scroll en RETURN_SCROLL_MS con una curva de ida y vuelta.
   useEffect(() => {
     const wasActive = previousHasSheetFilters.current;
     previousHasSheetFilters.current = hasSheetFilters;
-    if (wasActive && !hasSheetFilters) {
-      pillsScrollRef.current?.scrollTo({ x: 0, animated: !reduceMotion });
+    if (hasSheetFilters) {
+      cancelReturn();
+      return;
     }
-  }, [hasSheetFilters, reduceMotion]);
+    if (!wasActive) return;
+    if (reduceMotion) {
+      pillsScrollRef.current?.scrollTo({ x: 0, animated: false });
+      return;
+    }
+    const startX = pillsOffset.get();
+    if (startX <= 0) return;
+    returnX.set(startX);
+    isReturning.set(true);
+    returnX.set(
+      withTiming(0, { duration: RETURN_SCROLL_MS, easing: RETURN_EASE_IN_OUT }, (finished) => {
+        if (finished) {
+          isReturning.set(false);
+        }
+      })
+    );
+  }, [
+    cancelReturn,
+    hasSheetFilters,
+    isReturning,
+    pillsOffset,
+    pillsScrollRef,
+    reduceMotion,
+    returnX,
+  ]);
 
   return (
-    <ScrollView
+    <Animated.ScrollView
       ref={pillsScrollRef}
       horizontal
       nestedScrollEnabled
       showsHorizontalScrollIndicator={false}
+      onScroll={onPillsScroll}
+      scrollEventThrottle={16}
+      onScrollBeginDrag={cancelReturn}
       style={styles.filterPillsScroll}
       contentContainerStyle={styles.filterPillsRow}
     >
@@ -236,7 +313,7 @@ export function AccountFilterPills({
       {hasSheetFilters ? (
         <Animated.View
           entering={reduceMotion ? undefined : FadeIn.duration(160)}
-          exiting={reduceMotion ? undefined : FadeOut.duration(120)}
+          exiting={reduceMotion ? undefined : FadeOut.duration(CLEAR_BUTTON_EXIT_MS)}
         >
           <Pressable
             style={({ pressed }) => [
@@ -253,7 +330,7 @@ export function AccountFilterPills({
           </Pressable>
         </Animated.View>
         ) : null}
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
