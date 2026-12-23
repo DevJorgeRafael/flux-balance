@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.7.8] - 2026-12-23
+
+### Corregido
+
+- El esqueleto de carga del detalle de cuenta coincide de nuevo con la pantalla: dibuja el segmentado de tipo a ancho completo con las píldoras de Fecha y Categoría en mitades iguales, el encabezado del grupo por fecha con su cierre del día y el saldo residual bajo cada importe.
+- Estadísticas ya no muestra un spinner al cargar: su esqueleto calca la vista Categorías (selector de mes, segmentado de vista, Ingresos/Gastos, la dona con su total central y la lista de categorías en una sola Card) con los mismos estilos, para que la pantalla aparezca formada.
+
+- Versión de la app actualizada a 3.7.8; `versionCode` se mantiene en 15.
+
 ## [3.7.7] - 2026-12-23
 
 ### Corregido

@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
   isHexColor,
@@ -25,6 +25,7 @@ import { DailyTrendSummary } from '@/components/stats/DailyTrendSummary';
 import { BalanceEvolutionChart } from '@/components/stats/BalanceEvolutionChart';
 import { BalanceEvolutionSummary } from '@/components/stats/BalanceEvolutionSummary';
 import { StatsEmptyState } from '@/components/stats/StatsEmptyState';
+import { StatsSkeleton } from '@/components/stats/StatsSkeleton';
 import { AccountsEmptyState } from '@/components/accounts/AccountsEmptyState';
 import { BottomFade } from '@/components/ui/BottomFade';
 import { ResponsiveContent } from '@/components/ui/ResponsiveContent';
@@ -230,11 +231,7 @@ export default function StatsScreen() {
   };
 
   if (isLoading || isTransactionsLoading) {
-    return (
-      <View style={[styles.centered, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <StatsSkeleton />;
   }
 
   return (
@@ -373,11 +370,6 @@ export default function StatsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-  },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   content: {
     paddingHorizontal: 20,
