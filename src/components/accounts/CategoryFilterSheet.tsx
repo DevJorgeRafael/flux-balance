@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { BottomSheetModal } from '@/components/ui/BottomSheetModal';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { BottomSheetModal, SheetScrollView } from '@/components/ui/BottomSheetModal';
 import { SheetHeader } from '@/components/ui/organisms/SheetHeader';
 import { fontSize, radius, spacing, useColors } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
@@ -91,7 +91,7 @@ export function CategoryFilterSheet({
     >
       <SheetHeader title={t('category')} onClose={onClose} />
 
-      <ScrollView
+      <SheetScrollView
         bounces={false}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
@@ -120,7 +120,7 @@ export function CategoryFilterSheet({
             ))}
           </View>
         ))}
-      </ScrollView>
+      </SheetScrollView>
     </BottomSheetModal>
   );
 }
