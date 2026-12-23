@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Flux Balance se documentan en este archivo.
 
+## [3.7.6] - 2026-12-23
+
+### Corregido
+
+- El splash ya no repite la caída de la moneda ni parpadea al arrancar: el timeout de inicio pasa de 8 a 30 s (la primera inicialización tras la migración de saldos residuales puede tardar más en Expo Go, y un éxito tardío ahora rescata el arranque en lugar de descartarse) y la pantalla de error de arranque se muestra sobre el splash retenido en vez de reemplazarlo, así la animación corre una sola vez por arranque —también en desarrollo, donde los remontajes de Fast Refresh ya no la repiten— y, si los datos aún no están, se ve el esqueleto del inicio hasta que cargan. Las migraciones no se repiten: siguen gobernadas por `PRAGMA user_version`, por lo que la 011 solo corre una vez.
+
+- Versión de la app actualizada a 3.7.6; `versionCode` se mantiene en 15.
+
 ## [3.7.5] - 2026-12-22
 
 ### Cambiado

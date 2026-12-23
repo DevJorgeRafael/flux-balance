@@ -18,6 +18,14 @@ import {
 const LOGO_READY_TIMEOUT_MS = 16;
 const SPLASH_HOLD_PROGRESS = 0.75;
 
+// La caída de la moneda corre una sola vez por sesión JS. En desarrollo,
+// Expo Go/Fast Refresh remontan este árbol sin recargar el JS y cada
+// remontaje volvía a tirar la moneda; con la bandera, los remontajes tras
+// el primer arranque saltan directo al tramo retenido y salen sin repetir
+// la historia. En frío (sesión JS nueva) la bandera arranca en false y la
+// historia corre completa, igual que en el APK.
+let hasPlayedSplash = false;
+
 type Phase = 'hold' | 'exit' | 'done';
 
 interface SplashTransitionProps {
@@ -111,6 +119,18 @@ export function SplashTransition({ children, startupReady }: SplashTransitionPro
       const mode: SplashPigMode = reduceMotion ? 'reduced' : 'story';
       const duration =
         mode === 'story' ? SPLASH_STORY_DURATION_MS : SPLASH_REDUCED_EXIT_MS;
+
+      // Remontaje posterior al primer arranque de la sesión (típico de
+      // Fast Refresh en Expo Go): no repetir la caída, entrar ya retenido
+      // en el 75 % a esperar el arranque como haría la historia original.
+      if (hasPlayedSplash) {
+        setExitMode(mode);
+        setPhase('exit');
+        progress.set(SPLASH_HOLD_PROGRESS);
+        holdAnimation();
+        return;
+      }
+      hasPlayedSplash = true;
 
       setExitMode(mode);
       setPhase('exit');
