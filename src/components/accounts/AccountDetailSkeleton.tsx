@@ -9,6 +9,8 @@ import { radius, spacing, useColors, useInsets } from '@/components/ui/theme';
 import { useTranslation } from '@/core/i18n/useTranslation';
 
 const TRANSACTION_ROWS = [0, 1, 2, 3];
+const TYPE_SEGMENTS = [0, 1, 2];
+const SHEET_PILLS = [0, 1];
 
 function FlowSkeleton() {
   return (
@@ -24,13 +26,13 @@ function FlowSkeleton() {
 
 /**
  * AccountDetailSkeleton
- * Loading placeholder for the account detail screen (the "View history"
- * destination), mirroring its real layout —header, hero with the flows card,
- * history title, filter pills and transaction rows— so the screen appears
- * already shaped instead of showing a bare spinner. The bars are the shared
- * `Skeleton` pulses, whose colour resolves from the theme, so they read in
- * both light and dark. The conditional projection card is not sketched: it
- * only exists for flexible/fixed-term accounts.
+ * Esqueleto del detalle de cuenta: calca el diseño real —header, hero con
+ * la card de flujos, encabezado del historial, filtros (segmentado de tipo
+ * a ancho completo y píldoras de Fecha/Categoría en mitades) y la lista
+ * agrupada por fecha con su cierre del día y el residual bajo cada importe—,
+ * para que la pantalla aparezca ya formada en vez de un spinner. La card
+ * condicional de proyección no se dibuja: solo existe en cuentas
+ * flexibles/a plazo.
  */
 export function AccountDetailSkeleton() {
   const colors = useColors();
@@ -71,22 +73,55 @@ export function AccountDetailSkeleton() {
           <Skeleton width={86} height={12} />
         </View>
 
-        <View style={styles.filterPills}>
-          <Skeleton width={98} height={44} cornerRadius={radius.xl} />
-          <Skeleton width={88} height={44} cornerRadius={radius.xl} />
-          <Skeleton width={88} height={44} cornerRadius={radius.xl} />
+        <View style={styles.filters}>
+          <View
+            style={[styles.segmentedTrack, { backgroundColor: colors.inputBackground }]}
+          >
+            {TYPE_SEGMENTS.map((segment) => (
+              <Skeleton
+                key={segment}
+                width="33%"
+                height={36}
+                cornerRadius={radius.lg}
+                style={styles.segment}
+              />
+            ))}
+          </View>
+          <View style={styles.filterRow}>
+            {SHEET_PILLS.map((pill) => (
+              <Skeleton
+                key={pill}
+                width="50%"
+                height={44}
+                cornerRadius={radius.xl}
+                style={styles.filterPill}
+              />
+            ))}
+          </View>
         </View>
 
         <Card>
+          <View style={styles.groupHeader}>
+            <Skeleton width={56} height={14} />
+            <Skeleton width={74} height={12} />
+          </View>
           {TRANSACTION_ROWS.map((row) => (
-            <View key={row} style={styles.transactionRow}>
-              <Skeleton width={36} height={36} cornerRadius={radius.full} />
-              <View style={styles.transactionText}>
-                <Skeleton width="72%" height={14} />
-                <Skeleton width="48%" height={10} style={styles.transactionMeta} />
+            <React.Fragment key={row}>
+              {row > 0 ? (
+                <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />
+              ) : null}
+              <View style={styles.transactionRow}>
+                <Skeleton width={36} height={36} cornerRadius={radius.full} />
+                <View style={styles.transactionText}>
+                  <Skeleton width="72%" height={14} />
+                  <Skeleton width="48%" height={10} style={styles.transactionMeta} />
+                </View>
+                <View style={styles.amountColumn}>
+                  <Skeleton width={62} height={15} />
+                  <Skeleton width={48} height={11} style={styles.residual} />
+                </View>
               </View>
-              <Skeleton width={62} height={15} />
-            </View>
+            </React.Fragment>
           ))}
         </Card>
       </View>
@@ -124,14 +159,35 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 12,
   },
-  filterPills: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 16 },
+  // Mismo ritmo que `AccountFilterPills`: track segmentado a ancho completo
+  // (padding 4, segmentos de 36) y abajo Fecha/Categoría en mitades iguales.
+  filters: { gap: spacing.sm, marginBottom: spacing.lg },
+  segmentedTrack: {
+    flexDirection: 'row',
+    padding: spacing.xs,
+    borderRadius: radius.xl,
+  },
+  segment: { flex: 1 },
+  filterRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  filterPill: { flex: 1 },
+  groupHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingTop: 10,
+    paddingBottom: spacing.xxs,
+  },
+  rowDivider: { height: 1, marginLeft: 64 },
   transactionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingVertical: 16,
-    paddingHorizontal: 18,
+    gap: spacing.md,
+    paddingVertical: 10,
+    paddingHorizontal: spacing.lg,
   },
   transactionText: { flex: 1, gap: 3 },
-  transactionMeta: { marginTop: 2 },
+  transactionMeta: { marginTop: spacing.xxs },
+  amountColumn: { alignItems: 'flex-end' },
+  residual: { marginTop: spacing.xxs },
 });
